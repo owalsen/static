@@ -503,7 +503,7 @@
     var L = this.foes.filter(function (u) { return u.x > ox - 80 && u.x < ox + vw + 80 && u.y > oy - 40 && u.y < oy + vh + 120; }).sort(function (a, b) { return a.y - b.y; });
     this._drawGround(); if (this.bossF) this._bossGround();
     var h = this.hero, hd = false;
-    for (i = 0; i < L.length; i++) { if (!hd && L[i].y > h.y) { hd = true; this._drawHero(); } if (L[i].boss) { var bu = L[i], bs = bu.bf ? 1 : bu.mini ? CFG.MINI.scale : CFG.BOSS.scale; ctx.save(); ctx.translate(bu.x, bu.y); ctx.scale(bs, bs); ctx.translate(-bu.x, -bu.y); D._drawUnit(bu); ctx.restore(); this._meltMark(bu); this._lmPips(bu); } else { D._drawUnit(L[i]); this._meltMark(L[i]); this._lmPips(L[i]); } }
+    for (i = 0; i < L.length; i++) { if (!hd && L[i].y > h.y) { hd = true; this._drawHero(); } if (L[i].boss) { var bu = L[i], bs = bu.bf ? 1 : bu.mini ? CFG.MINI.scale : CFG.BOSS.scale; ctx.save(); ctx.translate(bu.x, bu.y); ctx.scale(bs, bs); ctx.translate(-bu.x, -bu.y); D._drawUnit(bu); ctx.restore(); this._meltMark(bu); } else { D._drawUnit(L[i]); this._meltMark(L[i]); } }
     if (!hd) this._drawHero(); if (this.bossF) this._bossOver();
     if (this.lbombs.length) { var lmd = D.data.fx.arms[SK.lmark.arm], lmf = lmd && (lmd.fly.length ? lmd.fly : lmd.hit);   // 랜드 마커: 적 몸에 붙은 폭탄 (원작 폭발 함정 그림을 작게) — 터지기 0.5초 전부터 빠르게 깜빡
       for (i = 0; i < this.lbombs.length; i++) { var lbb = this.lbombs[i], lbu = lbb.u, lbl = lbb.at - D.time, bx = lbu.x + ((i * 7) % 11 - 5), by = lbu.y - (lbu.headY || 40) * (lbu.bf ? 0.45 : 0.5) + ((i * 5) % 9 - 4); if (lbl < 0.5 && Math.floor(D.time * 14) % 2) continue;
@@ -1304,7 +1304,7 @@
     if (!u || u.state === 'dead' || u.rush) return; var D = this.D, T = D.time, S = SK.lmark, l = this.sk.lmark || 1, up = this.ult === 'lmark' ? GROW.ultPow : 1;
     if (!(u.lmUntil > T)) u.lmN = 0; u.lmN = (u.lmN || 0) + 1; u.lmUntil = T + S.keep;
     if (u.lmN < S.big) return;   /* 사용자 "한 대 맞으면 꽉 찬 원 1개 빈 원 2개 … 3개 다 차면 폭발": 한 개씩 따로 터지던 작은 폭발은 없앴다 */
-    u.lmN = 0; u.lmUntil = 0; u.lmFull = T; this.lbombs = this.lbombs.filter(function (b) { return b.u !== u; });
+    u.lmN = 0; u.lmUntil = 0; this.lbombs = this.lbombs.filter(function (b) { return b.u !== u; });
     this._blast(u.x, u.y, S.bigR, S.dmg(l) * S.bigK * up, S.bigBoom); D._play(5064, 0.7); this._text(u.x, u.y - (u.headY || 40) - 14, '폭발!', '#ffb347');
     if (this._awk('lmark') && u.state !== 'dead' && u.life > 0) { u.lmN = 1; u.lmUntil = T + S.keep; }
   };
@@ -1936,27 +1936,19 @@
   var STATE = {
     melt: { ic: 13, name: '방어 약화', until: 'meltUntil', text: function () { var M = ULT.shadow.melt; return '천지파열무에 맞아 갑옷이 녹았습니다. 받는 피해가 ' + Math.round(M.v * 100) + '% 늘어납니다. (지속 ' + M.dur + '초 — 다시 맞으면 처음부터)'; } },
     burn: { ic: 4, name: '화상', until: 'burnUntil', text: function () { var U2 = ULT2.shadow; return '투룡의 불길에 타고 있습니다. 3초 동안 최대 체력의 ' + Math.round(U2.burnPct * 100) + '% 를 잃습니다 (공격력 기준 피해가 더 크면 그쪽).'; } },   /* 4 = 불길에 휩싸인 사람 */
+    lmark: { ic: 0, name: '랜드 마커', until: 'lmUntil', text: function (u) { var S = SK.lmark; return '랜드 마커가 ' + ((u && u.lmN) || 0) + '개 붙어 있습니다. ' + S.big + '개가 되면 폭발합니다 (마지막으로 붙은 뒤 ' + S.keep + '초 동안 남음 — 다시 붙으면 처음부터).'; } },   /* 0 = 초록 과녁. 머리 위(보스는 체력 줄 왼쪽)에 아이콘 하나 — 보스 체력 줄에는 남은 초 대신 붙은 개수 n/3 (2026-12-01 사용자 "원 3개로 하지 말고 기존 상태 이상처럼 HP 바를 가리지 않고 아이콘 1개로, 보스도 hp 바로") */
     leech: { ic: 14, name: '흡혈 표식', until: 'leechUntil', text: function () { var M = SK.zrun.mark; return '환영검에 꿰뚫렸습니다. 이 적을 때리면 준 피해의 ' + (M.rate * 100) + '% 만큼 체력을 회복합니다 (한 방에 최대 체력의 ' + Math.round(M.cap * 100) + '% 까지). (지속 ' + M.dur + '초, 우두머리는 ' + M.bossDur + '초 — 다시 꿰뚫으면 처음부터)'; } } };
   P._stList = function (u) { var T = this.D.time, L = [], k; for (k in STATE) { var left = u[STATE[k].until] - T; if (left > 0) L.push({ k: k, ic: STATE[k].ic, left: left }); } return L; };
   P._meltMark = function (u) {   /* 적 머리 위 (보스는 체력 줄 왼쪽에 따로). 끝나기 1.5초 전부터 깜빡 */
-    if (u.state === 'dead' || u.bf || !(u.meltUntil || u.leechUntil || u.burnUntil)) return; var D = this.D, T = D.time, bl = Math.floor(T * 8) % 2, L = this._stList(u).filter(function (s) { return !(s.left < 1.5 && bl); }).map(function (s) { return s.ic; });
+    if (u.state === 'dead' || u.bf || !(u.meltUntil || u.leechUntil || u.burnUntil || u.lmUntil)) return; var D = this.D, T = D.time, bl = Math.floor(T * 8) % 2, L = this._stList(u).filter(function (s) { return !(s.left < 1.5 && bl); }).map(function (s) { return s.ic; });
     if (L.length) D._drawStatus(L, u.x, u.y - (u.headY || 40) - 9);
-  };
-  /* 랜드 마커 칸 (448번, 사용자 "보스 머리 위에 칸 세 개를 주고 그중에 몇 개 채웠는지"): 머리 위에 big 개의 작은 원, 붙은 만큼 채운다. 사라지기 1.5초 전부터 깜빡. 상태 이상 아이콘·남은 초는 쓰지 않는다 */
-  P._lmPips = function (u) {
-    var D = this.D, T = D.time, full = T - (u.lmFull || -9) < 0.35, fill = full ? SK.lmark.big : u.lmN; if (u.state === 'dead' || (!full && (!(u.lmUntil > T) || !u.lmN))) return; if (!full && u.lmUntil - T < 1.5 && Math.floor(T * 8) % 2) return;   /* 대폭발 순간은 0.35초 동안 다 찬 칸 */
-    var ctx = D.ctx, n = SK.lmark.big, r = u.bf ? 3 : 2.3, gap = u.bf ? 4 : 3, tw = n * r * 2 + (n - 1) * gap, x0 = u.x - tw / 2 + r, y0 = Math.round(u.y - (u.headY || 40) - (u.bf ? 3 : (u.meltUntil > T || u.leechUntil > T || u.burnUntil > T) ? 26 : 6)), k;   /* 작은 원 셋 — 머리 바로 위(피해 숫자는 그 위로 떠오른다). (사용자 "사각형이 너무 투박 — 원으로, 더 작게"): 찬 원 = 붙은 마커, 빈 원 = 테두리만 */
-    ctx.save(); ctx.lineWidth = 1;
-    for (k = 0; k < n; k++) { var cx = x0 + k * (r * 2 + gap); ctx.beginPath(); ctx.arc(cx, y0, r, 0, 6.2832);
-      if (k < fill) { ctx.fillStyle = full ? '#fff0b0' : '#ffb347'; ctx.fill(); ctx.strokeStyle = 'rgba(40,20,0,.85)'; ctx.stroke(); } else { ctx.fillStyle = 'rgba(10,8,6,.45)'; ctx.fill(); ctx.strokeStyle = 'rgba(255,190,100,.85)'; ctx.stroke(); } }
-    ctx.restore();
   };
   P._stIcon = function (ic, x, y, sz) { var HB = root.MW && root.MW.hpbar, im = this.D.assets.get('hpbar'), f = HB && HB.states && HB.states[ic]; if (!f || !im) return; var c = this.D.ctx, sm = c.imageSmoothingEnabled; c.imageSmoothingEnabled = false; c.drawImage(im, f[0], f[1], f[2], f[3], x, y, sz, sz); c.imageSmoothingEnabled = sm; };
   /* 상태 이상 설명 판 (스킬 칸을 꾹 눌렀을 때의 판과 같은 모양·자리): 보스 체력 줄 왼쪽의 아이콘을 누르면 뜬다. 떠 있는 동안 게임은 멈춘다 */
   P._drawStInfo = function (k) {
     var D = this.D, ctx = D.ctx, W = D.W, H = D.H, ST = STATE[k], B = this.bossF, u = B && B.u, left = u ? Math.max(0, Math.ceil(u[ST.until] - D.time)) : 0, pw = Math.min(W - 24, 350), px = Math.round((W - pw) / 2);
     ctx.fillStyle = 'rgba(4,6,10,.6)'; ctx.fillRect(0, 0, W, H); ctx.font = '12px sans-serif';
-    var cur = D._wrap(ST.text(), pw - 36), ph = 70 + cur.length * 17 + 30, py = Math.round(this.slots[0].y - 44 - ph), y;
+    var cur = D._wrap(ST.text(u), pw - 36), ph = 70 + cur.length * 17 + 30, py = Math.round(this.slots[0].y - 44 - ph), y;
     D._plate(px, py, pw, ph, 7, false); this._stIcon(ST.ic, px + 16, py + 15, 36);
     ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; ctx.font = 'bold 17px sans-serif'; ctx.fillStyle = '#ffe9b0'; ctx.fillText(ST.name, px + 62, py + 26);
     ctx.font = 'bold 11px sans-serif'; ctx.fillStyle = '#ff9a6a'; ctx.fillText('상태 이상  ·  남은 시간 ' + left + '초', px + 62, py + 46);
@@ -2190,7 +2182,7 @@
         ctx.fillStyle = 'rgba(255,255,255,.2)'; for (var gi = -1; gi < 9; gi++) { var gx = fx0 + ((gi * 52 + D.time * 26) % (w + 60)) - 20; ctx.beginPath(); ctx.moveTo(gx, fy0 + fh); ctx.lineTo(gx + 9, fy0); ctx.lineTo(gx + 20, fy0); ctx.lineTo(gx + 11, fy0 + fh); ctx.closePath(); ctx.fill(); }   /* 비닐의 번들거림 */
         ctx.restore(); ctx.strokeStyle = 'rgba(210,240,255,.8)'; ctx.lineWidth = 1; ctx.strokeRect(fx0 + 0.5, fy0 + 0.5, sw - 1, fh - 1); } }
     ctx.textBaseline = 'middle'; ctx.strokeStyle = '#000'; this.stBoxes = [];
-    for (si = 0; si < SL.length; si++) { var se = SL[si], sec = String(Math.ceil(se.left)); ctx.font = 'bold 10px sans-serif'; var cw = 20 + ctx.measureText(sec).width + 6; this.stBoxes.push({ x: sx - 2, y: y + hgt, w: cw, h: 26, key: se.k });
+    for (si = 0; si < SL.length; si++) { var se = SL[si], sec = se.k === 'lmark' ? (u.lmN || 0) + '/' + SK.lmark.big : String(Math.ceil(se.left)); ctx.font = 'bold 10px sans-serif'; var cw = 20 + ctx.measureText(sec).width + 6; this.stBoxes.push({ x: sx - 2, y: y + hgt, w: cw, h: 26, key: se.k });
       if (!(se.left < 1.5 && Math.floor(D.time * 8) % 2)) { this._stIcon(se.ic, sx, ry - 9, 18); ctx.textAlign = 'left'; ctx.lineWidth = 2.5; ctx.strokeText(sec, sx + 20, ry + 1); ctx.fillStyle = '#ffb27a'; ctx.fillText(sec, sx + 20, ry + 1); } sx += cw; }
     ctx.font = 'bold 11px sans-serif'; ctx.lineWidth = 3;
     var pt = (fr > 0 ? Math.max(1, Math.ceil(fr * 100)) : 0) + '%'; ctx.textAlign = 'right'; ctx.strokeText(pt, x + w - 2, ry); ctx.fillStyle = B.raged ? '#ff6a5a' : col; ctx.fillText(pt, x + w - 2, ry); ctx.textAlign = 'left';
