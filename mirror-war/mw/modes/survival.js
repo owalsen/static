@@ -308,7 +308,8 @@
     return Math.max(d, R.attackValue(u) * CFG.DEF.min);
   };
   P._hitHero = function (dmg) {
-    var D = this.D, h = this.hero; if (this.over || D.time < this.invUntil || dmg <= 0) return;
+    var D = this.D, h = this.hero; if (!this.over && dmg > 0 && this.crazy && D.time < this.invUntil) { if (D.time - (this.czDodgeT || -9) > 0.35) { this.czDodgeT = D.time; this._text(h.x, h.y - h.headY - 8, '회피', '#9fe08a'); } return; }   /* 무차별 난사 중: 회피 100% (445번) — 글자는 0.35초에 한 번만 */
+    if (this.over || D.time < this.invUntil || dmg <= 0) return;
     var gl2 = this.cls === 'paladin' ? this._lvOf('guard') : 0; if (gl2 && D.rng.next() < SK.guard.v(gl2)) { this._text(h.x, h.y - h.headY - 8, '막기', '#ffe9a0'); this.invUntil = D.time + CFG.HURT.inv; D._play(5012, 0.35);   /* 세인트 실드: 방패로 막았다 */
       var fl2 = this._lvOf('flash'); if (fl2) { var FS = SK.flash, self2 = this, fb2 = this._base() * FS.dmg(fl2); this.bursts.push({ x: h.x, y: h.y - 4, t0: D.time, k: 'b', nr: 1, life: 0.35, r: FS.r, c: ['255,255,235', '255,235,140', '255,200,60'] });   /* 실드 플래시: 방패의 빛 — 둘레의 적이 기절하고 피해 */
         this.foes.forEach(function (u) { if (u.state === 'dead' || Math.hypot(u.x - h.x, (u.y - h.y) / 0.62) > FS.r) return; if (!u.boss) u.stunUntil = Math.max(u.stunUntil || 0, D.time + FS.v(fl2)); self2._hitFoe(u, fb2, -1); }); }
@@ -416,7 +417,7 @@
       if (u.rush) { u.x += u.rush.vx * dt * (u.slowUntil > T ? SK.mouse.slow : 1); u.y += u.rush.vy * dt * (u.slowUntil > T ? SK.mouse.slow : 1); u.state = 'move'; u.walkT += dt * 1.6;   // 돌진하는 떼: 도둑을 쫓지 않고 곧게 지나간다 (숨어 있어도 지나가다 닿으면 맞는다)
         if (u.bug && u.bug.keep) { if (!u.bug.done && u.bug.r > 0 && !this.over && Math.hypot(dx, dy / 0.62) < u.bug.r) { u.bug.done = true; if (this.bossF) this.bossF.src = 'drake'; this._hitHero(1); } if (T > u.rush.until) { u.state = 'dead'; u.deadT = 9; u.fade = 1; } continue; }   /* 보스전의 드래곤: 무적 — 몸에 닿으면 한 번 맞는다 */
         if (u.bug) { if (d < u.bug.r && !this.over && !(u.bug.armAt > T)) { this._fx(u.x, u.y - 8, SK.explo.boom); D._play(5064, 0.3); this.bursts.push({ x: u.x, y: u.y - 6, t0: T, k: 'b', life: 0.35, r: u.bug.r + 14 }); if (this.bossF) this.bossF.src = 'bugs'; this._hitHero(1); u.state = 'dead'; u.deadT = 9; u.fade = 1; } else if (T > u.rush.until) { u.state = 'dead'; u.deadT = 9; u.fade = 1; } continue; }   /* 보스전의 곤충 (README 418): 닿으면 터진다 — 좀비처럼 */
-        if (d < CFG.RUSH.touch && !this.over) { var RH = CFG.RUSH; if (!(T < this.rushSlowUntil)) this._text(h.x, h.y - h.headY - 30, '감속', '#ff9a8a'); this.rushSlowUntil = T + RH.slowSec;
+        if (d < CFG.RUSH.touch && !this.over && !(this.crazy && T < this.invUntil)) { var RH = CFG.RUSH;   /* 무차별 난사 중에는 돌진 떼의 감속·피해도 회피 (445번) */ if (!(T < this.rushSlowUntil)) this._text(h.x, h.y - h.headY - 30, '감속', '#ff9a8a'); this.rushSlowUntil = T + RH.slowSec;
           if (T >= (this.rushTick || 0) && !(this.invUntil - T > 0.3)) { this.rushTick = T + RH.tick; var rdm = Math.max(1, Math.round(h.maxHp * RH.dot * RH.tick)); this.stat.taken += Math.min(rdm, h.hp); h.hp -= rdm; h.hitT = T; this.hurtT = T;
             if (h.hp <= 0) { h.hp = 0; h.state = 'dead'; h.deadT = 0; h.fade = 0; this.stick = null; this.keys = {}; this.over = 'dead'; this.overT = 0; D._play(h.t.snd && h.t.snd.die, 0.8); } } }
         if (T > u.rush.until) { u.state = 'dead'; u.deadT = 9; u.fade = 1; }   // 화면을 지나 멀리 가면 사라진다 (처치로 세지 않는다)
@@ -1066,7 +1067,7 @@
           star(px, py, r * 1.25, 9, b[3], 0.62, 'rgba(63,166,173,.9)'); star(px, py, r * 0.95, 7, b[3] + 0.4, 0.5, '#8fe6ee'); star(px, py, r * 0.72, 5, b[3] + 0.9, 0.42, '#ffffff'); });
         ctx.restore(); },
       secOf: function (lv) { return Math.min(this.secMax, this.sec + this.secLv * Math.floor((lv || 1) / 10)); },
-      desc: function () { return '잔상이 남을 만큼 빠르게 ' + this.sec + '초 동안(레벨 10마다 +' + this.secLv + '초, 최대 ' + this.secMax + '초) 화면의 모든 적에게 무작위 순서로 단검을 난사합니다 — 그동안 적은 멈추고 도둑은 무적, 피해는 끝난 뒤 한꺼번에. 초당 ' + Math.round(this.per / this.gap) + '자루, 한 자루 피해 ' + Math.round(this.mul * 100) + '%, 치명타 확률 +' + Math.round(this.crit * 100) + '%. 맞은 적은 피를 흘립니다.'; } },
+      desc: function () { return '잔상이 남을 만큼 빠르게 ' + this.sec + '초 동안(레벨 10마다 +' + this.secLv + '초, 최대 ' + this.secMax + '초) 화면의 모든 적에게 무작위 순서로 단검을 난사합니다 — 그동안 적은 그대로 움직이지만 도둑은 모든 공격을 회피하고, 피해는 끝난 뒤 한꺼번에. 초당 ' + Math.round(this.per / this.gap) + '자루, 한 자루 피해 ' + Math.round(this.mul * 100) + '%, 치명타 확률 +' + Math.round(this.crit * 100) + '%. 맞은 적은 피를 흘립니다.'; } },
     trapper: { name: '폭탄 개미', icon: 64, unit: 68, n: q('antn', 16), scale: 0.6, speed: 190, near: 460, fuse: 2.3, gap: 0.07, r: 86, mul: q('antmul', 2.8), stun: 1.1,   /* 314번(2026-11-20 사용자 "흑마술파의 개미를 크기를 줄여서 내보내는 쪽으로, 궁극기로, 여러 마리 내보내서 거의 맵 전체에 타격"): 독무(큰 독 구름 + 폭발 함정 여섯)를 대체.
          작은 개미 n 마리가 도둑 둘레에서 나와 화면의 적들에게 흩어져 달려가(서로 가장 멀리 떨어진 적들을 고른다 — 화면 전체에 퍼지게) 붙어 다니다가 fuse 초 뒤 차례로(gap) 터진다. 반경 r, 피해 mul, 맞은 적은 stun 초 굳는다(우두머리 제외). 적은 개미를 공격하지 않는다 */
       desc: function () { return '작은 폭탄 개미 ' + this.n + '마리가 화면의 적들에게 흩어져 달려가 ' + this.fuse + '초 뒤 터집니다 (반경 ' + this.r + ', 피해 ' + Math.round(this.mul * 100) + '%, ' + this.stun + '초 굳음).'; } },
@@ -1655,7 +1656,7 @@
       return; }
     if (this.cls === 'venom') {   // 크레이지 샷: 도둑이 몸이 흐려질 만큼 빠르게 던진다 — 화면의 적을 섞은 차례대로, 적이 없으면 아무 쪽으로나 (끝날 때까지 쉬지 않는다)
       var sec = U.secOf(this.lv), G0 = T + U.charge, CZ = this.crazy = { t0: T, go: G0, until: G0 + sec, bag: [], imgs: [], a: 0, hits: [] }; this.invUntil = Math.max(this.invUntil, G0 + sec + U.tail + 0.3);   // 쓰는 동안 무적 (343번, 사용자 "궁극기 쓸 때는 무적" — 천지파열무와 같은 방식)
-      this.freezeUntil = G0 + sec + U.tail;   // 기 모으기부터 피해가 들어갈 때까지 모든 적이 멈춘다 (343번, 사용자 "시전 전 이펙트가 나올 때 모든 적이 멈추고, 궁극기가 끝난 후 데미지 한꺼번에")
+      /* 445번(2026-12-01 사용자 "대도의 궁극기: 적들이 멈추는데 멈추지 말고 그대로 진행, 대신 회피율 100%"): 343번의 '모든 적 정지'(freezeUntil)를 뺐다 — 적은 그대로 움직이고, 도둑은 쓰는 동안(invUntil) 모든 공격을 회피한다(_hitHero 가 '회피'를 띄운다). 피해는 여전히 끝난 뒤 한꺼번에 */
       this.queue.push({ at: G0 + sec + U.tail, fn: function () { if (self.over) return; var TT = self.D.time, hh = self.hero; self.flashT = TT; D._play(5064, 0.7);   // 끝: 그동안 맞은 만큼이 한꺼번에 — 적마다 맞은 횟수대로 숫자가 빠르게 쌓인다
         CZ.hits.forEach(function (e) { var st = Math.min(0.04, 0.45 / e.n); for (var hi = 0; hi < e.n; hi++) (function (u, hi) { self.queue.push({ at: TT + hi * st, fn: function () { if (u.state !== 'dead') self._hitFoe(u, self._base() * U.mul * self._onDagger(u), hh.act.arm, U.big, U.crit); } }); })(e.u, hi); }); CZ.hits = []; } });
       var refill = function () { var hh = self.hero, L = []; self.foes.forEach(function (u) { if (u.state !== 'dead' && Math.hypot(u.x - hh.x, u.y - hh.y) <= U.near) { L.push(u); if (u.boss) L.push(u); } }); for (var qi = L.length - 1; qi > 0; qi--) { var qj = Math.floor(D.rng.next() * (qi + 1)), qt = L[qi]; L[qi] = L[qj]; L[qj] = qt; } CZ.bag = L; };
@@ -1681,7 +1682,7 @@
           lines.push({ p: pts, w: depth ? 0.6 : 1, at: 0, depth: depth, hw: hw, sp: sp }); br.forEach(function (b) { var n0 = lines.length; mk(b[0], b[1], b[2], b[3], depth + 1); for (var q2 = n0; q2 < lines.length; q2++) lines[q2].at = Math.max(lines[q2].at, b[4]); }); };
       [-1.08, 1.08, 3.1416 - 1.08, 3.1416 + 1.08].forEach(function (a) { mk(h.x, h.y, a + (D.rng.next() - 0.5) * 0.16, 640, 0); }); [0, 3.1416].forEach(function (a) { mk(h.x, h.y, a + (D.rng.next() - 0.5) * 0.3, 300, 0); });
       var pil = []; for (k = 0; k < 16; k++) pil.push([(D.rng.next() - 0.5) * 300, (D.rng.next() - 0.5) * 150, 0.5 + D.rng.next() * 0.5]); this.rift = { x: h.x, y: h.y, t0: T, lines: lines, pil: pil }; this.invUntil = Math.max(this.invUntil, T + U.life + 0.2); var HA = h.t.anim.atk; this.aimUntil = T + 0.5; D._play(5092, 0.5);
-      var TE = U.charge + U.plant + U.grow + U.hold, TD = TE + U.stage * 3 + U.tail, nfx = 0; this.freezeUntil = Math.max(this.freezeUntil || 0, T + TD + 0.05);   /* 344번(사용자 "천지파열무 시전 시 모든 적들이 멈춰야 하는데 현재는 계속 움직이고 있음"): 기 모으기부터 피해가 들어갈 때까지 모든 적 정지 (무차별 난사와 같은 freezeUntil) */
+      var TE = U.charge + U.plant + U.grow + U.hold, TD = TE + U.stage * 3 + U.tail, nfx = 0; this.freezeUntil = Math.max(this.freezeUntil || 0, T + TD + 0.05);   /* 344번(사용자 "천지파열무 시전 시 모든 적들이 멈춰야 하는데 현재는 계속 움직이고 있음"): 기 모으기부터 피해가 들어갈 때까지 모든 적 정지 (343번에는 무차별 난사도 같은 freezeUntil 을 썼다 — 445번에 난사는 뺐다) */
       var band = function (d) { return d < U.bands[0] ? 0 : d < U.bands[1] ? 1 : 2; };
       this.queue.push({ at: T + U.charge, fn: function () { self.flashT = self.D.time - 0.1; D._play(5064, 0.5); } });   // 칼이 꽂히는 순간
       [0, 1, 2].forEach(function (k) { self.queue.push({ at: T + TE + k * U.stage, fn: function () { D._play(5064, 0.6 + 0.15 * k); if (k === 2) self.flashT = self.D.time; } }); });
