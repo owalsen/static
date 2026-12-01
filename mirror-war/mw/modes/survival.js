@@ -1202,7 +1202,7 @@
     this.cards = null; this.stick = null; this.keys = {};
   };
   P._drawCards = function () {
-    var D = this.D, ctx = D.ctx, W = D.W, H = D.H, C = this.cards, self = this, cls = !!C[0].cls, al = Math.min(1, this.cardT / 0.25), cw = Math.min(W - 32, 340), ch = cls ? 122 : 100, gap = 12, x = Math.round((W - cw) / 2), tot = C.length * ch + (C.length - 1) * gap, y0 = Math.round((H - tot) / 2) + 14, IC = D.data.fx.icon, icons = D.assets.get('acticons');
+    var D = this.D, ctx = D.ctx, W = D.W, H = D.H, C = this.cards, self = this, cls = !!C[0].cls, al = Math.min(1, this.cardT / 0.25), cw = Math.min(W - 32, 340), ch = cls ? q('clsch', 150) : q('cardch', 118), gap = 12,   /* 455번(2026-12-01 사용자 "전직설명도 삐져나오던데 차라리 스킬칸과 전직설명칸을 조금씩 더 늘려줘"): 122·100 → 150·118 — 스킬 설명 네 줄, 전직 설명은 폭에 맞춰 접어 여섯 줄까지 */ x = Math.round((W - cw) / 2), tot = C.length * ch + (C.length - 1) * gap, y0 = Math.round((H - tot) / 2) + 14, IC = D.data.fx.icon, icons = D.assets.get('acticons');
     ctx.fillStyle = 'rgba(4,6,10,' + (0.72 * al).toFixed(3) + ')'; ctx.fillRect(0, 0, W, H);
     ctx.globalAlpha = al; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = 'bold 20px sans-serif'; ctx.fillStyle = cls ? '#ffd36e' : '#9cc0ff'; ctx.fillText(cls ? '전직 — 길을 고르세요' : '레벨 ' + this.lv + ' — 하나를 고르세요', W / 2, y0 - 30); if (this.lvGain && this.lvGain.lv === this.lv) { ctx.font = 'bold 12px sans-serif'; ctx.fillStyle = '#8fe89a'; ctx.fillText('레벨 업 — ' + this.lvGain.s, W / 2, y0 - 9); }   /* 이번 레벨에 오른 능력치 */
     C.forEach(function (c, i) { var b = c.box = { x: x, y: y0 + i * (ch + gap), w: cw, h: ch }, s = c.k && SK[c.k], l = c.k ? self._lvOf(c.k) : 0, ev = c.k && self._evo(c.k);
@@ -1214,8 +1214,8 @@
       if (c.k) { var wk = null; Object.keys(SK).forEach(function (q2) { var a2 = SK[q2].awk; if (!a2 || (a2.not && a2.not.indexOf(self.cls) >= 0) || self._awk(q2)) return; if (q2 === c.k && l === 4) wk = a2.name; });   // 이 카드를 고르면 각성이 완성된다
         if (wk) { var wks = '각성 「' + wk + '」', wkw; ctx.font = 'bold 11px sans-serif'; wkw = ctx.measureText(wks).width + 16; ctx.fillStyle = 'rgba(8,20,30,.95)'; ctx.fillRect(b.x + b.w - 14 - wkw, b.y - 9, wkw, 19); ctx.strokeStyle = '#7fe0ff'; ctx.lineWidth = 1; ctx.strokeRect(b.x + b.w - 14 - wkw + 0.5, b.y - 8.5, wkw - 1, 18); ctx.fillStyle = '#7fe0ff'; ctx.fillText(wks, b.x + b.w - 22, b.y + 1); } }   /* 391번: 각성 표시를 카드 위 가장자리의 꼬리표로 — 전에는 설명 첫 줄 자리(y+40)에 써서 설명이 긴 카드에서 글자가 겹쳤다 */
       ctx.textAlign = 'left'; ctx.font = '12px sans-serif'; ctx.fillStyle = '#c9d1e3';
-      var lines = c.cls ? CLS[c.cls].lines : D._wrap(c.heal ? '체력을 ' + GROW.heal + ' 회복합니다' : M ? M.desc(mn) : s.desc(l + 1, ev), b.w - 84);
-      lines.slice(0, 4).forEach(function (ln, n) { ctx.fillText(ln, b.x + 68, b.y + 48 + n * 17, b.w - 80); }); });
+      var lines = c.cls ? [].concat.apply([], CLS[c.cls].lines.map(function (ln) { return D._wrap(ln, b.w - 84); })) : D._wrap(c.heal ? '체력을 ' + GROW.heal + ' 회복합니다' : M ? M.desc(mn) : s.desc(l + 1, ev), b.w - 84);
+      lines.slice(0, c.cls ? 6 : 4).forEach(function (ln, n) { ctx.fillText(ln, b.x + 68, b.y + 48 + n * 17, b.w - 80); }); });
     ctx.globalAlpha = 1; ctx.textAlign = 'left';
   };
   /* 시작 안내 (2026-11-20 사용자: "서바이벌 모드 시작 시 게임 안내(소개, 전직 레벨, 10분 버티기) 추가"): 게임을 멈춘 채 한 장, 아무 데나 누르면 시작 */
