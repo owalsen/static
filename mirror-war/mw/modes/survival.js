@@ -466,14 +466,14 @@
     // 발사체: 도둑의 단도는 겨눈 적을 따라가고(적이 쓰러지면 곧게), 적의 것은 곧게 날아와 피할 수 있다
     for (i = 0; i < this.shots.length; i++) { var s = this.shots[i];
       if (s.tgt && s.tgt.state !== 'dead') { var qx = s.tgt.x - s.x, qy = s.tgt.y - s.tgt.headY * 0.5 - s.y, qd = Math.hypot(qx, qy) || 1; var sv2 = s.bv || CFG.ATK.shot; s.vx = qx / qd * sv2; s.vy = qy / qd * sv2;
-        if (qd <= sv2 * dt + 8) { if (s.bomb) this._bombHit(s, s.tgt); if (s.spl) this._dagMark(s.tgt, s.spl); this._hitFoe(s.tgt, s.dmg * (s.dg ? this._onDagger(s.tgt) : 1), s.arm, 0, s.cb); this._extra(s, s.tgt); if (s.spl) this._dagMark(s.tgt, s.spl);
+        if (qd <= sv2 * dt + 8) { if (s.slw && !s.tgt.boss) s.tgt.slowUntil = this.D.time + s.slw; if (s.lm) this._lmStick(s.tgt); if (s.bomb) this._bombHit(s, s.tgt); if (s.spl) this._dagMark(s.tgt, s.spl); this._hitFoe(s.tgt, s.dmg * (s.dg ? this._onDagger(s.tgt) : 1), s.arm, 0, s.cb); if (s.harp) this._harpPierce(s, s.tgt); this._extra(s, s.tgt); if (s.spl) this._dagMark(s.tgt, s.spl);
           if (s.main && this._awk('dagger')) { var pt = s.tgt, po = null, pd = 70; for (j = 0; j < F.length; j++) { var pf = F[j]; if (pf === pt || pf.state === 'dead') continue; var pq = Math.hypot(pf.x - pt.x, pf.y - pt.y); if (pq < pd) { pd = pq; po = pf; } } if (po) this._hitFoe(po, s.dmg * 0.6 * this._onDagger(po), s.arm); }   // 관통 단검(각성)
           s.dead = true; continue; } }
       s.x += s.vx * dt; s.y += s.vy * dt;
       if (!s.foe && !(s.tgt && s.tgt.state !== 'dead')) { var gx = Math.floor(s.x / CS), gy = Math.floor((s.y + 16) / CS), ga, gb, gj, got = null;   // 겨눈 적이 없는 단검(다팅 피버·적이 먼저 쓰러진 단검): 처음 닿는 적을 맞힌다
         for (ga = gx - 1; ga <= gx + 1 && !got; ga++) for (gb = gy - 1; gb <= gy + 1 && !got; gb++) { var GL = G[ga + ',' + gb]; if (GL) for (gj = 0; gj < GL.length; gj++) if (GL[gj].state !== 'dead' && !(s.vol && (s.vol.hit[GL[gj].uid] || Math.hypot(GL[gj].x - s.x0, GL[gj].y - s.y0) > CFG.ATK.range + 12)) && Math.hypot(GL[gj].x - s.x, GL[gj].y - GL[gj].headY * 0.5 - s.y) < (s.vol ? Math.max(15, Math.hypot(s.x - s.x0, s.y - s.y0) * s.wk) : 15)) { got = GL[gj]; break; } }   // 흩뿌리기 단검(vol): 이미 맞은 적은 건너뛰고, 멀어질수록 단검 사이가 벌어지는 만큼 폭을 넓혀 부채꼴 안을 빈틈없이
         if (got && s.vol) { if (s.vol.left > 0) { s.vol.left--; s.vol.hit[got.uid] = 1; this._hitFoe(got, s.dmg * (1 - (1 - s.far) * Math.min(1, Math.hypot(got.x - s.x0, got.y - s.y0) / CFG.ATK.range)) * this._onDagger(got), s.arm); this.bursts.push({ x: got.x, y: got.y - got.headY * 0.5, t0: T, a: Math.atan2(s.vy, s.vx), k: 'p', life: 0.2 }); if (s.spl) this._dagMark(got, s.spl); } else { s.dead = true; continue; } }   // 꿰뚫고 계속 난다 — 먼 적일수록 약하게(far), 한 번에 n명까지
-        else if (got) { if (s.bomb) this._bombHit(s, got); if (s.spl) this._dagMark(got, s.spl); this._hitFoe(got, s.dmg * (s.dg ? this._onDagger(got) : 1), s.arm, 0, s.cb); this._extra(s, got); if (s.spl) this._dagMark(got, s.spl); s.dead = true; continue; } }
+        else if (got) { if (s.slw && !got.boss) got.slowUntil = this.D.time + s.slw; if (s.lm) this._lmStick(got); if (s.bomb) this._bombHit(s, got); if (s.spl) this._dagMark(got, s.spl); this._hitFoe(got, s.dmg * (s.dg ? this._onDagger(got) : 1), s.arm, 0, s.cb); if (s.harp) this._harpPierce(s, got); this._extra(s, got); if (s.spl) this._dagMark(got, s.spl); s.dead = true; continue; } }
       if (s.mg === 'orb') { var oa = Math.atan2(s.vy, s.vx), ta = Math.atan2(h.y - h.headY * 0.5 - s.y, h.x - s.x), od = Math.atan2(Math.sin(ta - oa), Math.cos(ta - oa)), ot = CFG.MAGIC.orb.turn * dt; oa += Math.max(-ot, Math.min(ot, od)); s.vx = Math.cos(oa) * CFG.MAGIC.orb.speed; s.vy = Math.sin(oa) * CFG.MAGIC.orb.speed; }   // 따라오는 구체: 천천히 방향을 튼다 (끝까지 따라오지는 못한다)
       if (s.foe && !(s.armAt > T) && !((s.bk || s.bfx) && this._bossShelter()) && !(T < this.stealthUntil && this._evo('shadow')) /* 437번(2026-11-27 사용자 "그림자 동화 지속시간에 투사체도 회피되게"): 무사의 그림자 동화로 숨어 있는 동안 적의 탄(화살·마법탄·보스 탄)은 몸을 지나간다. 탄 아닌 것(근접·폭발·보스의 낙뢰·지진·곤충 등)은 그대로 */ && Math.hypot(h.x - s.x, h.y - h.headY * 0.5 - s.y) < (s.mg === 'orb' ? 17 : 13)) { if (this.bossF) this.bossF.src = s.pat || 'shot'; if (s.arm >= 0) this._fx(s.x, s.y, s.arm); var hp0 = h.hp; this._hitHero(s.dmg); if (s.mg === 'frost' && h.hp < hp0) { this.chillUntil = T + CFG.MAGIC.frost.sec; this._text(h.x, h.y - h.headY - 30, '감속', '#9fd8ff'); } s.dead = true; }
       else if (T - s.t0 > s.life) s.dead = true; }
@@ -503,16 +503,23 @@
     var L = this.foes.filter(function (u) { return u.x > ox - 80 && u.x < ox + vw + 80 && u.y > oy - 40 && u.y < oy + vh + 120; }).sort(function (a, b) { return a.y - b.y; });
     this._drawGround(); if (this.bossF) this._bossGround();
     var h = this.hero, hd = false;
-    for (i = 0; i < L.length; i++) { if (!hd && L[i].y > h.y) { hd = true; this._drawHero(); } if (L[i].boss) { var bu = L[i], bs = bu.bf ? 1 : bu.mini ? CFG.MINI.scale : CFG.BOSS.scale; ctx.save(); ctx.translate(bu.x, bu.y); ctx.scale(bs, bs); ctx.translate(-bu.x, -bu.y); D._drawUnit(bu); ctx.restore(); this._meltMark(bu); } else { D._drawUnit(L[i]); this._meltMark(L[i]); } }
+    for (i = 0; i < L.length; i++) { if (!hd && L[i].y > h.y) { hd = true; this._drawHero(); } if (L[i].boss) { var bu = L[i], bs = bu.bf ? 1 : bu.mini ? CFG.MINI.scale : CFG.BOSS.scale; ctx.save(); ctx.translate(bu.x, bu.y); ctx.scale(bs, bs); ctx.translate(-bu.x, -bu.y); D._drawUnit(bu); ctx.restore(); this._meltMark(bu); this._lmPips(bu); } else { D._drawUnit(L[i]); this._meltMark(L[i]); this._lmPips(L[i]); } }
     if (!hd) this._drawHero(); if (this.bossF) this._bossOver();
+    if (this.lbombs.length) { var lmd = D.data.fx.arms[SK.lmark.arm], lmf = lmd && (lmd.fly.length ? lmd.fly : lmd.hit);   // 랜드 마커: 적 몸에 붙은 폭탄 (원작 폭발 함정 그림을 작게) — 터지기 0.5초 전부터 빠르게 깜빡
+      for (i = 0; i < this.lbombs.length; i++) { var lbb = this.lbombs[i], lbu = lbb.u, lbl = lbb.at - D.time, bx = lbu.x + ((i * 7) % 11 - 5), by = lbu.y - (lbu.headY || 40) * (lbu.bf ? 0.45 : 0.5) + ((i * 5) % 9 - 4); if (lbl < 0.5 && Math.floor(D.time * 14) % 2) continue;
+        if (lmf && lmf.length) { ctx.save(); ctx.translate(bx, by); var lsz = lbu.bf ? 1.1 : 0.7; ctx.scale(lsz, lsz); ctx.translate(-bx, -by); D._fxFrame(lmf[0], bx, by, false); ctx.restore(); } } }
     for (i = 0; i < this.ants.length; i++) { var an2 = this.ants[i], au2 = an2.u, sc2 = ULT.trapper.scale, left2 = an2.at - D.time, bl = left2 < 0.8 ? Math.floor(D.time * 16) % 2 : 0;   // 폭탄 개미: 작게(적 개미와 구별 — 발밑 노란 고리), 터지기 0.8초 전부터 붉게 깜빡인다
       ctx.strokeStyle = bl ? 'rgba(255,90,50,.95)' : 'rgba(255,214,110,.85)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.ellipse(au2.x, au2.y, 9, 4.5, 0, 0, 6.2832); ctx.stroke();
       ctx.save(); ctx.translate(au2.x, au2.y); ctx.scale(sc2, sc2); ctx.translate(-au2.x, -au2.y); D._drawUnit(au2); ctx.restore();
       if (bl) { ctx.fillStyle = 'rgba(255,80,40,.55)'; ctx.beginPath(); ctx.arc(au2.x, au2.y - 7, 6, 0, 6.2832); ctx.fill(); } }
     for (i = 0; i < this.lobs.length; i++) { var lb = this.lobs[i], lk = (D.time - lb.t0) / lb.dur; if (lk < 0) continue; lk = Math.min(1, lk); var lx = lb.x0 + (lb.x1 - lb.x0) * lk, ly = lb.y0 + (lb.y1 - lb.y0) * lk, lh = Math.sin(lk * 3.1416) * 46;   // 폭탄 다발: 포물선으로 나는 검은 공 + 떨어질 자리의 옅은 주황 점
       ctx.fillStyle = 'rgba(255,150,60,' + (0.18 + 0.25 * lk).toFixed(2) + ')'; ctx.beginPath(); ctx.ellipse(lb.x1, lb.y1, 7, 3.5, 0, 0, 6.2832); ctx.fill();
+      if (lb.ball) { ctx.fillStyle = 'rgba(0,0,0,' + (0.18 + 0.2 * (1 - lh / 46)).toFixed(3) + ')'; ctx.beginPath(); ctx.ellipse(lx, ly, 4 + 2 * (1 - lh / 46), 2 + (1 - lh / 46), 0, 0, 6.2832); ctx.fill();   /* 대포 (함정 포탑): 쇠공 — 땅 그림자는 떨어질수록 짙고 커진다, 공은 왼쪽 위에서 빛을 받는 명암 */
+        var bgr = ctx.createRadialGradient(lx - 1.8, ly - lh - 1.8, 0.4, lx, ly - lh, 5.2); bgr.addColorStop(0, '#c9ccd4'); bgr.addColorStop(0.3, '#5c606b'); bgr.addColorStop(0.75, '#25272e'); bgr.addColorStop(1, '#0d0e12'); ctx.fillStyle = bgr; ctx.beginPath(); ctx.arc(lx, ly - lh, 5.2, 0, 6.2832); ctx.fill(); continue; }
       ctx.fillStyle = '#1b1d26'; ctx.strokeStyle = '#8a8f9f'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(lx, ly - lh, 4.5, 0, 6.2832); ctx.fill(); ctx.stroke(); ctx.fillStyle = Math.floor(D.time * 20) % 2 ? '#fff3a0' : '#ff9a3a'; ctx.fillRect(lx + 2, ly - lh - 7, 2.5, 2.5); }
     for (i = 0; i < this.shots.length; i++) { var s = this.shots[i], fl = s.def && !s.def.dir && s.def.fly; if (s.bk) { this._bossShot(s); continue; }
+      if (s.harp) { var hd2 = D.data.fx.arms[s.arm], ha = Math.atan2(s.vx, -s.vy) * 57.2958; if (ha < 0) ha += 360; var heast = ha < 180, htt = heast ? ha : 360 - ha;   // 작살 (함정 포탑): 원작 창 던지기의 방향별 그림 — 서쪽을 보는 그림이라 동쪽이면 뒤집는다 (render/worldview.js 와 같은 셈)
+        if (hd2 && hd2.fly.length) { ctx.save(); if (heast) { ctx.translate(s.x, 0); ctx.scale(-1, 1); ctx.translate(-s.x, 0); } D._fxFrame(hd2.fly[Math.min(hd2.fly.length - 1, Math.round(htt / 180 * (hd2.fly.length - 1)))], s.x, s.y, true); ctx.restore(); } continue; }   /* 검은 바탕의 빛줄기 그림이라 더해서 그린다 */
       if (s.fb === 'wind') { var wa3 = Math.atan2(s.vy, s.vx), wq3, wt3 = D.time * 9 + s.t0 * 5;   // 장풍: 날아가는 쪽으로 볼록한 흰 바람결 셋 + 가운데 옅은 빛 — 화염구와 색·모양으로 구별
         ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(wa3); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
         var wg3 = ctx.createRadialGradient(0, 0, 0, 0, 0, 15); wg3.addColorStop(0, 'rgba(225,245,255,.85)'); wg3.addColorStop(0.45, 'rgba(130,200,255,.4)'); wg3.addColorStop(1, 'rgba(90,160,255,0)'); ctx.fillStyle = wg3; ctx.beginPath(); ctx.arc(0, 0, 15, 0, 6.2832); ctx.fill();
@@ -947,11 +954,14 @@
       desc: function (l) { return '단검에 맞은 적은 4초 동안 받는 피해 +' + pc(this.v(l)); } },
     mouse: { awk: { pas: 'reach', name: '강철 덫', text: '밟은 적을 1.5초 묶고 덫을 14개까지' }, name: '쥐덫 설치', tree: 'trap', icon: 62, slot: 1, arm: 63, boom: 62, cd: L5([3, 2.6, 2.3, 2, 1.7]), dmg: L5([1.2, 1.5, 1.8, 2.2, 2.6]), slow: 0.7, slowSec: 3, max: 10,
       desc: function (l) { return this.cd(l) + '초마다 발밑에 쥐덫을 놓습니다. 밟은 적에게 피해 ' + pc(this.dmg(l)) + ', 3초 감속'; } },
-    booby: { name: '발목 함정 설치', tree: 'trap', icon: 77, slot: 1, arm: 46, boom: 62, evo: { cls: 'trapper', name: '절단 함정' }, cd: L5([6, 5.5, 5, 4.5, 4]), root: L5([2, 2.5, 3, 3.5, 4]), dmg: L5([0.6, 0.7, 0.8, 0.9, 1]), max: 6,
+    booby: { off: true,   /* 448번(2026-12-01 사용자 "대도의 함정(발목 함정)을 하나 없애고 다른 스킬"): 카드에 안 나온다 — 정의는 남긴다(옛 기록 카드). 자리는 랜드 마커 */ name: '발목 함정 설치', tree: 'trap', icon: 77, slot: 1, arm: 46, boom: 62, evo: { cls: 'trapper', name: '절단 함정' }, cd: L5([6, 5.5, 5, 4.5, 4]), root: L5([2, 2.5, 3, 3.5, 4]), dmg: L5([0.6, 0.7, 0.8, 0.9, 1]), max: 6,
       desc: function (l, ev) { return this.cd(l) + '초마다 발목 함정을 놓습니다. 밟은 적' + (ev ? '과 둘레의 적 모두' : '') + '를 ' + this.root(l) + '초 묶고 피해 ' + pc(this.dmg(l) * (ev ? 2 : 1)); } },
     explo: { awk: { pas: 'reach', name: '대폭발', text: '폭발 범위 1.5배' }, name: '폭발 함정 설치', tree: 'trap', icon: 64, slot: 1, arm: 64, boom: 64, evo: { cls: 'trapper', name: '연폭 함정' }, cd: L5([7, 6.5, 6, 5.5, 5]), dmg: L5([3, 4, 5, 6.5, 8]), r: 60, max: 6,
       desc: function (l, ev) { return this.cd(l) + '초마다 폭발 함정을 놓습니다. 밟으면 둘레의 적 모두에게 피해 ' + pc(this.dmg(l)) + (ev ? ' — 3번 연달아 폭발' : ''); } },
-    simul: { man: 1, name: '일제 폭발', tree: 'trap', icon: 39, slot: 1, boom: 20, need: 'trap', cd: L5([12, 11, 10, 9, 8]), dmg: L5([2, 2.6, 3.2, 4, 5]), r: 48,
+    lmark: { awk: { pas: 'reach', name: '리와인딩 마커', text: '폭발 뒤에도 살아 있으면 마커 하나가 다시 붙는다' }, name: '랜드 마커', tree: 'throw', icon: 13, slot: 1,   /* 448번(2026-12-01 사용자 "랜드마커 좋은데" · "3개로 줄이면"): 붉은보석 마법궁수의 랜드 마커 — 폭탄 단검이 적에 붙어 fuse 초 뒤 터지고, 한 적에 big 개가 붙으면 대폭발. 보스 → 우두머리 → 체력 많은 적 순으로 노린다(함정이 보스에게 닿지 않던 것의 대안) */
+      cd: L5([q('lmcd', 6), 5.5, 5, 4.5, 4]), n: L5([1, 1, 1, 2, 2]), dmg: L5([q('lmdmg', 1.2), 1.5, 1.8, 2.2, 2.6]), hit: 0.5, r: 40, fuse: 1.5, keep: 8, big: q('lmbig', 3), bigK: q('lmbigk', 6),   /* bigK 3 → 6: 없앤 작은 폭발 셋(×1씩)의 몫을 대폭발에 */ bigR: 70, range: 210, boom: 62, bigBoom: 64, arm: 64,
+      desc: function (l) { return this.cd(l) + '초마다 마커 단검 ' + this.n(l) + '자루를 가장 튼튼한 적(보스 먼저)에게 던집니다. 한 적에 마커가 ' + this.big + '개 붙으면 폭발 — 둘레의 적 모두에게 피해 ' + pc(this.dmg(l) * this.bigK); } },
+    simul: { off: true,   /* 448번(사용자): 일제 폭발도 뺐다 — 보스전에서 깔린 덫이 보스 둘레에 없어 쓸모가 없었다 */ man: 1, name: '일제 폭발', tree: 'trap', icon: 39, slot: 1, boom: 20, need: 'trap', cd: L5([12, 11, 10, 9, 8]), dmg: L5([2, 2.6, 3.2, 4, 5]), r: 48,
       desc: function (l) { return this.cd(l) + '초마다 깔아 둔 덫을 모두 터뜨립니다. 덫마다 둘레에 피해 ' + pc(this.dmg(l)); } },
     gas: { awk: { pas: 'reach', name: '역병 지대', text: '독 구름이 도둑을 따라다닌다' }, man: 1, name: '유독가스', tree: 'trap', icon: 92, slot: 1, arm: 79, evo: { cls: 'trapper', name: '유독가스' }, cd: L5([9, 8.5, 8, 7.5, 7]), dmg: L5([0.8, 1, 1.2, 1.5, 1.8]), r: 50, dur: 4, v: 0.1,
       desc: function (l, ev) { return this.cd(l) + '초마다 독 구름을 던집니다. ' + (ev ? 6 : 4) + '초 동안 안의 적에게 초당 피해 ' + pc(this.dmg(l)) + ', 받는 피해 +' + (ev ? '16%' : '10%') + (ev ? ' (범위 1.5배)' : ''); } },
@@ -1016,7 +1026,9 @@
     /* 패시브 5종 추가 (2026-11-19, 뱀서류 분석 글의 "패시브 조건부 진화"): 이름은 붉은보석 도둑의 보조 스킬에서, 효과는 이 게임에 맞게 다시 풀었다 */
     power: { name: '비열한 전략', tree: 'pas', icon: 85, v: L5([0.08, 0.16, 0.24, 0.32, 0.4]), desc: function (l) { return '모든 피해 +' + pc(this.v(l)); } },
     haste: { name: '전문 도구', tree: 'pas', icon: 73, evo: { cls: 'shadow', name: '검의 숙련' }, v: L5([0.06, 0.12, 0.18, 0.24, 0.3]), desc: function (l, ev) { return (ev ? '베는 간격과 모든 스킬의 대기 −' : '던지는 간격과 모든 스킬의 대기 −') + pc(this.v(l)); } },   /* 383번(2026-11-26 사용자): 무사에게는 이름·설명이 '검의 숙련 — 베는 간격'으로 보인다. 효과는 같다(기본 베기 간격·스킬 대기·궁극기 대기) */
-    reach: { name: '함정 개조', tree: 'pas', icon: 57, evo: { cls: 'shadow', name: '검기 확장',
+    reach: { awk: { not: ['shadow', 'paladin'], name: '함정 포탑', text: '깔린 함정 중 도둑과 가까운 셋이 적을 쏜다 — 쥐덫은 작살, 폭발 함정은 대포' },   /* 448번(2026-12-01 사용자 "설치한 함정에 자동 사격 기능 … 각성시키면 그렇게 변이되게" · 작살은 쥐덫(원작 작살 함정 그림)에): 보스가 보이면 보스를 먼저. 작살 = 엔젤 나이트의 창 던지기(80), 대포 = 좀비의 핸드 밤(62) */
+      tur: { n: q('turn', 3), range: q('turr', 180), harp: { sec: q('harpsec', 2), dmg: q('harpdmg', 0.6), slow: 1, arm: 80, spd: 560, ammo: q('harpammo', 5) }, can: { sec: q('cansec', 3.5), dmg: q('candmg', 1.2), r: 40, dur: 0.7, ammo: q('canammo', 3) } },   /* ammo = 그 함정이 쏘는 탄 수 — 다 쏘면 함정이 작게 터지며 사라진다 (사용자 "탄수 제한으로"). 대포알은 원작 핸드 밤이 어색해(사용자) 캔버스 쇠공 */
+      name: '함정 개조', tree: 'pas', icon: 57, evo: { cls: 'shadow', name: '검기 확장',
       art: function (ctx, x, y, w, h) {   /* 검기 확장의 그림 (386번, 2026-11-26 사용자 "검기 확장의 스킬 아이콘으로 적절하게 다시 디자인 — 검기가 원으로 뻗는 느낌도 괜찮"): 가운데 세운 검에서 검기가 두 겹의 끊어진 원으로 퍼져 나간다. 원작 아이콘처럼 노란 그림(패시브라 화면에는 초록으로 물든다 — skArt) */
         var s = Math.min(w, h), cx = x + w / 2, cy = y + h / 2, i, pass = [['#2a1c02', 1], ['#ffe23a', 0]];
         ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
@@ -1114,9 +1126,9 @@
     this.stealthUntil = 0; this.hide = null; this.hideT = 0; this.lastDir = [1, 0]; this.lastDown = null; this.fire = {}; this.press = null; this.info = null; this.infoT = 0; this.guide = !D._svGuideSeen && !/[?&](tut=0|ts=)/.test(root.location.search); this.guideT = 0; D._svGuideSeen = true;   // 시작 안내: 들어와서 처음 한 번 (다시 하기에는 안 뜬다, 봇·시험 주소는 건너뜀)
     this.char = this.char || (CHARS.hero === 'paladin' ? 'paladin' : 'thief'); this.charPick = CHARS.on && !CHARS.hero && !this._charChosen ? { t: 0 } : null; this.pillars = []; this.regenAcc = 0;
     this.ult = null;   // (281번의 "고급 스킬을 궁극기 칸에 올리기"는 뺐다 — 궁극기는 전직이 준다. this.ult 는 늘 null)
-    this.items = []; this.fans = []; this.lobs = []; this.ants = []; this.petals = []; this.waves = []; this.blades = []; this.stabs = []; this.dragon = null; this.dragLine = null; this.dragCast = null; this.dragSlash = null; this.aim2 = 0; this.fires = []; ULT2.shadow._D = this.D; this.zrun = null; this.rift = null; this.crazy = null; this.freezeUntil = 0; this.flashT = -9; this.awkSeen = {}; this.slashes = []; this.arcs = []; this.ghosts = []; this.puffs = []; this.bladeOn = false; this.pal1 = false;
+    this.items = []; this.fans = []; this.lobs = []; this.lbombs = []; this.ants = []; this.petals = []; this.waves = []; this.blades = []; this.stabs = []; this.dragon = null; this.dragLine = null; this.dragCast = null; this.dragSlash = null; this.aim2 = 0; this.fires = []; ULT2.shadow._D = this.D; this.zrun = null; this.rift = null; this.crazy = null; this.freezeUntil = 0; this.flashT = -9; this.awkSeen = {}; this.slashes = []; this.arcs = []; this.ghosts = []; this.puffs = []; this.bladeOn = false; this.pal1 = false;
     Object.keys(SK).forEach(function (k) { var s = SK[k]; [s.arm, s.boom, s.fx].forEach(function (a) { var d = a != null && D.data.fx.arms[a]; (d && d.sheets || []).forEach(function (n) { D._loadFxSheet(n); }); }); });
-    [3, 38].forEach(function (a) { var d = D.data.fx.arms[a]; (d && d.sheets || []).forEach(function (n) { D._loadFxSheet(n); }); });
+    [3, 38, 80, 62].forEach(function (a) { var d = D.data.fx.arms[a]; (d && d.sheets || []).forEach(function (n) { D._loadFxSheet(n); }); });
     var pre = /[?&]sk=([a-z,]+)/.exec(root.location.search); if (pre) pre[1].split(',').forEach(function (k) { if (SK[k]) { if (!self.sk[k] && SK[k].slot) self.order.push(k); self.sk[k] = q('sklv', 3); } });   // ?sk=fever,explo&sklv=5 : 시험용
     var pc0 = /[?&]cls=([a-z]+)/.exec(root.location.search); if (pc0 && CLS[pc0[1]]) { if (this._has(CLS[pc0[1]].unit || GROW.clsUnit)) this._promote(pc0[1]); else { this.cls = pc0[1]; if (this.cls === 'shadow') { this._toBlade(); } } }
     if (this.char === 'paladin') this._palStart();   /* 성전사로 시작 */
@@ -1141,7 +1153,7 @@
   P._name = function (k) { return this._evo(k) ? SK[k].evo.name : SK[k].name; };
   P._pv = function (k) { var l = this.sk[k]; return (l ? SK[k].v(l) : 0) + (k === 'haste' ? this._mv('spd') : 0); };   // 패시브 값 (없으면 0) — 전문 도구에는 숙련 '손놀림'이 더해진다
   P._mv = function (k) { return ((this.mast && this.mast[k]) || 0) * MAST[k].v; };   // 숙련 카드 값 (쌓인 수 × v)
-  P._awk = function (k) { var a = SK[k].awk; return !!(a && this.sk[k] >= 5); };   /* 404번(2026-11-26 사용자 "스킬 각성의 필요조건이 왜 필요한 패시브가 있는 조건이지? 그런 조건 없애 줘"): 5단계 + 짝 패시브 → **5단계면 각성**. awk.pas 는 이제 쓰지 않는다(정의에는 남아 있다) */
+  P._awk = function (k) { var a = SK[k].awk; return !!(a && this.sk[k] >= 5 && !(a.not && a.not.indexOf(this.cls) >= 0)); };   /* awk.not = 그 갈래에는 각성이 없다 (448번 함정 포탑 — 무사의 검기 확장에는 없음) */   /* 404번(2026-11-26 사용자 "스킬 각성의 필요조건이 왜 필요한 패시브가 있는 조건이지? 그런 조건 없애 줘"): 5단계 + 짝 패시브 → **5단계면 각성**. awk.pas 는 이제 쓰지 않는다(정의에는 남아 있다) */
   P._base = function () { return this.D.rules.attackValue(this.hero) * (1 + this._pv('power') + this._mv('dmg')) * (this.cls === 'shadow' ? CFG.BLADE.atk : this.cls === 'paladin' ? CFG.MACE.atk : 1); };
   P._text = function (x, y, s, col) { this.texts.push({ x: x, y: y, s: s, t0: this.D.time, col: col }); };
   /* 체력 회복 (446번, 2026-12-01 사용자 "체력 회복(먹거나, 피흡) 시 체력 회복했다는 연출(+숫자)"): 모든 회복이 여기를 지난다. 실제로 오른 양만 세고, 숫자는 모아 두었다가 0.45초에 한 번 '+N'(연두) — 흡혈처럼 때릴 때마다 조금씩 오르는 것이 화면을 덮지 않게. quiet = 숫자를 띄우지 않는다(해독처럼 늘 조금씩 오르는 것) */
@@ -1195,7 +1207,7 @@
       ctx.textAlign = 'left'; ctx.font = 'bold 16px sans-serif'; ctx.fillStyle = c.cls ? CLS[c.cls].col : '#ffe9b0'; ctx.fillText(c.cls ? CLS[c.cls].name : c.heal ? '응급처치' : M ? M.name : self._name(c.k), b.x + 68, b.y + 24);
       if (M) { ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'right'; ctx.fillStyle = '#ffd36e'; ctx.fillText(mn + ' → ' + (mn + 1) + ' / ' + M.max, b.x + b.w - 16, b.y + 24); }   // 숙련: 쌓인 수
       ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'right'; ctx.fillStyle = l ? '#9cc0ff' : '#9fe08a'; if (c.k) ctx.fillText(l ? 'Lv ' + l + ' → ' + (l + 1) : '새 스킬', b.x + b.w - 16, b.y + 24);
-      if (c.k) { var wk = null; Object.keys(SK).forEach(function (q2) { var a2 = SK[q2].awk; if (!a2 || self._awk(q2)) return; if (q2 === c.k && l === 4) wk = a2.name; });   // 이 카드를 고르면 각성이 완성된다
+      if (c.k) { var wk = null; Object.keys(SK).forEach(function (q2) { var a2 = SK[q2].awk; if (!a2 || (a2.not && a2.not.indexOf(self.cls) >= 0) || self._awk(q2)) return; if (q2 === c.k && l === 4) wk = a2.name; });   // 이 카드를 고르면 각성이 완성된다
         if (wk) { var wks = '각성 「' + wk + '」', wkw; ctx.font = 'bold 11px sans-serif'; wkw = ctx.measureText(wks).width + 16; ctx.fillStyle = 'rgba(8,20,30,.95)'; ctx.fillRect(b.x + b.w - 14 - wkw, b.y - 9, wkw, 19); ctx.strokeStyle = '#7fe0ff'; ctx.lineWidth = 1; ctx.strokeRect(b.x + b.w - 14 - wkw + 0.5, b.y - 8.5, wkw - 1, 18); ctx.fillStyle = '#7fe0ff'; ctx.fillText(wks, b.x + b.w - 22, b.y + 1); } }   /* 391번: 각성 표시를 카드 위 가장자리의 꼬리표로 — 전에는 설명 첫 줄 자리(y+40)에 써서 설명이 긴 카드에서 글자가 겹쳤다 */
       ctx.textAlign = 'left'; ctx.font = '12px sans-serif'; ctx.fillStyle = '#c9d1e3';
       var lines = c.cls ? CLS[c.cls].lines : D._wrap(c.heal ? '체력을 ' + GROW.heal + ' 회복합니다' : M ? M.desc(mn) : s.desc(l + 1, ev), b.w - 84);
@@ -1241,7 +1253,7 @@
   /* 스킬 설명 카드 (칸을 꾹 누르면): 이름·단계·지금 효과·다음 단계. 각성 조건. 고급 스킬(SK.man)은 [궁극기 칸에 올리기] — 올리면 자동으로 안 나가고 궁극기 칸을 눌러 쓴다(위력 ×1.5·대기 −25%) */
   P._drawInfo = function () {
     if (STATE[this.info.key]) { this._drawStInfo(this.info.key); return; }
-    var D = this.D, ctx = D.ctx, W = D.W, H = D.H, k = this.info.key, isU = k === 'ult' || k === 'ult2', s = k === 'ult2' ? ULT2[this.cls] : isU ? ULT[this.cls] : SK[k], l = isU ? 5 : (this.sk[k] || 1), A = s.awk, akl = A ? D._wrap('각성 「' + A.name + '」 — ' + A.text + '  (5단계에서 각성)', Math.min(W - 24, 350) - 36) : [], ev = !isU && this._evo(k), IC = D.data.fx.icon, icons = D.assets.get('acticons'), pw = Math.min(W - 24, 350), px = Math.round((W - pw) / 2), y;
+    var D = this.D, ctx = D.ctx, W = D.W, H = D.H, k = this.info.key, isU = k === 'ult' || k === 'ult2', s = k === 'ult2' ? ULT2[this.cls] : isU ? ULT[this.cls] : SK[k], l = isU ? 5 : (this.sk[k] || 1), A = s.awk && !(s.awk.not && s.awk.not.indexOf(this.cls) >= 0) ? s.awk : null, akl = A ? D._wrap('각성 「' + A.name + '」 — ' + A.text + '  (5단계에서 각성)', Math.min(W - 24, 350) - 36) : [], ev = !isU && this._evo(k), IC = D.data.fx.icon, icons = D.assets.get('acticons'), pw = Math.min(W - 24, 350), px = Math.round((W - pw) / 2), y;
     ctx.fillStyle = 'rgba(4,6,10,.6)'; ctx.fillRect(0, 0, W, H); ctx.font = '12px sans-serif';
     var cur = D._wrap(s.desc(l, ev), pw - 36), nxt = l < 5 ? D._wrap(s.desc(l + 1, ev), pw - 36) : [], ph = 70 + cur.length * 17 + (nxt.length ? 26 + nxt.length * 17 : 0) + (akl.length ? 10 + akl.length * 17 : 0) + 30, py = Math.round(this.slots[0].y - 44 - ph);
     D._plate(px, py, pw, ph, 7, false); var fi = s.icon * 2; if (artOf(s, ev)) skArt(s, ctx, px + 16, py + 14, 38, 38, ev); else if (icons && IC) ctx.drawImage(isPas(s) ? greenSheet(icons) : icons, (fi % IC.cols) * IC.w, Math.floor(fi / IC.cols) * IC.h, IC.w, IC.h, px + 16, py + 14, 36, 40);
@@ -1283,6 +1295,19 @@
   /* 트래퍼: 단검이 맞은 자리의 스플래시 — 독(피해 + 3초 독, 녹색 구름) · 폭발(피해, 폭발 이펙트) */
   P._dagSplash = function (x, y, kind) {   // (303번부터 쓰지 않는다 — 표시는 _dagMark, 터지는 것은 _hitFoe 의 쓰러질 때)
     return; };
+  /* 랜드 마커 (448번): 꽂힌 적에 폭탄(fuse 초 뒤 폭발)과 마커 하나. 마커는 마지막으로 붙은 뒤 keep 초 동안 남고, big 개째에 대폭발 — 그 적에 붙어 있던 폭탄은 대폭발에 합쳐진다. 각성(리와인딩 마커): 대폭발 뒤 살아 있으면 마커 하나가 다시 붙는다 */
+  P._harpPierce = function (s, u) {   /* 작살 (함정 포탑): 꿰뚫고 날아가던 쪽 뒤의 가장 가까운 적 하나도 같은 피해 */
+    var F = this.foes, best = null, bd = 60, a = Math.atan2(s.vy, s.vx), j; for (j = 0; j < F.length; j++) { var o = F[j]; if (o === u || o.state === 'dead' || o.rush) continue; var dx = o.x - u.x, dy = o.y - u.y, d = Math.hypot(dx, dy); if (d < bd && Math.cos(Math.atan2(dy, dx) - a) > 0.3) { bd = d; best = o; } }
+    if (best) { this._hitFoe(best, s.dmg, s.arm); if (!best.boss) best.slowUntil = this.D.time + (s.slw || 0); }
+  };
+  P._lmStick = function (u) {
+    if (!u || u.state === 'dead' || u.rush) return; var D = this.D, T = D.time, S = SK.lmark, l = this.sk.lmark || 1, up = this.ult === 'lmark' ? GROW.ultPow : 1;
+    if (!(u.lmUntil > T)) u.lmN = 0; u.lmN = (u.lmN || 0) + 1; u.lmUntil = T + S.keep;
+    if (u.lmN < S.big) return;   /* 사용자 "한 대 맞으면 꽉 찬 원 1개 빈 원 2개 … 3개 다 차면 폭발": 한 개씩 따로 터지던 작은 폭발은 없앴다 */
+    u.lmN = 0; u.lmUntil = 0; u.lmFull = T; this.lbombs = this.lbombs.filter(function (b) { return b.u !== u; });
+    this._blast(u.x, u.y, S.bigR, S.dmg(l) * S.bigK * up, S.bigBoom); D._play(5064, 0.7); this._text(u.x, u.y - (u.headY || 40) - 14, '폭발!', '#ffb347');
+    if (this._awk('lmark') && u.state !== 'dead' && u.life > 0) { u.lmN = 1; u.lmUntil = T + S.keep; }
+  };
   P._bombHit = function (s, main) {   // 트래퍼의 폭탄: 맞은 적(main — 부른 쪽이 따로 친다) 둘레의 적도 같은 피해
     var F = this.foes, T = this.D.time, r = s.bomb * (1 + this._pv('reach')), i, u;
     for (i = 0; i < F.length; i++) { u = F[i]; if (u !== main && u.state !== 'dead' && Math.hypot(u.x - main.x, u.y - main.y) <= r) this._hitFoe(u, s.dmg * this._onDagger(u), -1); }
@@ -1536,6 +1561,11 @@
         this.ghosts.push({ x: agx, y: agy, dir: h.dir, t0: T, until: T + adur + 0.15, stay: true });
         for (k = 0; k < an; k++) this.queue.push({ at: T + 0.25 + k * AF.gap, fn: function () { var best = null, bd = CFG.BLADE.melee + 8; self.foes.forEach(function (u) { if (u.state === 'dead') return; var d = Math.hypot(u.x - agx, u.y - agy); if (d < bd) { bd = d; best = u; } }); if (best) self._slash(agx, agy, Math.atan2(best.y - agy, best.x - agx), false, amul, true, true); } }); }
       else tm.after = 0.4; }
+    if (due('lmark')) { l = this.sk.lmark; var LM = SK.lmark, lmt = null, lmb = -1;   // 랜드 마커 (448번): 보스 → 우두머리 → 체력 많은 적. 몇 자루든 한 적에게 던져 마커를 쌓는다
+      for (k = 0; k < F.length; k++) { var lu = F[k]; if (lu.state === 'dead' || lu.rush || lu.x < -9000 || Math.hypot(lu.x - h.x, lu.y - h.y) > LM.range) continue; var lsc = (lu.bf ? 2e12 : lu.boss ? 1e12 : 0) + lu.life; if (lsc > lmb) { lmb = lsc; lmt = lu; } }
+      if (lmt) { tm.lmark = CD('lmark', l); for (k = 0; k < LM.n(l); k++) (function (kk, tg) { self.queue.push({ at: T + kk * 0.14, fn: function () { if (tg.state === 'dead') return; var ls = self._dagger(tg, LM.hit * UP('lmark'), (kk % 2 ? 6 : -6), 0); ls.lm = true; ls.life = 1; D._play(self.hero.act.snd, 0.35); } }); })(k, lmt); }
+      else tm.lmark = 0.4; }
+    if (this.lbombs.length) { var LMs = SK.lmark, lml = this.sk.lmark || 1; this.lbombs = this.lbombs.filter(function (b) { if (T < b.at) return true; var bu = b.u; self._blast(bu.x, bu.y, LMs.r, LMs.dmg(lml) * UP('lmark'), LMs.boom); D._play(5064, 0.35); return false; }); }
     // 덫 놓기
     ['mouse', 'booby', 'explo'].forEach(function (key) { if (!due(key)) return; var s = SK[key], lv = self.sk[key]; tm[key] = s.cd(lv) * HS;
       var mine = self.traps.filter(function (t) { return t.k === key; }); if (mine.length >= (key === 'mouse' && self._awk('mouse') ? 14 : s.max) + (self.cls === 'trapper' ? GROW.trapPlus : 0)) self.traps.splice(self.traps.indexOf(mine[0]), 1);
@@ -1544,8 +1574,16 @@
     var TR = GROW.trapR * (this.cls === 'trapper' ? GROW.trapRx : 1) * RC;
     this.traps = this.traps.filter(function (t) { if (T - t.t0 < 0.5) return true;
       var cx = Math.floor(t.x / 32), cy = Math.floor(t.y / 32), a, b, j, hit = null;
-      for (a = cx - 1; a <= cx + 1 && !hit; a++) for (b = cy - 1; b <= cy + 1 && !hit; b++) { var Lc = G[a + ',' + b]; if (Lc) for (j = 0; j < Lc.length; j++) if (Lc[j].state !== 'dead' && Math.hypot(Lc[j].x - t.x, Lc[j].y - t.y) <= TR) { hit = Lc[j]; break; } }
+      for (a = cx - 1; a <= cx + 1 && !hit; a++) for (b = cy - 1; b <= cy + 1 && !hit; b++) { var Lc = G[a + ',' + b]; if (Lc) for (j = 0; j < Lc.length; j++) if (Lc[j].state !== 'dead' && !Lc[j].rush && Math.hypot(Lc[j].x - t.x, Lc[j].y - t.y) <= TR) { hit = Lc[j]; break; } }
       if (!hit) return true; self._spring(t, hit); return false; });
+    if (this.traps.length && this._awk('reach')) { var TU = SK.reach.tur, tl = this.traps.filter(function (t) { return (t.k === 'mouse' || t.k === 'explo') && T - t.t0 > 0.5; });   // 함정 포탑 (448번, 함정 개조 각성)
+      tl.sort(function (a, b) { return Math.hypot(a.x - h.x, a.y - h.y) - Math.hypot(b.x - h.x, b.y - h.y); });
+      tl.slice(0, TU.n).forEach(function (t) { if (T < (t.fireAt || 0)) return; var C = t.k === 'mouse' ? TU.harp : TU.can, tg = null, td = TU.range, j;
+        for (j = 0; j < F.length; j++) { var fu = F[j]; if (fu.state === 'dead' || fu.rush || fu.x < -9000) continue; var fd = Math.hypot(fu.x - t.x, fu.y - t.y); if (fd > TU.range) continue; if (fu.bf) { tg = fu; break; } if (fd < td) { td = fd; tg = fu; } }
+        if (!tg) { t.fireAt = T + 0.3; return; } t.fireAt = T + C.sec; t.shot = (t.shot || 0) + 1; if (t.shot >= C.ammo) t.spent = T + 0.35;
+        if (t.k === 'mouse') { var hs = self._dagger(tg, C.dmg, 0, 0); hs.x = t.x; hs.y = t.y - 10; hs.arm = C.arm; hs.harp = true; hs.dg = false; hs.bv = C.spd; hs.life = 1.2; hs.slw = C.slow; }
+        else self.lobs.push({ x0: t.x, y0: t.y - 6, x1: tg.x, y1: tg.y, t0: T, dur: C.dur, r: C.r, mul: C.dmg, ball: true }); }); }
+    if (this.traps.length) this.traps = this.traps.filter(function (t) { if (!t.spent || T < t.spent) return true; self._fx(t.x, t.y - 4, SK.mouse.boom); return false; });   // 탄을 다 쏜 함정: 마지막 탄이 떠난 뒤 작게 터지며 사라진다
     if (due('simul')) { l = this.sk.simul; if (this.traps.length) { tm.simul = CD('simul', l); var reps = this.cls === 'trapper' ? 2 : 1, sup = UP('simul'); this.traps.forEach(function (t, j) { for (k = 0; k < reps; k++) (function (kk) { self.queue.push({ at: T + j * 0.05 + kk * 0.3, fn: function () { self._blast(t.x, t.y, SK.simul.r, SK.simul.dmg(l) * sup, SK.simul.boom); } }); })(k); }); this.traps = []; D._play(5064, 0.6); } else tm.simul = 0.5; }
     if (due('gas')) { l = this.sk.gas; ev = this._evo('gas'); var gt = this._nearest(1, CFG.ATK.range * 1.2, null)[0]; if (gt) { tm.gas = CD('gas', l); this.zones.push({ x: gt.x, y: gt.y, r: SK.gas.r * (ev ? 1.5 : 1) * RC, until: T + (ev ? 6 : SK.gas.dur) * LS, next: T, mul: SK.gas.dmg(l) * UP('gas'), v: ev ? 0.16 : SK.gas.v, t0: T, follow: this._awk('gas') }); D._play(5092, 0.5); } else tm.gas = 0.4; }
     this.zones = this.zones.filter(function (z) { if (T >= z.until) return false; if (z.follow) { z.x += (h.x - z.x) * Math.min(1, dt * 4); z.y += (h.y - z.y) * Math.min(1, dt * 4); }   // 역병 지대(각성): 도둑을 따라온다
@@ -1903,6 +1941,15 @@
   P._meltMark = function (u) {   /* 적 머리 위 (보스는 체력 줄 왼쪽에 따로). 끝나기 1.5초 전부터 깜빡 */
     if (u.state === 'dead' || u.bf || !(u.meltUntil || u.leechUntil || u.burnUntil)) return; var D = this.D, T = D.time, bl = Math.floor(T * 8) % 2, L = this._stList(u).filter(function (s) { return !(s.left < 1.5 && bl); }).map(function (s) { return s.ic; });
     if (L.length) D._drawStatus(L, u.x, u.y - (u.headY || 40) - 9);
+  };
+  /* 랜드 마커 칸 (448번, 사용자 "보스 머리 위에 칸 세 개를 주고 그중에 몇 개 채웠는지"): 머리 위에 big 개의 작은 원, 붙은 만큼 채운다. 사라지기 1.5초 전부터 깜빡. 상태 이상 아이콘·남은 초는 쓰지 않는다 */
+  P._lmPips = function (u) {
+    var D = this.D, T = D.time, full = T - (u.lmFull || -9) < 0.35, fill = full ? SK.lmark.big : u.lmN; if (u.state === 'dead' || (!full && (!(u.lmUntil > T) || !u.lmN))) return; if (!full && u.lmUntil - T < 1.5 && Math.floor(T * 8) % 2) return;   /* 대폭발 순간은 0.35초 동안 다 찬 칸 */
+    var ctx = D.ctx, n = SK.lmark.big, r = u.bf ? 3 : 2.3, gap = u.bf ? 4 : 3, tw = n * r * 2 + (n - 1) * gap, x0 = u.x - tw / 2 + r, y0 = Math.round(u.y - (u.headY || 40) - (u.bf ? 3 : (u.meltUntil > T || u.leechUntil > T || u.burnUntil > T) ? 26 : 6)), k;   /* 작은 원 셋 — 머리 바로 위(피해 숫자는 그 위로 떠오른다). (사용자 "사각형이 너무 투박 — 원으로, 더 작게"): 찬 원 = 붙은 마커, 빈 원 = 테두리만 */
+    ctx.save(); ctx.lineWidth = 1;
+    for (k = 0; k < n; k++) { var cx = x0 + k * (r * 2 + gap); ctx.beginPath(); ctx.arc(cx, y0, r, 0, 6.2832);
+      if (k < fill) { ctx.fillStyle = full ? '#fff0b0' : '#ffb347'; ctx.fill(); ctx.strokeStyle = 'rgba(40,20,0,.85)'; ctx.stroke(); } else { ctx.fillStyle = 'rgba(10,8,6,.45)'; ctx.fill(); ctx.strokeStyle = 'rgba(255,190,100,.85)'; ctx.stroke(); } }
+    ctx.restore();
   };
   P._stIcon = function (ic, x, y, sz) { var HB = root.MW && root.MW.hpbar, im = this.D.assets.get('hpbar'), f = HB && HB.states && HB.states[ic]; if (!f || !im) return; var c = this.D.ctx, sm = c.imageSmoothingEnabled; c.imageSmoothingEnabled = false; c.drawImage(im, f[0], f[1], f[2], f[3], x, y, sz, sz); c.imageSmoothingEnabled = sm; };
   /* 상태 이상 설명 판 (스킬 칸을 꾹 눌렀을 때의 판과 같은 모양·자리): 보스 체력 줄 왼쪽의 아이콘을 누르면 뜬다. 떠 있는 동안 게임은 멈춘다 */
