@@ -341,7 +341,7 @@
     if (this.rift) { v = [0, 0]; var RA = h.t.anim.atk; var rq = T - this.rift.t0, RU = ULT.shadow; D._faceVec(h, RU.face[0], RU.face[1], true); h.state = 'attack'; h.at = rq < 0.25 ? RU.pose[0] : rq < RU.charge + RU.plant * 0.5 ? RU.pose[1] : RU.pose[2]; this.aimUntil = T + 0.2; this.stick = null; }   /* 329번(사용자 "칼 꽂는 게 캐릭터의 모션 자체가 바뀌어서 꽂아야지 갑자기 없던 칼이 등장하면 안 되지"): 따로 그린 칼은 없앴다 — 마법전사의 공격 동작을 아래 방향으로: 기를 모으는 동안 칼을 치켜들고(pose[1]), 꽂는 순간 내려찍은 자세(pose[2])로 끝까지 */   /* 천지파열무: 스킬이 끝날 때까지(균열이 사라질 때까지) 칼을 꽂은 자세로 못 움직인다 (323번, 2026-11-20 사용자) — 그동안 무적 */
     if (this.dragCast) { v = [0, 0]; this.stick = null; }   /* 투룡: 기를 모으는 동안 제자리 */
     var moving = !!(v[0] || v[1]);
-    var hs = this.speed * (T < this.stealthUntil && this._evo('shadow') ? 1.24 : 1) * (T < this.chillUntil ? CFG.MAGIC.frost.slow : 1) * (T < this.rushSlowUntil ? CFG.RUSH.slow : 1);   // 냉기탄에 맞으면 잠깐 느려진다
+    var hs = this.speed * (T < this.hasteUntil ? 1 + this.hasteV : 1) * (T < this.stealthUntil && this._evo('shadow') ? 1.24 : 1) * (T < this.chillUntil ? CFG.MAGIC.frost.slow : 1) * (T < this.rushSlowUntil ? CFG.RUSH.slow : 1);   // 냉기탄에 맞으면 잠깐 느려진다
     if (moving) { this.lastDir = v; h.x += v[0] * hs * dt; h.y += v[1] * hs * dt; if (h.state !== 'attack') h.state = 'move'; h.walkT += dt * Math.max(0.5, Math.hypot(v[0], v[1])) * CFG.SPEED; if (!(T < this.aimUntil)) D._faceVec(h, v[0], v[1]); }   // 단검을 던진 직후에는 던진 쪽을 본 채로 걷는다 (aimUntil)
     else if (h.state !== 'attack') h.state = 'idle';
     if (h.state === 'attack') { h.at += dt * R.tps * CFG.ATK.anim; if (h.at >= h.t.anim.atk.n) h.state = moving ? 'move' : 'idle'; }   // 던지는 동작: 걷는 중에도 (2026-11-19 사용자 지적) — 그동안 발은 걷지 않고 미끄러진다
@@ -454,7 +454,7 @@
     if (F.length && F[0].fade >= 1 || F.length > 40) this.foes = F.filter(function (o) { return !(o.state === 'dead' && o.fade >= 1); });
     // 도둑: 단도 던지기 — 사거리 안에서 가장 가까운 적에게 저절로 (걸으면서도 던진다. 서 있으면 던지는 동작을 보인다)
     this.atkCd -= dt;
-    if (this.cls === 'shadow') this._bladeAtk(); else if (this.cls === 'paladin') this._maceAtk(); else if (this.atkCd <= 0 && near && !this.hide) {   /* 숨은 동안은 자동으로 던지지 않는다 */ var dl = this.sk.dagger; this.atkCd = Math.max(CFG.ATK.min, CFG.ATK.sec - CFG.ATK.lv * (this.lv - 1)) * SK.dagger.sec(dl) * (1 - this._pv('haste'));   // 던지는 간격: 처음엔 느리고(0.8초) 도둑 레벨이 오를수록 빨라진다(레벨마다 −0.016초, 0.4초까지 = 레벨 26) — 2026-11-19 사용자 요청
+    if (this.cls === 'shadow') this._bladeAtk(); else if (this.cls === 'paladin') this._maceAtk(); else if (this.atkCd <= 0 && near && !this.hide) {   /* 숨은 동안은 자동으로 던지지 않는다 */ var dl = this.sk.dagger; this.atkCd = Math.max(CFG.ATK.min, CFG.ATK.sec - CFG.ATK.lv * (this.lv - 1)) * SK.dagger.sec(dl) * (1 - this._pv('haste')) / (D.time < this.hasteUntil ? 1 + this.hasteV : 1);   /* 헤이스트: 던지는 속도 + */   // 던지는 간격: 처음엔 느리고(0.8초) 도둑 레벨이 오를수록 빨라진다(레벨마다 −0.016초, 0.4초까지 = 레벨 26) — 2026-11-19 사용자 요청
       var tx = near.x - h.x, ty = near.y - h.y, td = Math.hypot(tx, ty) || 1;
       D._faceVec(h, tx, ty, true); this.aimUntil = T + h.t.anim.atk.n / (R.tps * CFG.ATK.anim) + 0.05;   // 걷는 중에도 던지는 쪽으로 몸을 돌린다 (2026-11-19 사용자 지적: 등에서 단검이 나가는 것처럼 보였다)
       h.state = 'attack'; h.at = 0;
@@ -624,6 +624,7 @@
     var PS = this.rift && T - this.rift.t0 >= ULT.shadow.charge + ULT.shadow.plant * 0.5 && h.state !== 'dead' ? this._plantSprite() : null;
     if (PS) ctx.drawImage(PS.c, 0, 0, PS.w, PS.h, Math.round(h.x) - PS.ox, Math.round(h.y) - PS.oy, PS.w, PS.h); else { var HT = D.time, hred = this.hurtFxT != null && (HT - this.hurtFxT < CFG.HURT.red || (HT < this.hurtBlinkUntil && Math.floor((HT - this.hurtFxT) / CFG.HURT.blink) % 2 === 0)), htn = h.tint; if (hred) h.tint = 'rgba(255,40,30,.62)'; D._drawUnit(h); if (hred) h.tint = htn; }   /* 맞으면 몸이 붉게 깜빡인다 (429번) */   /* 천지파열무: 꽂은 뒤로는 전용 자세 그림 */
     ctx.globalAlpha = 1;
+    if (T < this.hasteUntil && h.state !== 'dead') { var hsd = D.data.fx.arms[SK.hasten.fx], hsf = hsd && (hsd.fly.length ? hsd.fly : hsd.hit); if (hsf && hsf.length) D._fxFrame(hsf[Math.floor(T * 15) % hsf.length], h.x, h.y - h.headY, !hsd.dir); }   /* 헤이스트: 머리 위에 원작 이펙트 (render/worldview.js 와 같은 자리·같은 빠르기) */
     if (T < this.stealthUntil && h.state !== 'dead') { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';   // 그림자 숨기: 몸을 감싸고 위로 흐르는 보라색 빛줄기
       for (var si = 0; si < 9; si++) { var sx = h.x - 14 + si * 3.5 + Math.sin(T * 3 + si) * 1.5, ph = (T * 1.6 + si * 0.37) % 1, sy0 = h.y - 2 - ph * (h.headY + 6); ctx.strokeStyle = 'rgba(150,90,255,' + (0.55 * (1 - ph)).toFixed(3) + ')'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(sx, sy0); ctx.lineTo(sx, sy0 - 12); ctx.stroke(); }
       ctx.restore(); }
@@ -972,7 +973,10 @@
     pregen: { only: 'paladin', name: '리제네레이션',   /* 446번: 키가 아래 '해독'(regen)과 같아서 1.0.49(376번)부터 덮여 있었다 — 성전사가 해독을 고르면 초당 최대 체력의 50% 를 회복했다. 키를 나눴다 */ tree: 'pas', icon: 2, v: L5([0.004, 0.006, 0.008, 0.01, 0.012]), desc: function (l) { return '1초마다 최대 체력의 ' + (this.v(l) * 100).toFixed(1) + '%를 회복합니다'; } },
     blink: { name: '축지법', tree: 'shadow', icon: 12, cd: L5([6, 5.5, 5, 4.5, 4]), dist: L5([110, 125, 140, 155, 170]),   /* 355번에서 110·140·170·205·240 으로 늘렸다가 360번(2026-11-23 사용자 "축지법 사거리 원래대로")에 되돌림 */
       desc: function (l) { return '화면을 두 번 누르면 그쪽으로 ' + this.dist(l) + '만큼 순간 이동합니다 (대기 ' + this.cd(l) + '초, 잠깐 무적)'; } },
-    surprise: { awk: { pas: 'power', name: '연쇄 기습', text: '가장 튼튼한 적 셋을 한꺼번에' }, man: 1, name: '기습', tree: 'shadow', icon: 85, slot: 1, fx: 74, evo: { cls: 'shadow', name: '교란' }, cd: L5([7, 6.5, 6, 5.5, 5]), dmg: L5([5, 6.5, 8, 10, 12]), range: 230,
+    hasten: { awk: { pas: 'haste', name: '질풍', text: '헤이스트 중에는 다른 스킬의 쿨타임도 25% 빨리 돈다' }, only: 'venom', man: 1, name: '헤이스트', tree: 'throw', icon: 72, slot: 1, fx: 44, snd: 5073,   /* 452번(2026-12-01 사용자 "기습 스킬을 없애고, 헤이스트를 대신 넣자. 효과는 이동속도와 공격속도를 더 빠르게" · "대도 머리 위에 헤이스트 연출 — 거울전쟁 기본 아트" · "대도만"): 원작 마녀의 헤이스트(이펙트 44·소리 5073)를 머리 위에. v = 이동 속도·단검 던지는 속도 + */
+      cd: L5([q('hstcd', 14), 13, 12, 11, 10]), dur: L5([4, 4.5, 5, 5.5, 6]), v: L5([q('hstv', 0.15), 0.2, 0.25, 0.3, 0.35]), awkCd: 1.25,
+      desc: function (l) { return this.cd(l) + '초마다 ' + this.dur(l) + '초 동안 몸이 빨라집니다 — 이동 속도와 단검 던지는 속도 +' + pc(this.v(l)); } },
+    surprise: { off: true,   /* 452번(사용자): 기습은 카드에 안 나온다 — 자리는 헤이스트. 정의는 옛 기록 카드용 */ awk: { pas: 'power', name: '연쇄 기습', text: '가장 튼튼한 적 셋을 한꺼번에' }, man: 1, name: '기습', tree: 'shadow', icon: 85, slot: 1, fx: 74, evo: { cls: 'shadow', name: '교란' }, cd: L5([7, 6.5, 6, 5.5, 5]), dmg: L5([5, 6.5, 8, 10, 12]), range: 230,
       desc: function (l, ev) { return this.cd(l) + '초마다 가장 튼튼한 적을 급습해 피해 ' + pc(this.dmg(l)) + (ev ? ', 둘레의 적을 2초 멈춥니다' : ''); } },
     shadow: { awk: { pas: 'regen', name: '그림자 치유', text: '기습할 때 체력 20% 회복' }, man: 1, only: 'shadow', slot: 1,   /* 387번(2026-11-26 사용자 "그림자 동화도 액티브인데 왜 패시브 칸임"): 패시브 줄의 작은 칸(trait) → 스킬 칸. 무사의 액티브는 일곱(수직·연속·회오리·진공참·잔상·환영검·그림자 숨기)이고 칸은 여섯 */ name: '그림자 숨기', tree: 'shadow', icon: 11, evo: { cls: 'shadow', name: '그림자 동화' }, cd: L5([16, 15, 14, 13, 12]), dur: L5([2, 2.25, 2.5, 2.75, 3]),   /* 405번(2026-11-26 사용자 "숨은 뒤 적을 누르지 않으면 2~3초 만에 풀리게"): 숨어 있는 최대 시간 6~8초 → 2~3초. 가만히 있는 사람이 매번 끝까지 숨어 판의 40~50% 를 안전하게 보냈다(404번의 측정) */ crit: L5([0.2, 0.275, 0.35, 0.425, 0.5]), amb: L5([4, 5, 6, 7.5, 9]),
       desc: function (l) { return this.cd(l) + '초마다 숨습니다(최대 ' + this.dur(l) + '초) — 적이 도둑을 놓치고 서성이며, 자동 공격은 멈춥니다. 적을 누르면 그 적 옆으로 가서 기습하고 풀립니다(피해 ' + pc(this.amb(l)) + ', 반드시 치명타)'; } },   /* 2026-11-19 사용자: "모든 적이 멈추는 게 아닌, 어그로만 끌리지 않은 상태에서(게임 진행) 내가 타겟한 적을 공격" */   /* 2026-11-19 사용자 "그림자 숨기 하고 난 후 자동 공격 말고 적을 찍어야 풀리면서 게임 진행되도록" — 전에는 몇 초 숨었다 저절로 풀렸다 */
@@ -1123,7 +1127,7 @@
     var self = this, D = this.D;
     this.lv = 1; this.exp = 0; this.expNeed = GROW.need(1); this.pend = 0; this.cards = null; this.cardT = 0; this.cls = null;
     this.sk = { dagger: 1, blink: 1 }; this.mast = {}; this.order = ['dagger']; this.tm = {}; this.traps = []; this.zones = []; this.gems = []; this.queue = [];
-    this.stealthUntil = 0; this.hide = null; this.hideT = 0; this.lastDir = [1, 0]; this.lastDown = null; this.fire = {}; this.press = null; this.info = null; this.infoT = 0; this.guide = !D._svGuideSeen && !/[?&](tut=0|ts=)/.test(root.location.search); this.guideT = 0; D._svGuideSeen = true;   // 시작 안내: 들어와서 처음 한 번 (다시 하기에는 안 뜬다, 봇·시험 주소는 건너뜀)
+    this.stealthUntil = 0; this.hasteUntil = 0; this.hasteV = 0; this.hide = null; this.hideT = 0; this.lastDir = [1, 0]; this.lastDown = null; this.fire = {}; this.press = null; this.info = null; this.infoT = 0; this.guide = !D._svGuideSeen && !/[?&](tut=0|ts=)/.test(root.location.search); this.guideT = 0; D._svGuideSeen = true;   // 시작 안내: 들어와서 처음 한 번 (다시 하기에는 안 뜬다, 봇·시험 주소는 건너뜀)
     this.char = this.char || (CHARS.hero === 'paladin' ? 'paladin' : 'thief'); this.charPick = CHARS.on && !CHARS.hero && !this._charChosen ? { t: 0 } : null; this.pillars = []; this.regenAcc = 0;
     this.ult = null;   // (281번의 "고급 스킬을 궁극기 칸에 올리기"는 뺐다 — 궁극기는 전직이 준다. this.ult 는 늘 null)
     this.items = []; this.fans = []; this.lobs = []; this.lbombs = []; this.ants = []; this.petals = []; this.waves = []; this.blades = []; this.stabs = []; this.dragon = null; this.dragLine = null; this.dragCast = null; this.dragSlash = null; this.aim2 = 0; this.fires = []; ULT2.shadow._D = this.D; this.zrun = null; this.rift = null; this.crazy = null; this.freezeUntil = 0; this.flashT = -9; this.awkSeen = {}; this.slashes = []; this.arcs = []; this.ghosts = []; this.puffs = []; this.bladeOn = false; this.pal1 = false;
@@ -1483,7 +1487,7 @@
   P._casting = function () { return !!(this.rift || this.dragCast); };
   P._growStep = function (dt, G, near) {
     var self = this, D = this.D, T = D.time, h = this.hero, F = this.foes, tm = this.tm, l, k, i, ev;
-    var due = function (key) { if (!self.sk[key]) return false; tm[key] = (tm[key] == null ? 0.6 : tm[key]) - dt * (self.D.time < self.buff.magic ? CFG.SHRINE.kinds.magic.cd : 1); if (tm[key] > 0) return false;   /* 마력의 성소: 쿨타임이 빨리 돈다 */
+    var due = function (key) { if (!self.sk[key]) return false; tm[key] = (tm[key] == null ? 0.6 : tm[key]) - dt * (self.D.time < self.buff.magic ? CFG.SHRINE.kinds.magic.cd : 1) * (key !== 'hasten' && self.D.time < self.hasteUntil && self._awk('hasten') ? SK.hasten.awkCd : 1); if (tm[key] > 0) return false;   /* 마력의 성소: 쿨타임이 빨리 돈다 */
       if (self._casting()) { tm[key] = 0; return false; }   // 궁극기 시전 중에는 다른 스킬이 나가지 않는다 — 준비된 채로 기다렸다가 끝나면 나간다 (378번)
       if (self.ult === key) { if (!self.fire[key]) { tm[key] = 0; return false; } self.fire[key] = false; }   // 궁극기 칸에 올린 스킬: 준비된 채로 누르기를 기다린다
       return true; };
@@ -1588,6 +1592,7 @@
     if (due('gas')) { l = this.sk.gas; ev = this._evo('gas'); var gt = this._nearest(1, CFG.ATK.range * 1.2, null)[0]; if (gt) { tm.gas = CD('gas', l); this.zones.push({ x: gt.x, y: gt.y, r: SK.gas.r * (ev ? 1.5 : 1) * RC, until: T + (ev ? 6 : SK.gas.dur) * LS, next: T, mul: SK.gas.dmg(l) * UP('gas'), v: ev ? 0.16 : SK.gas.v, t0: T, follow: this._awk('gas') }); D._play(5092, 0.5); } else tm.gas = 0.4; }
     this.zones = this.zones.filter(function (z) { if (T >= z.until) return false; if (z.follow) { z.x += (h.x - z.x) * Math.min(1, dt * 4); z.y += (h.y - z.y) * Math.min(1, dt * 4); }   // 역병 지대(각성): 도둑을 따라온다
       if (T >= z.next) { z.next = T + 0.5; var b = self._base() * z.mul * 0.5; for (var j = 0; j < F.length; j++) { var u = F[j]; if (u.state !== 'dead' && Math.hypot(u.x - z.x, u.y - z.y) <= z.r) { u.vulnUntil = T + 1; u.vuln = Math.max(u.vuln || 0, z.v); if (z.slow) u.slowUntil = T + 1; self.dotHit = true; self._hitFoe(u, b, -1); self.dotHit = false; } } } return true; });
+    if (due('hasten')) { l = this.sk.hasten; tm.hasten = CD('hasten', l); this.hasteUntil = T + SK.hasten.dur(l); this.hasteV = SK.hasten.v(l) * UP('hasten'); this._text(h.x, h.y - h.headY - 22, '헤이스트', '#9fe0ff'); D._play(SK.hasten.snd, 0.5); }
     if (due('surprise')) { l = this.sk.surprise; ev = this._evo('surprise'); var sr = SK.surprise.range * (ev ? 1.4 : 1), cand = F.filter(function (u) { return u.state !== 'dead' && Math.hypot(u.x - h.x, u.y - h.y) <= sr; }).sort(function (a, b) { return b.life - a.life; }).slice(0, this._awk('surprise') ? 3 : 1);
       if (cand.length) { tm.surprise = CD('surprise', l); D._play(h.act.snd, 0.6); var sdm = this._base() * SK.surprise.dmg(l) * UP('surprise');
         cand.forEach(function (best, bi) { self._fx(best.x, best.y - best.headY * 0.5, SK.surprise.fx); if (!bi) self._text(best.x, best.y - best.headY - 16, self._name('surprise'), '#c9a8ff');
