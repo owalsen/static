@@ -942,7 +942,7 @@
         ctx.restore(); },
       n: L5([1, 1, 2, 2, 3]), dmg: L5([0.6, 0.75, 0.75, 0.9, 0.9]),
       desc: function (l, ev) { return ev ? '단검 하나가 ' + this.evo.n(l) + '번 더 타격하고, 그때마다 가까운 적에게도 튕깁니다 (각 피해 ' + pc(this.dmg(l)) + '). 치명타 +' + pc(this.evo.crit(l)) + ' · 더블 크리티컬 +' + pc(this.evo.crit2(l)) : '단검 하나가 ' + this.n(l) + '번 더 타격합니다 (각 피해 ' + pc(this.dmg(l)) + ')'; } },
-    scatter: { name: '단도 흩뿌리기', tree: 'throw', icon: 4, slot: 1, evo: { cls: 'venom', name: '단도 흩뿌리기' },   /* 전직해도 이름 그대로 (2026-11-20 사용자 — 전에는 '단도 총공격') */
+    scatter: { awk: { pas: 'reach', name: '독 안개', text: '흩뿌린 자리에 독 구름 — 3초 동안 초당 피해 60%, 받는 피해 +10%' }, fog: { r: 50, dur: q('fogdur', 3), dmg: q('fogdmg', 0.6), v: 0.1 },   /* 457번(2026-12-01 사용자 "단도 흩뿌리기 각성하면 유독가스 효과 나게"): 부채꼴의 가장 가까운 적 자리에 독 구름 하나(새로 흩뿌리면 옛 구름은 사라진다). 유독가스 스킬 자체는 여전히 대도에게서 빠진다 */ name: '단도 흩뿌리기', tree: 'throw', icon: 4, slot: 1, evo: { cls: 'venom', name: '단도 흩뿌리기' },   /* 전직해도 이름 그대로 (2026-11-20 사용자 — 전에는 '단도 총공격') */
       art: function (ctx, x, y, w, h) {   /* 버튼 그림: 손잡이가 아래 한 점에 모이고 칼끝이 위로 부채꼴로 퍼진 단검 다섯 (2026-11-20 사용자 "단도가 부채꼴 모양의 그림으로") */
         var s = Math.min(w, h), cx = x + w / 2, py = y + h * 0.86, L = s * 0.76, A = [-0.62, 0.62, -0.31, 0.31, 0]; artBg(ctx, x, y, w, h);
         A.forEach(function (d) { var a = -1.5708 + d; artDag(ctx, cx + Math.cos(a) * L * 0.3, py + Math.sin(a) * L * 0.3, a, L, s, Math.abs(d) > 0.5); });   // 바깥쪽(어둡게) → 가운데
@@ -1061,7 +1061,7 @@
     /* lines = 전직 카드의 설명 — 짧고 쉬운 말로 세 줄(무엇을 하는 갈래인지 · 특징 · 궁극기). 2026-11-20 사용자 "사람이 읽기 쉬운 형태로 길지 않게". 자세한 수치는 스킬 칸을 꾹 눌러 본다 */
     venom: { name: '대도의 길', icon: 61, hp: 20, hpLv: 5, armor: 1.12,   /* 365번(2026-11-23 사용자 "대도의 생명력과 방어력을 무사보다 약하게"): 전직 때 체력 +50 → +hp, 레벨마다 체력 +6 → +hpLv, 받는 피해 × armor (무사는 +50 · +6 · ×0.92) */ drop: ['poison', 'gas'],   // 쓰로워는 물리 공격만 — 독 단도·유독가스를 못 쓴다 (2026-11-20 사용자 "쓰로워의 독 단도 제거, 물리 공격만으로 승부"). 출혈은 물리라 그대로
    // 이름 (2026-11-19 사용자): 베놈 쓰로워 → 쓰로워 · 사일런트 트래퍼 → 트래퍼 · 섀도우 인필트레이터 → 어쌔신
- col: '#ffcf7a', lines: ['독 없이 단검만으로 — 가장 많이, 가장 넓게', '맞은 적은 피를 흘리고 다팅 피버가 강해집니다', '궁극기: 무차별 난사 — 화면의 모든 적에게 단검을 퍼붓습니다'] },
+ col: '#ffcf7a', lines: ['단검을 가장 많이, 가장 넓게 던집니다', '맞은 적은 피를 흘리고 다팅 피버가 강해집니다', '궁극기: 무차별 난사 — 화면의 모든 적에게 단검을 퍼붓습니다'] },
     /* 전직은 두 갈래로 확정 (319번, 2026-11-20 사용자: "전직을 두 갈래로 확정. 네이밍은 대도의 길, 무사의 길. 기존의 함정 전문가 전직은 없애자"). 트래퍼의 정의는 CLS_OFF 로 옮겨 두었다 — 폭탄 던지기·독 폭탄·암흑 폭탄·폭탄 다발·폭탄 개미 코드는 남아 있지만 고를 수 없다 */
     paladin: { name: '성전사', char: true, icon: 2, col: '#ffd35a', unit: PAL_ID, hp: 90, hpLv: 8, armor: 0.8, spd: 0.9, lines: ['방패와 도리깨를 든 단단한 전사'] },   /* char = 처음에 고르는 캐릭터 — 전직 카드에는 안 나온다. 전직 체력 +90, 레벨마다 +8, 받는 피해 ×0.8, 걸음 ×0.9 */
     shadow: { name: '무사의 길', icon: 80, col: '#c9a8ff', unit: 15, hp: q('bhp', 70), hpLv: q('bhplv', 8), lines: ['마법전사가 되어 칼로 가까이서 벱니다', '그림자에 숨었다가 적을 눌러 기습합니다', '궁극기 「천지파열무」: 대지를 갈라 화면의 모든 적을 칩니다', '한 명씩 베는 길 — 대도의 길보다 어렵습니다'] }
@@ -1500,7 +1500,7 @@
     // 시차를 두고 나가는 것들 (다팅 피버의 둘째·셋째 파, 연폭 함정)
     var Q0 = this.queue, keep = []; this.queue = []; Q0.forEach(function (qu) { if (T < qu.at) keep.push(qu); else qu.fn(); }); this.queue = keep.concat(this.queue);   // 실행 중에 새로 넣은 것(다팅 피버의 타격들)을 잃지 않게 — 전에는 filter 가 돌려준 새 배열로 덮어써서 사라졌다
     if (due('scatter')) { l = this.sk.scatter; ev = this._evo('scatter'); var SC = SK.scatter, sn = this._nearest(1, CFG.ATK.range, null)[0];   // 단도 흩뿌리기: 가장 가까운 적 쪽 부채꼴 안의 적에게 (먼 적일수록 약하게 — 단계가 오르면 같아진다)
-      if (sn) { tm.scatter = CD('scatter', l); var sa = Math.atan2(sn.y - h.y, sn.x - h.x), half = SC.ang(l) * 0.008727 * (ev ? SC.evoAng : 1), fr = SC.far(l), sd = SC.dmg(l), sides = [sa];   // 쓰로워 진화: 각도 × evoAng, 단검 +2 (처음엔 앞뒤 두 방향이었는데 사용자 "양쪽으로 쏴서 어색함, 한쪽 방향으로만" — 2026-11-20)
+      if (sn) { tm.scatter = CD('scatter', l); if (this._awk('scatter')) { var FG = SC.fog; this.zones = this.zones.filter(function (z) { return !z.fog; }); this.zones.push({ x: sn.x, y: sn.y, r: FG.r * RC, until: T + FG.dur, next: T, mul: FG.dmg * UP('scatter'), v: FG.v, t0: T, fog: true }); } var sa = Math.atan2(sn.y - h.y, sn.x - h.x), half = SC.ang(l) * 0.008727 * (ev ? SC.evoAng : 1), fr = SC.far(l), sd = SC.dmg(l), sides = [sa];   // 쓰로워 진화: 각도 × evoAng, 단검 +2 (처음엔 앞뒤 두 방향이었는데 사용자 "양쪽으로 쏴서 어색함, 한쪽 방향으로만" — 2026-11-20)
         sides.forEach(function (a0) { var m = SC.m(l) + (ev ? 2 : 0), vol = { hit: {}, left: SC.n(l) + (ev ? 4 : 0) }, fi;
           for (fi = 0; fi < m; fi++) { var ra = a0 - half + (fi + 0.5) * (2 * half / m), sh = self._dagger(null, sd, 0, 0, Math.cos(ra) * CFG.ATK.shot, Math.sin(ra) * CFG.ATK.shot); sh.vol = vol; sh.far = fr; sh.x0 = h.x; sh.y0 = h.y; sh.wk = Math.tan(half / m); sh.life = CFG.ATK.range / CFG.ATK.shot; }
           }); } else tm.scatter = 0.3; }   /* 부채꼴 모양(fans)은 그리지 않는다 — 날아가는 단검만 보인다 (2026-11-20 사용자 "부채꼴이 너무 드러나서 투사체만 보이게". 301번에서 넣은 펼쳐지는 부채꼴을 뺌) */
