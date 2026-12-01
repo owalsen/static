@@ -467,6 +467,7 @@
     for (i = 0; i < this.shots.length; i++) { var s = this.shots[i];
       if (s.tgt && s.tgt.state !== 'dead') { var qx = s.tgt.x - s.x, qy = s.tgt.y - s.tgt.headY * 0.5 - s.y, qd = Math.hypot(qx, qy) || 1; var sv2 = s.bv || CFG.ATK.shot; s.vx = qx / qd * sv2; s.vy = qy / qd * sv2;
         if (qd <= sv2 * dt + 8) { if (s.slw && !s.tgt.boss) s.tgt.slowUntil = this.D.time + s.slw; if (s.lm) this._lmStick(s.tgt); if (s.bomb) this._bombHit(s, s.tgt); if (s.spl) this._dagMark(s.tgt, s.spl); this._hitFoe(s.tgt, s.dmg * (s.dg ? this._onDagger(s.tgt) : 1), s.arm, 0, s.cb); if (s.harp) this._harpPierce(s, s.tgt); this._extra(s, s.tgt); if (s.spl) this._dagMark(s.tgt, s.spl);
+          if (s.main) this._pickDrop(s.tgt.x, s.tgt.y);
           if (s.main && this._awk('dagger')) { var pt = s.tgt, po = null, pd = 70; for (j = 0; j < F.length; j++) { var pf = F[j]; if (pf === pt || pf.state === 'dead') continue; var pq = Math.hypot(pf.x - pt.x, pf.y - pt.y); if (pq < pd) { pd = pq; po = pf; } } if (po) this._hitFoe(po, s.dmg * 0.6 * this._onDagger(po), s.arm); }   // 관통 단검(각성)
           s.dead = true; continue; } }
       s.x += s.vx * dt; s.y += s.vy * dt;
@@ -1026,7 +1027,7 @@
     darkdag: { only: 'trapper', trait: 1, name: '암흑 폭탄', tree: 'trap', icon: 103, cd: L5([5, 4.5, 4, 3.5, 3]), n: L5([1, 1, 2, 2, 3]), dmg: L5([0.5, 0.6, 0.7, 0.8, 0.9]), sec: 3, r: L5([60, 66, 72, 80, 90]), boom: L5([1.6, 2, 2.5, 3, 3.6]),
       desc: function (l) { return this.cd(l) + '초마다 암흑 폭탄 ' + this.n(l) + '개를 던집니다 (피해 ' + pc(this.dmg(l)) + '). 맞은 적은 ' + this.sec + '초 동안 암흑 물질에 감염 — 그동안 쓰러지면 폭발해 반경 ' + this.r(l) + ' 안의 적 모두에게 피해 ' + pc(this.boom(l)); } },
     sense: { name: '육감', tree: 'pas', icon: 9, v: L5([0.06, 0.12, 0.18, 0.24, 0.3]), desc: function (l) { return '적의 공격을 ' + pc(this.v(l)) + ' 확률로 피합니다'; } },
-    pick: { name: '소매치기', tree: 'pas', icon: 53, v: L5([1.25, 1.5, 1.75, 2, 2.3]), xp: L5([0.03, 0.06, 0.09, 0.12, 0.15]),   /* 사용자 "경험치 보너스를 좀 낮춰 줘": +5~25% → +3~15% */ desc: function (l) { return '경험치·아이템을 끌어오는(줍는) 범위 ' + pc(this.v(l)) + ', 얻는 경험치 +' + pc(this.xp(l)); } },   /* 397번(2026-11-26 사용자 "소매치기 스킬은 어때?" → 약하다는 평가와 안 → "1, 2번도 넣어 줘"): 보석 끄는 범위만 → ① 얻는 경험치 +xp ② 필드 아이템(회복·자석·폭탄·상자)을 줍는 범위도 같은 배수 */
+    pick: { awk: { pas: 'pick', name: '훔치기', text: '기본 공격이 10% 확률로 회복 물약을 떨어뜨린다' }, steal: q('pickpot', 0.1),   /* 460번(2026-12-01 사용자 "소매치기를 각성하면 평타의 일정확률(10%)로 포션이 나오게"): 기본 공격(단검 던지기·수직 베기·후려치기) 한 번마다 steal 확률 — 맞은 적 자리에 회복 물약(바닥 아이템 max 까지) */ name: '소매치기', tree: 'pas', icon: 53, v: L5([1.25, 1.5, 1.75, 2, 2.3]), xp: L5([0.03, 0.06, 0.09, 0.12, 0.15]),   /* 사용자 "경험치 보너스를 좀 낮춰 줘": +5~25% → +3~15% */ desc: function (l) { return '경험치·아이템을 끌어오는(줍는) 범위 ' + pc(this.v(l)) + ', 얻는 경험치 +' + pc(this.xp(l)); } },   /* 397번(2026-11-26 사용자 "소매치기 스킬은 어때?" → 약하다는 평가와 안 → "1, 2번도 넣어 줘"): 보석 끄는 범위만 → ① 얻는 경험치 +xp ② 필드 아이템(회복·자석·폭탄·상자)을 줍는 범위도 같은 배수 */
     /* 패시브 5종 추가 (2026-11-19, 뱀서류 분석 글의 "패시브 조건부 진화"): 이름은 붉은보석 도둑의 보조 스킬에서, 효과는 이 게임에 맞게 다시 풀었다 */
     power: { name: '비열한 전략', tree: 'pas', icon: 85, v: L5([0.08, 0.16, 0.24, 0.32, 0.4]), desc: function (l) { return '모든 피해 +' + pc(this.v(l)); } },
     haste: { name: '전문 도구', tree: 'pas', icon: 73, evo: { cls: 'shadow', name: '검의 숙련' }, v: L5([0.06, 0.12, 0.18, 0.24, 0.3]), desc: function (l, ev) { return (ev ? '베는 간격과 모든 스킬의 대기 −' : '던지는 간격과 모든 스킬의 대기 −') + pc(this.v(l)); } },   /* 383번(2026-11-26 사용자): 무사에게는 이름·설명이 '검의 숙련 — 베는 간격'으로 보인다. 효과는 같다(기본 베기 간격·스킬 대기·궁극기 대기) */
@@ -1164,6 +1165,7 @@
   P._heal = function (v, quiet) { var h = this.hero; if (!(v > 0) || this.over || h.state === 'dead' || h.hp <= 0) return 0; var g = Math.min(v, h.maxHp - h.hp); if (g <= 0) return 0; h.hp += g; if (!quiet) this.healAcc = (this.healAcc || 0) + g; return g; };
   P._healShow = function () { var T = this.D.time, h = this.hero; if (!(this.healAcc >= 1) || T - (this.healT || -9) < 0.45) return; this.healT = T; var n = Math.round(this.healAcc); this.healAcc = 0; this.texts.push({ x: h.x + 14, y: h.y - h.headY - 24, s: '+' + n, t0: T, col: '#8ff07a', life: 0.9 }); };
   /* 경험치 */
+  P._pickDrop = function (x, y) { var IT = GROW.item; if (!this._awk('pick') || this.over || this.D.rng.next() >= SK.pick.steal || this.items.length >= IT.max) return; this.items.push({ k: 'meat', x: x + (this.D.rng.next() - 0.5) * 16, y: y + (this.D.rng.next() - 0.5) * 10, t0: this.D.time }); this._text(x, y - 30, '훔치기', '#9fe08a'); };
   P._loot = function (u) { var IT = GROW.item, r = this.D.rng.next(), k = u.boss && !u.mini ? 'meat' : r < IT.meat ? 'meat' : r < IT.meat + IT.magnet ? 'magnet' : r < IT.meat + IT.magnet + IT.bomb ? 'bomb' : null; if (!k || (this.items.length >= IT.max && !(u.boss && !u.mini))) return; this.items.push({ k: k, x: u.x + 14, y: u.y, t0: this.D.time }); if (u.boss && !u.mini) this.items.push({ k: 'chest', x: u.x - 14, y: u.y, t0: this.D.time }); };   // 큰 우두머리: 회복 아이템 + 보물상자
   P._drop = function (u) { if (u.rush || u.noDrop) return;   // 돌진하는 떼는 경험치·아이템을 주지 않는다 (줄지어 와서 범위 스킬에 쓸리면 경험치 덩어리가 됐다 — README 282)
     this._loot(u); if (this.gems.length > 400) this.gems.shift(); this.gems.push({ x: u.x, y: u.y, v: u.boss ? (u.mini ? CFG.MINI.gem : CFG.BOSS.gem) : Math.max(1, Math.round(u.t.hp / 60)) }); };
@@ -1361,14 +1363,14 @@
     var tx = near.x - h.x, ty = near.y - h.y, ang = Math.atan2(ty, tx); D._faceVec(h, tx, ty, true); this.aimUntil = T + h.t.anim.atk.n / (D.rules.tps * CFG.ATK.anim) + 0.05; h.state = 'attack'; h.at = 0; D._play(h.act.snd, 0.3);
     this.queue.push({ at: T + M.swing, fn: function () { if (self.over) return; var F = self.foes, L = [], i, b = self._base() * SK.mace.dmg(l);
       for (i = 0; i < F.length; i++) { var u = F[i]; if (u.state === 'dead') continue; var dx = u.x - h.x, dy = u.y - h.y, d = Math.hypot(dx, dy); if (d > M.melee + 10) continue; if (d > 16) { var da = Math.abs(Math.atan2(dy, dx) - ang); if (da > Math.PI) da = 2 * Math.PI - da; if (da > M.arc) continue; } L.push([d, u]); }
-      L.sort(function (p, q2) { return p[0] - q2[0]; }); L.slice(0, SK.mace.n(l)).forEach(function (e) { var u = e[1], kx = u.x - h.x, ky = u.y - h.y, kl = Math.hypot(kx, ky) || 1; if (!u.boss) { u.x += kx / kl * M.push; u.y += ky / kl * M.push; } self._hitFoe(u, b, -5, 1.3); self.bursts.push({ x: u.x, y: u.y - u.headY * 0.5, t0: self.D.time, a: Math.atan2(ky, kx), k: 'n', life: 0.2, sc: 1.3 }); }); } });
+      L.sort(function (p, q2) { return p[0] - q2[0]; }); if (L.length) self._pickDrop(L[0][1].x, L[0][1].y); L.slice(0, SK.mace.n(l)).forEach(function (e) { var u = e[1], kx = u.x - h.x, ky = u.y - h.y, kl = Math.hypot(kx, ky) || 1; if (!u.boss) { u.x += kx / kl * M.push; u.y += ky / kl * M.push; } self._hitFoe(u, b, -5, 1.3); self.bursts.push({ x: u.x, y: u.y - u.headY * 0.5, t0: self.D.time, a: Math.atan2(ky, kx), k: 'n', life: 0.2, sc: 1.3 }); }); } });
   };
   P._bladeAtk = function () {
     var D = this.D, h = this.hero, T = D.time, l = this.sk.slash || 1; if (this.atkCd > 0 || this._casting()) return;   /* 궁극기 시전 중에는 베지 않는다 (378번) */
     var near = this._nearest(1, CFG.BLADE.melee, null)[0]; if (!near) return;
     this.atkCd = Math.max(CFG.ATK.min, CFG.ATK.sec - CFG.ATK.lv * (this.lv - 1)) * SK.slash.sec(l) * (1 - this._pv('haste')) * CFG.BLADE.spd;
     var tx = near.x - h.x, ty = near.y - h.y; D._faceVec(h, tx, ty, true); this.aimUntil = T + h.t.anim.atk.n / (D.rules.tps * CFG.ATK.anim) + 0.05; h.state = 'attack'; h.at = 0;
-    this._slash(h.x, h.y, Math.atan2(ty, tx), false, SK.slash.dmg(l)); D._play(h.act.snd, 0.3);
+    this._slash(h.x, h.y, Math.atan2(ty, tx), false, SK.slash.dmg(l)); D._play(h.act.snd, 0.3); this._pickDrop(h.x + tx * 0.8, h.y + ty * 0.8);
   };
   /* 베기 한 번: (x, y) 에서 ang 쪽 반원(full 이면 원). 연속 베기는 맞은 적마다 더 치고, 잔상은 그 자리에서 after 초 뒤 한 번 더 (ghost = 잔상이 벤 것) */
   P._slash = function (x, y, ang, full, mul, ghost, noAfter) {
