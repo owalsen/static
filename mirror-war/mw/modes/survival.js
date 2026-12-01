@@ -233,7 +233,7 @@
     if (u.state === 'dead' || u.rush) return;   /* 돌진 떼는 맞지 않는다 (407번) */ var D = this.D; if (u.bf) { dmg = this._bossDmgIn(u, dmg); if (!(dmg > 0)) return; } u.hitT = D.time;
     if (u.vulnUntil > D.time) dmg *= 1 + (u.vuln || 0);      // 독 단도·유독가스: 받는 피해 증가
     if (u.meltUntil > D.time) dmg *= 1 + ULT.shadow.melt.v;   // 천지파열무에 맞은 적: 방어 약화 (432번)
-    if (u.leechUntil > D.time && dmg < 1e5) { var lh = this.hero, lm = SK.zrun.mark; if (lh.hp > 0 && lh.state !== 'dead') lh.hp = Math.min(lh.maxHp, lh.hp + Math.min(dmg * lm.rate, lh.maxHp * lm.cap)); }   // 환영검에 꿰뚫린 적: 때리면 체력을 빨아들인다 (433번 — 한 방에 최대 체력의 cap 까지)
+    if (u.leechUntil > D.time && dmg < 1e5) { var lh = this.hero, lm = SK.zrun.mark; if (lh.hp > 0 && lh.state !== 'dead') this._heal(Math.min(dmg * lm.rate, lh.maxHp * lm.cap)); }   // 환영검에 꿰뚫린 적: 때리면 체력을 빨아들인다 (433번 — 한 방에 최대 체력의 cap 까지)
     if (dmg < 1e5 && this.buff && D.time < this.buff.war) dmg *= CFG.SHRINE.kinds.war.dmg;   /* 전투의 성소 */
     if (this.cls === 'shadow') { var lr = u.life / (u.maxHp * CFG.FOE.hp); if (lr <= 0.2) dmg *= 1.6; else if (lr <= 0.5) dmg *= 1.3; }   // 섀도우 인필트레이터: 마무리 일격
     var kind = 'n', cp = cb ? Math.min(ULT.venom.critCap, this.crit + cb) : this.crit; if (dmg < 1e5 && D.rng.next() < cp) { if (D.rng.next() < (this.crit2 || CFG.CRIT.p2)) { kind = 'd'; dmg *= CFG.CRIT.mul2; } else { kind = 'c'; dmg *= CFG.CRIT.mul; } }
@@ -242,7 +242,7 @@
     if (arm === this.hero.act.arm) this.bursts.push({ x: u.x, y: u.y - u.headY * 0.5, t0: D.time, a: D.rng.next() * 6.28, k: kind, life: (kind === 'n' ? 0.16 : 0.26) * (big ? 1.25 : 1), sc: big || 0 }); else if (arm >= 0) this._fx(u.x, u.y - u.headY * 0.5, arm);   // 단검이 맞으면 흰 별 모양 섬광
     var dd = Math.max(1, Math.round(dmg)), ST = this.stat; if (dd < 1e5) { ST.dealt += Math.min(dd, u.life); if (dd > ST.maxHit) ST.maxHit = dd; if (kind === 'c') ST.crit++; else if (kind === 'd') ST.dbl++; }
     u.life -= dd; if (u.boss) u.hp = Math.max(0, u.life); if (u.life > 0) return;
-    if (u.boss) { if (u.mini) ST.mini = (ST.mini || 0) + 1; else ST.boss++; var hh = this.hero; hh.hp = Math.min(hh.maxHp, hh.hp + (u.mini ? CFG.MINI.heal : CFG.BOSS.heal)); this.banner = { s: u.t.name + ' 처치!', t0: D.time, col: '#ffd36e' }; }
+    if (u.boss) { if (u.mini) ST.mini = (ST.mini || 0) + 1; else ST.boss++; this._heal(u.mini ? CFG.MINI.heal : CFG.BOSS.heal); this.banner = { s: u.t.name + ' 처치!', t0: D.time, col: '#ffd36e' }; }
     u.state = 'dead'; u.deadT = 0; u.fade = 0; this.kills++; this._drop(u);
     if (u.toxUntil > D.time && this.sk.toxdag) { var TX = SK.toxdag, tl = u.toxLv || 1, RC2 = 1 + this._pv('reach'); if (this.zones.length < 14) this.zones.push({ x: u.x, y: u.y, r: TX.r(tl) * RC2, until: D.time + TX.csec * (1 + this._pv('last')), next: D.time, mul: TX.cloud(tl), v: 0, t0: D.time }); this.puffs.push({ x: u.x, y: u.y, r: TX.r(tl) * RC2, t0: D.time }); }   // 독 묻힌 단도: 중독된 채 쓰러지면 독 구름
     if (u.darkUntil > D.time && this.sk.darkdag) { var DK = SK.darkdag, dl = u.darkLv || 1, selfD = this, bx = u.x, by = u.y; this.queue.push({ at: D.time + 0.08, fn: function () { var rr = DK.r(dl) * (1 + selfD._pv('reach')); selfD._blast(bx, by, DK.r(dl), DK.boom(dl), null); selfD.bursts.push({ x: bx, y: by - 8, t0: selfD.D.time, a: 0, k: 'k', life: 0.38, r: rr }); selfD.D._play(5064, 0.35); } }); }   // 암흑 단도: 감염된 채 쓰러지면 폭발 (조금 늦게 — 연쇄가 한 프레임에 몰리지 않게)
@@ -261,7 +261,7 @@
       this.shrine = { k: k, x: h.x + Math.cos(a) * d, y: h.y + Math.sin(a) * d * 0.8, t0: T }; this.shrineLast = k; this.banner = { s: S.kinds[k].name + ' — 화살표 쪽', t0: T, col: S.kinds[k].col }; return; }
     var K = S.kinds[sh.k], done = false;
     if (Math.hypot(h.x - sh.x, (h.y - sh.y) / 0.62) <= S.touch && h.state !== 'dead') { done = true;
-      if (sh.k === 'life') h.hp = Math.min(h.maxHp, h.hp + Math.round(h.maxHp * S.heal)); else this.buff[sh.k] = T + S.sec;
+      if (sh.k === 'life') this._heal(Math.round(h.maxHp * S.heal)); else this.buff[sh.k] = T + S.sec;
       this._text(h.x, h.y - h.headY - 22, K.name + ' — ' + K.note, K.col); this.shrineFx = { x: sh.x, y: sh.y, t0: T, rgb: K.rgb }; D._play(5064, 0.5); }
     else if (T - sh.t0 > S.life) done = true;
     if (done) { this.shrine = null; this.shrineNext = this.t + (this._rage() ? S.everyRage : S.every); }
@@ -299,7 +299,7 @@
   P._chest = function () {   // 우두머리 보물상자 (297번, 사용자 승인 순서 3): 가진 스킬 1~3개가 한 단계씩 오른다 (올릴 것이 없으면 체력 회복)
     var self = this, h = this.hero, rng = this.D.rng, C = GROW.chest, ks = Object.keys(this.sk).filter(function (k) { return SK[k] && self.sk[k] > 0 && self.sk[k] < 5; }), r = rng.next(), n = Math.min(ks.length, r < C.p[0] ? 1 : r < C.p[0] + C.p[1] ? 2 : 3), got = [];
     while (got.length < n) { var k = ks.splice(Math.floor(rng.next() * ks.length), 1)[0]; this.sk[k]++; got.push(SK[k].name + ' ' + this.sk[k]); }
-    if (!got.length) { h.hp = Math.min(h.maxHp, h.hp + Math.round(h.maxHp * C.heal)); got.push('체력 회복'); }
+    if (!got.length) { this._heal(Math.round(h.maxHp * C.heal)); got.push('체력 회복'); }
     this.banner = { s: '보물상자 — ' + got.join(' · '), t0: this.D.time, col: '#ffd36e' };
     Object.keys(SK).forEach(function (k2) { if (self._awk(k2) && !self.awkSeen[k2]) { self.awkSeen[k2] = 1; self.banner = { s: '각성 — ' + SK[k2].awk.name, t0: self.D.time, col: '#7fe0ff' }; } });
   };
@@ -479,7 +479,7 @@
       else if (T - s.t0 > s.life) s.dead = true; }
     this.shots = this.shots.filter(function (s) { return !s.dead; });
     this.effects = this.effects.filter(function (e) { return (T - e.t0) * 15 < e.f.length; });
-    this.texts = this.texts.filter(function (e) { return T - e.t0 < (e.life || 0.7); });
+    this._healShow(); this.texts = this.texts.filter(function (e) { return T - e.t0 < (e.life || 0.7); });
     this.nums = this.nums.filter(function (e) { return T - e.t0 < NUM[e.k].life; });
     this.slashes = this.slashes.filter(function (e) { return T - e.t0 < 0.3; }); this.arcs = this.arcs.filter(function (e) { return T - e.t0 < CFG.BLADE.arcLife; }); this.ghosts = this.ghosts.filter(function (e) { return T < e.until; }); this.puffs = this.puffs.filter(function (e) { return T - e.t0 < 0.45; }); if (this.puffs.length > 40) this.puffs.splice(0, this.puffs.length - 40);
     this.bursts = this.bursts.filter(function (e) { return T - e.t0 < e.life; }); if (this.bursts.length > 120) this.bursts.splice(0, this.bursts.length - 120);
@@ -959,7 +959,7 @@
       desc: function (l) { return '도리깨를 휘둘러 앞의 적 ' + this.n(l) + '명까지 함께 칩니다 (피해 ' + pc(this.dmg(l)) + ')'; } },
     guard: { only: 'paladin', name: '세인트 실드', tree: 'pas', icon: 1, v: L5([0.14, 0.18, 0.22, 0.26, 0.3]), desc: function (l) { return pc(this.v(l)) + ' 확률로 공격을 방패로 막아 피해를 받지 않습니다'; } },
     flash: { only: 'paladin', name: '실드 플래시', tree: 'pas', icon: 16, r: 78, v: L5([0.8, 1, 1.2, 1.4, 1.6]), dmg: L5([0.6, 0.8, 1, 1.2, 1.4]), desc: function (l) { return '방패로 막는 순간 방패가 빛나 둘레의 적을 ' + this.v(l) + '초 기절시키고 피해 ' + pc(this.dmg(l)) + '를 줍니다'; } },
-    regen: { only: 'paladin', name: '리제네레이션', tree: 'pas', icon: 2, v: L5([0.004, 0.006, 0.008, 0.01, 0.012]), desc: function (l) { return '1초마다 최대 체력의 ' + (this.v(l) * 100).toFixed(1) + '%를 회복합니다'; } },
+    pregen: { only: 'paladin', name: '리제네레이션',   /* 446번: 키가 아래 '해독'(regen)과 같아서 1.0.49(376번)부터 덮여 있었다 — 성전사가 해독을 고르면 초당 최대 체력의 50% 를 회복했다. 키를 나눴다 */ tree: 'pas', icon: 2, v: L5([0.004, 0.006, 0.008, 0.01, 0.012]), desc: function (l) { return '1초마다 최대 체력의 ' + (this.v(l) * 100).toFixed(1) + '%를 회복합니다'; } },
     blink: { name: '축지법', tree: 'shadow', icon: 12, cd: L5([6, 5.5, 5, 4.5, 4]), dist: L5([110, 125, 140, 155, 170]),   /* 355번에서 110·140·170·205·240 으로 늘렸다가 360번(2026-11-23 사용자 "축지법 사거리 원래대로")에 되돌림 */
       desc: function (l) { return '화면을 두 번 누르면 그쪽으로 ' + this.dist(l) + '만큼 순간 이동합니다 (대기 ' + this.cd(l) + '초, 잠깐 무적)'; } },
     surprise: { awk: { pas: 'power', name: '연쇄 기습', text: '가장 튼튼한 적 셋을 한꺼번에' }, man: 1, name: '기습', tree: 'shadow', icon: 85, slot: 1, fx: 74, evo: { cls: 'shadow', name: '교란' }, cd: L5([7, 6.5, 6, 5.5, 5]), dmg: L5([5, 6.5, 8, 10, 12]), range: 230,
@@ -1030,7 +1030,7 @@
     /* 비켜 피하기 (347번, 2026-11-23 사용자 "후반에 무사가 너무 어려운데 붉은보석 스킬 중에 회피나 무적기 또는 버티기류 아이디어" → 후보 중 "비켜 피하기로 가자" — 무도가의 「비켜 피하기」: 맞으면 재빠르게 옆으로 돌며 후속 공격을 피하고 잠시 무적): 무사 전용 패시브.
        맞은 뒤의 무적 시간이 0.25초 → v 초로 늘어난다(무리에 둘러싸여 연달아 맞는 것을 끊는다). 맞는 순간 옆으로 비켜서는 잔상이 잠깐 보인다 */
     sidestep: { only: 'shadow', not: 'blood', name: '비켜 피하기', tree: 'pas', icon: 9, v: L5([0.36, 0.45, 0.54, 0.68, 0.81]),   /* 381번: 0.5~1.2초 → 0.4~0.9초 (−20~25%) · 399번(2026-11-26 사용자 "비켜 피하기를 10% 정도 너프"): → 0.36~0.81초 */ desc: function (l) { return '맞은 뒤 ' + this.v(l) + '초 동안 다음 공격을 피합니다 (보통은 ' + CFG.HURT.inv + '초). 피의 칼날과 함께 배울 수 없습니다'; } },
-    regen: { name: '해독', tree: 'pas', icon: 2, v: L5([0.5, 1, 1.5, 2, 2.5]), desc: function (l) { return '체력을 초당 ' + this.v(l) + ' 회복합니다'; } }
+    regen: { name: '해독', tree: 'pas', icon: 2, v: L5([q('regenv', 0.004), 0.006, 0.008, 0.01, 0.012]), desc: function (l) { return '1초마다 최대 체력의 ' + (this.v(l) * 100).toFixed(1) + '%를 회복합니다'; } }
   };
   /* 각성: 스킬 5단계 + 짝이 되는 패시브(단계 무관)를 갖추면 그 스킬에 효과가 하나 더 붙는다 (SK[k].awk = { pas, name, text }). 전직의 상위 스킬(evo)과는 따로 겹친다 */
   /* 성전사 (README 376, 2026-11-23 사용자 "새로운 캐릭터로 생성하는 쪽으로 가자. 전직 말고, 그래서 처음에 선택하는 란도 만들어 줘. 그런데 배포 때는 특수한 파라미터로만 활성화"):
@@ -1056,7 +1056,7 @@
   /* 궁극기 (2026-11-19 사용자 안: "각 전직마다 대표되는 궁극기를 하나씩"): 전직하면 궁극기 칸(축지법 칸 왼쪽)에 그 전직의 궁극기가 들어온다. 직접 누르는 스킬은 축지법과 이것 둘뿐 — 나머지는 전부 자동.
      이름은 붉은보석 도둑의 전직별 상위 스킬에서. 대기 ULT.cd 초(전문 도구 패시브가 줄인다), 준비되면 칸이 금빛으로 맥박친다 */
   var ULT = { cd: q('ultcd', 30),
-    venom: { name: '무차별 난사',   /* 343번(사용자): 크레이지 샷 → 무차별 난사. 코드 안의 이름(crazy·cz)과 주석의 '크레이지 샷'은 같은 스킬 */ icon: 54, sec: q('czsec', 3.5), secLv: 0.35, secMax: 5.6, gap: 0.07, per: q('czper', 2), mul: q('czmul', 1.04),   /* 363번(2026-11-23 사용자 "대도 무차별 난사는 현재보다 1.5배 더 강하게 만들어 주고 이동기를 되살려 줘"): 한 자루 피해 69% → 104%, 쓰는 동안 다시 움직일 수 있다(345번의 이동 금지를 풂) */   /* 345번(2026-11-23 사용자 "시전 중에 움직일 수 없게, 대신 데미지를 15% 상향, 궁극기 타임이 길어서 지금의 70% 로"): 시간 5(+0.5/10레벨, 최대 8) → 3.5(+0.35, 최대 5.6), 던지는 간격 0.1 → 0.07(시간이 줄어도 던지는 횟수는 그대로), 한 자루 피해 60% → 69%. 쓰는 동안 조작이 안 먹는다 */ crit: q('czcrit', 0.35), critCap: 0.9, near: 560, charge: q('czcharge', 0.7), tail: 0.15, big: q('czbig', 2.4), spark: 1.7,   /* big = 끝에 들어가는 타격의 섬광 크기(다팅 피버 1.7 — 사용자 "타격 이펙트가 더 크게, 궁극기니까"), spark = 난사 중 맞는 자리의 섬광 */ blur: q('czblur', 12), ghost: 0.16, ghostA: q('czalpha', 0.3),   /* 잔상의 진하기 — 0.5 는 "너무 불투명"(사용자) */ speed: 900, life: 1.2,   /* 343번(사용자 "잔영이 캐릭과 너무 멀리 있다 — 던지는 모션이 너무 빨라서 잔영이 생기는 느낌, 적이 없어도 그 기간 동안 계속 난사"): 둘레의 환영 여섯(반지름 64) → 도둑 자신이 던지는 동작을 초당 40 프레임으로 되풀이, 던질 때마다 몸 옆 blur 안에 잔상(ghost 초). 적이 없으면 아무 쪽으로 던진다 */
+    venom: { name: '무차별 난사',   /* 343번(사용자): 크레이지 샷 → 무차별 난사. 코드 안의 이름(crazy·cz)과 주석의 '크레이지 샷'은 같은 스킬 */ icon: 54, sec: q('czsec', 3.5), secLv: 0.35, secMax: 5.6, gap: 0.07, per: q('czper', 2), mul: q('czmul', 1.04),   /* 363번(2026-11-23 사용자 "대도 무차별 난사는 현재보다 1.5배 더 강하게 만들어 주고 이동기를 되살려 줘"): 한 자루 피해 69% → 104%, 쓰는 동안 다시 움직일 수 있다(345번의 이동 금지를 풂) */   /* 345번(2026-11-23 사용자 "시전 중에 움직일 수 없게, 대신 데미지를 15% 상향, 궁극기 타임이 길어서 지금의 70% 로"): 시간 5(+0.5/10레벨, 최대 8) → 3.5(+0.35, 최대 5.6), 던지는 간격 0.1 → 0.07(시간이 줄어도 던지는 횟수는 그대로), 한 자루 피해 60% → 69%. 쓰는 동안 조작이 안 먹는다 */ crit: q('czcrit', 0.35), critCap: 0.9, leech: { per: q('czleech', 0.003), cap: q('czleechcap', 0.25) }, near: 560, charge: q('czcharge', 0.7), tail: 0.15, big: q('czbig', 2.4), spark: 1.7,   /* big = 끝에 들어가는 타격의 섬광 크기(다팅 피버 1.7 — 사용자 "타격 이펙트가 더 크게, 궁극기니까"), spark = 난사 중 맞는 자리의 섬광 */ blur: q('czblur', 12), ghost: 0.16, ghostA: q('czalpha', 0.3),   /* 잔상의 진하기 — 0.5 는 "너무 불투명"(사용자) */ speed: 900, life: 1.2,   /* 343번(사용자 "잔영이 캐릭과 너무 멀리 있다 — 던지는 모션이 너무 빨라서 잔영이 생기는 느낌, 적이 없어도 그 기간 동안 계속 난사"): 둘레의 환영 여섯(반지름 64) → 도둑 자신이 던지는 동작을 초당 40 프레임으로 되풀이, 던질 때마다 몸 옆 blur 안에 잔상(ghost 초). 적이 없으면 아무 쪽으로 던진다 */
       /* 342번(2026-11-20 사용자 "크레이지샷: 현재 화면 모든 적 대상으로 단도를 난사한다. 타격 순서는 랜덤하게, 연출은 환영이 보여서 각 방향으로 던지기. 최초는 5초. 위력은 크리티컬 확률 증가로" → 설계안대로): 다팅 퓨리(302번, 한 줄 단검 폭풍)를 대체.
          sec 초(도둑 레벨 10마다 +secLv, 최대 secMax) 동안 gap 마다 per 자루(초당 20). 화면(near) 안의 적을 섞은 목록에서 차례로 꺼내 던지고, 다 꺼내면 다시 섞는다(우두머리는 두 번 넣는다). 한 자루 피해 mul, 이 단검만 치명타 확률 +crit(상한 critCap — 평소 상한 GROW.critMax 를 넘는다).
          도둑 둘레 ring 에 환영 n 개(60°마다) — 대상 쪽에 가장 가까운 환영이 그쪽을 보고 던진다. 단검은 speed 로 날아가 닿을 때 맞는다. 도둑은 자유롭게 움직이고 자동 공격도 계속된다 */
@@ -1068,7 +1068,7 @@
           star(px, py, r * 1.25, 9, b[3], 0.62, 'rgba(63,166,173,.9)'); star(px, py, r * 0.95, 7, b[3] + 0.4, 0.5, '#8fe6ee'); star(px, py, r * 0.72, 5, b[3] + 0.9, 0.42, '#ffffff'); });
         ctx.restore(); },
       secOf: function (lv) { return Math.min(this.secMax, this.sec + this.secLv * Math.floor((lv || 1) / 10)); },
-      desc: function () { return '잔상이 남을 만큼 빠르게 ' + this.sec + '초 동안(레벨 10마다 +' + this.secLv + '초, 최대 ' + this.secMax + '초) 화면의 모든 적에게 무작위 순서로 단검을 난사합니다 — 그동안 적은 그대로 움직이지만 도둑은 모든 공격을 회피하고, 피해는 끝난 뒤 한꺼번에. 초당 ' + Math.round(this.per / this.gap) + '자루, 한 자루 피해 ' + Math.round(this.mul * 100) + '%, 치명타 확률 +' + Math.round(this.crit * 100) + '%. 맞은 적은 피를 흘립니다.'; } },
+      desc: function () { return '잔상이 남을 만큼 빠르게 ' + this.sec + '초 동안(레벨 10마다 +' + this.secLv + '초, 최대 ' + this.secMax + '초) 화면의 모든 적에게 무작위 순서로 단검을 난사합니다 — 그동안 적은 그대로 움직이지만 도둑은 모든 공격을 회피하고, 피해는 끝난 뒤 한꺼번에. 초당 ' + Math.round(this.per / this.gap) + '자루, 한 자루 피해 ' + Math.round(this.mul * 100) + '%, 치명타 확률 +' + Math.round(this.crit * 100) + '%. 맞은 적은 피를 흘립니다. 끝나면 맞힌 단검 한 자루마다 최대 체력의 ' + (this.leech.per * 100).toFixed(1) + '%를 회복합니다(최대 ' + Math.round(this.leech.cap * 100) + '%).'; } },
     trapper: { name: '폭탄 개미', icon: 64, unit: 68, n: q('antn', 16), scale: 0.6, speed: 190, near: 460, fuse: 2.3, gap: 0.07, r: 86, mul: q('antmul', 2.8), stun: 1.1,   /* 314번(2026-11-20 사용자 "흑마술파의 개미를 크기를 줄여서 내보내는 쪽으로, 궁극기로, 여러 마리 내보내서 거의 맵 전체에 타격"): 독무(큰 독 구름 + 폭발 함정 여섯)를 대체.
          작은 개미 n 마리가 도둑 둘레에서 나와 화면의 적들에게 흩어져 달려가(서로 가장 멀리 떨어진 적들을 고른다 — 화면 전체에 퍼지게) 붙어 다니다가 fuse 초 뒤 차례로(gap) 터진다. 반경 r, 피해 mul, 맞은 적은 stun 초 굳는다(우두머리 제외). 적은 개미를 공격하지 않는다 */
       desc: function () { return '작은 폭탄 개미 ' + this.n + '마리가 화면의 적들에게 흩어져 달려가 ' + this.fuse + '초 뒤 터집니다 (반경 ' + this.r + ', 피해 ' + Math.round(this.mul * 100) + '%, ' + this.stun + '초 굳음).'; } },
@@ -1144,6 +1144,9 @@
   P._awk = function (k) { var a = SK[k].awk; return !!(a && this.sk[k] >= 5); };   /* 404번(2026-11-26 사용자 "스킬 각성의 필요조건이 왜 필요한 패시브가 있는 조건이지? 그런 조건 없애 줘"): 5단계 + 짝 패시브 → **5단계면 각성**. awk.pas 는 이제 쓰지 않는다(정의에는 남아 있다) */
   P._base = function () { return this.D.rules.attackValue(this.hero) * (1 + this._pv('power') + this._mv('dmg')) * (this.cls === 'shadow' ? CFG.BLADE.atk : this.cls === 'paladin' ? CFG.MACE.atk : 1); };
   P._text = function (x, y, s, col) { this.texts.push({ x: x, y: y, s: s, t0: this.D.time, col: col }); };
+  /* 체력 회복 (446번, 2026-12-01 사용자 "체력 회복(먹거나, 피흡) 시 체력 회복했다는 연출(+숫자)"): 모든 회복이 여기를 지난다. 실제로 오른 양만 세고, 숫자는 모아 두었다가 0.45초에 한 번 '+N'(연두) — 흡혈처럼 때릴 때마다 조금씩 오르는 것이 화면을 덮지 않게. quiet = 숫자를 띄우지 않는다(해독처럼 늘 조금씩 오르는 것) */
+  P._heal = function (v, quiet) { var h = this.hero; if (!(v > 0) || this.over || h.state === 'dead' || h.hp <= 0) return 0; var g = Math.min(v, h.maxHp - h.hp); if (g <= 0) return 0; h.hp += g; if (!quiet) this.healAcc = (this.healAcc || 0) + g; return g; };
+  P._healShow = function () { var T = this.D.time, h = this.hero; if (!(this.healAcc >= 1) || T - (this.healT || -9) < 0.45) return; this.healT = T; var n = Math.round(this.healAcc); this.healAcc = 0; this.texts.push({ x: h.x + 14, y: h.y - h.headY - 24, s: '+' + n, t0: T, col: '#8ff07a', life: 0.9 }); };
   /* 경험치 */
   P._loot = function (u) { var IT = GROW.item, r = this.D.rng.next(), k = u.boss && !u.mini ? 'meat' : r < IT.meat ? 'meat' : r < IT.meat + IT.magnet ? 'magnet' : r < IT.meat + IT.magnet + IT.bomb ? 'bomb' : null; if (!k || (this.items.length >= IT.max && !(u.boss && !u.mini))) return; this.items.push({ k: k, x: u.x + 14, y: u.y, t0: this.D.time }); if (u.boss && !u.mini) this.items.push({ k: 'chest', x: u.x - 14, y: u.y, t0: this.D.time }); };   // 큰 우두머리: 회복 아이템 + 보물상자
   P._drop = function (u) { if (u.rush || u.noDrop) return;   // 돌진하는 떼는 경험치·아이템을 주지 않는다 (줄지어 와서 범위 스킬에 쓸리면 경험치 덩어리가 됐다 — README 282)
@@ -1162,7 +1165,7 @@
     if (this.lv >= GROW.classLv && !this.cls) return Object.keys(CLS).filter(function (k) { return !CLS[k].char; }).map(function (k) { return { cls: k }; });
     Object.keys(SK).forEach(function (k) { var s = SK[k], l = self._lvOf(k); if (l >= 5 || s.off) return;
       if (s.only && self.cls !== s.only) return; if (k === 'fever' && self.cls && self.cls !== 'venom') return; if (self.cls && CLS[self.cls].drop && CLS[self.cls].drop.indexOf(k) >= 0) return;   // 갈래가 못 쓰는 스킬 (CLS[].drop)   // 다팅 피버는 전직 전에만   // 갈래 전용 (트래퍼의 독 묻힌 단도·폭발 단도)
-      if (s.tree === 'blade' ? self.cls !== 'shadow' : (self.cls === 'shadow' && s.tree !== 'pas' && k !== 'blink' && k !== 'shadow')) return; if (s.tree === 'holy' ? self.cls !== 'paladin' : (self.cls === 'paladin' && s.tree !== 'pas' && k !== 'blink')) return; if (self.cls === 'paladin' && k === 'sense') return;   /* 성전사: 신성·패시브·축지법만 (회피 패시브 '감지'는 막기와 겹쳐 뺀다) */   // 그림자 검술은 섀도우만, 섀도우는 칼 스킬이 검술뿐
+      if (s.tree === 'blade' ? self.cls !== 'shadow' : (self.cls === 'shadow' && s.tree !== 'pas' && k !== 'blink' && k !== 'shadow')) return; if (s.tree === 'holy' ? self.cls !== 'paladin' : (self.cls === 'paladin' && s.tree !== 'pas' && k !== 'blink')) return; if (self.cls === 'paladin' && (k === 'sense' || k === 'regen')) return;   /* 446번: 해독은 리제네레이션과 같은 효과라 성전사에게서 뺀다 */   /* 성전사: 신성·패시브·축지법만 (회피 패시브 '감지'는 막기와 겹쳐 뺀다) */   // 그림자 검술은 섀도우만, 섀도우는 칼 스킬이 검술뿐
       if (!l && s.slot && used >= CFG.SLOTS) return; if (!l && s.need === 'trap' && !hasTrap) return; if (!l && s.tree === 'pas' && npas >= GROW.pasMax) return; if (!l && s.not && self.sk[s.not]) return;   /* 둘 중 하나만 (피의 칼날 ↔ 비켜 피하기) */
       var clsTree = self.cls === 'venom' ? 'throw' : self.cls === 'trapper' ? 'trap' : self.cls === 'shadow' ? 'blade' : self.cls === 'paladin' ? 'holy' : null;
       pool.push({ k: k, w: (s.tree === clsTree ? 2 : 1) * (l ? 1.3 : 1) }); });
@@ -1174,7 +1177,7 @@
   P._pick = function (c) {
     var h = this.hero, self2 = this;
     if (c.cls) { this._promote(c.cls); this._text(h.x, h.y - h.headY - 22, CLS[c.cls].name, CLS[c.cls].col); }
-    else if (c.heal) h.hp = Math.min(h.maxHp, h.hp + GROW.heal);
+    else if (c.heal) this._heal(GROW.heal);
     else if (c.m) { this.mast[c.m] = (this.mast[c.m] || 0) + 1; if (c.m === 'hp') { h.maxHp += MAST.hp.v; h.hp = Math.min(h.maxHp, h.hp + MAST.hp.v); } }
     else { if (!this.sk[c.k] && SK[c.k].slot) this.order.push(c.k); this.sk[c.k] = this._lvOf(c.k) + 1; if (this.tm[c.k] == null) this.tm[c.k] = 0.6; }
     Object.keys(SK).forEach(function (k) { if (self2._awk(k) && !self2.awkSeen[k]) { self2.awkSeen[k] = 1; self2.banner = { s: '각성 — ' + SK[k].awk.name, t0: self2.D.time, col: '#7fe0ff' }; } });
@@ -1303,7 +1306,7 @@
     this._fx(h.x, h.y - 8, 3); h.x = u.x + dx / d * 20; h.y = u.y + dy / d * 20; D._faceVec(h, -dx, -dy, true); h.state = 'attack'; h.at = 0;
     var c0 = this.crit; this.crit = 1; this._hitFoe(u, this._base() * SK.shadow.amb(l), h.act.arm, 1.6); this.crit = c0;
     this._fx(u.x, u.y - u.headY * 0.5, SK.surprise.fx); this._text(u.x, u.y - u.headY - 10, '기습!', '#c9a8ff'); D._play(5011, 0.5);
-    if (this._awk('shadow')) h.hp = Math.min(h.maxHp, h.hp + h.maxHp * 0.2);
+    if (this._awk('shadow')) this._heal(h.maxHp * 0.2);
     this.invUntil = Math.max(this.invUntil, T + 0.6); this.stealthUntil = 0; this.hide = null;
   };
   P._drawHide = function () {
@@ -1365,7 +1368,7 @@
     if (l) { u.bleedUntil = T + 3; u.bleed = this._base() * SK.blood.bleed(l); if (!u.boss && this.D.rng.next() < SK.blood.kill(l)) { this._text(u.x, u.y - u.headY - 4, '즉사', '#ff7a9a');   /* 401번(사용자): '절명' → '즉사' */ mul = 1e6; } }
     this._hitFoe(u, dmg * mul, this.hero.act.arm);
     if (u.state === 'dead' && !u.healed) { u.healed = 1; var h = this.hero, sec = Math.floor(T); if (this.healSec !== sec) { this.healSec = sec; this.healGot = 0; }   // 처치 회복은 초당 최대 체력의 healCap 까지
-      var hv = Math.min(CFG.BLADE.killHeal + (l ? SK.blood.heal(l) * (this._awk('blood') ? 2.5 : 1) : 0), h.maxHp * CFG.BLADE.healCap - this.healGot); if (hv > 0) { this.healGot += hv; h.hp = Math.min(h.maxHp, h.hp + hv); } }
+      var hv = Math.min(CFG.BLADE.killHeal + (l ? SK.blood.heal(l) * (this._awk('blood') ? 2.5 : 1) : 0), h.maxHp * CFG.BLADE.healCap - this.healGot); if (hv > 0) { this.healGot += hv; this._heal(hv); } }
   };
   /* 섀도우로 전직: 칼 스킬(투척·함정·암살)을 그림자 검술로 바꾼다 — 짝이 정해진 것은 그 짝으로, 나머지는 아직 없는 검술 스킬로. 단계는 이어받는다(같은 짝으로 둘이 모이면 높은 쪽) */
   var BLADE_MAP = { dagger: 'slash', 'double': 'combo', scatter: 'whirl', fever: 'whirl', surprise: 'dash', shadow: 'after', assassin: 'blood', poison: 'blood' }, BLADE_LIST = ['slash', 'combo', 'whirl', 'dash', 'after', 'blood'];
@@ -1460,12 +1463,11 @@
       if (self.ult === key) { if (!self.fire[key]) { tm[key] = 0; return false; } self.fire[key] = false; }   // 궁극기 칸에 올린 스킬: 준비된 채로 누르기를 기다린다
       return true; };
     if (tm.blink > 0) tm.blink -= dt; if (tm.ult > 0) tm.ult -= dt; if (tm.ult2 > 0) tm.ult2 -= dt; this._dragonStep(dt);
-    var rgl = this.cls === 'paladin' ? this._lvOf('regen') : 0; if (rgl && h.hp > 0 && h.hp < h.maxHp) { this.regenAcc += h.maxHp * SK.regen.v(rgl) * dt; if (this.regenAcc >= 1) { var rgv = Math.floor(this.regenAcc); this.regenAcc -= rgv; h.hp = Math.min(h.maxHp, h.hp + rgv); } }   /* 리제네레이션 */
+    var rgv0 = this.cls === 'paladin' ? (this._lvOf('pregen') ? SK.pregen.v(this._lvOf('pregen')) : 0) : this._pv('regen'); if (rgv0 && h.hp > 0 && h.hp < h.maxHp) this._heal(h.maxHp * rgv0 * dt, true);   /* 해독(모두)·리제네레이션(성전사): 초당 최대 체력의 v — 446번(사용자 "대도의 유지력", 안 B): 해독은 초당 0.5~2.5 고정이라 후반(체력 400대)에는 초당 0.6% 쯤으로 거의 의미가 없었다 → 성전사의 리제네레이션과 같은 0.4~1.2%. 숫자는 띄우지 않는다(늘 조금씩 오른다) */
     if (this.pillars.length) this.pillars = this.pillars.filter(function (pl) { return T - pl.t0 < 0.5; });
     var HS = 1 - this._pv('haste'), RC = 1 + this._pv('reach'), LS = 1 + this._pv('last');   // 패시브: 대기 배수 · 범위 배수 · 지속 배수
     var CD = function (key, lv) { return SK[key].cd(lv) * HS * (self.ult === key ? GROW.ultCd : 1); }, UP = function (key) { return self.ult === key ? GROW.ultPow : 1; };   // 궁극기 칸: 대기 −25%, 위력 ×1.5
     if (this.hide && T >= this.stealthUntil) this.hide = null;   // 최대 시간이 지나면 저절로 풀린다 (계속 숨어서 버티지 못하게)
-    var rg = this._pv('regen'); if (rg && h.hp < h.maxHp) h.hp = Math.min(h.maxHp, h.hp + rg * dt);
     // 시차를 두고 나가는 것들 (다팅 피버의 둘째·셋째 파, 연폭 함정)
     var Q0 = this.queue, keep = []; this.queue = []; Q0.forEach(function (qu) { if (T < qu.at) keep.push(qu); else qu.fn(); }); this.queue = keep.concat(this.queue);   // 실행 중에 새로 넣은 것(다팅 피버의 타격들)을 잃지 않게 — 전에는 filter 가 돌려준 새 배열로 덮어써서 사라졌다
     if (due('scatter')) { l = this.sk.scatter; ev = this._evo('scatter'); var SC = SK.scatter, sn = this._nearest(1, CFG.ATK.range, null)[0];   // 단도 흩뿌리기: 가장 가까운 적 쪽 부채꼴 안의 적에게 (먼 적일수록 약하게 — 단계가 오르면 같아진다)
@@ -1487,7 +1489,7 @@
         if (bl.w <= 0) { if (bl.left <= 0 || !bl.tgt) { bl.ph = 'fade'; bl.w = 0.18; } else { bl.ph = 'seek'; } } }
       else if (bl.ph === 'seek') { if (!bl.tgt || bl.tgt.state === 'dead') { bl.tgt = pick(bl); if (!bl.tgt) { bl.ph = 'fade'; bl.w = 0.18; continue; } }
         var sx4 = bl.tgt.x - bl.x, sy4 = bl.tgt.y - bl.y, sl4 = Math.hypot(sx4, sy4) || 1; bl.vx = sx4 / sl4; bl.vy = sy4 / sl4;
-        if (sl4 <= bst + 10) { bl.x = bl.tgt.x; bl.y = bl.tgt.y; var zdm = this._base() * bl.mul; this._bladeHit(bl.tgt, zdm); if (ZB.leech && h.hp > 0) h.hp = Math.min(h.maxHp, h.hp + zdm * ZB.leech); if (ZB.mark.dur > 0 && bl.tgt.state !== 'dead') bl.tgt.leechUntil = this.D.time + ZB.mark.dur;   /* 흡혈 표식 (433번) */   /* 환영검의 피흡 */ bl.hit[bl.tgt.uid] = 1; if (!bl.tgt.boss && bl.tgt.state !== 'dead') { bl.tgt.x += bl.vx * ZB.push; bl.tgt.y += bl.vy * ZB.push; } bl.last = bl.tgt; bl.left--; bl.tgt = null; bl.ph = 'over'; bl.go = 0; bl.stop = ZB.stop;
+        if (sl4 <= bst + 10) { bl.x = bl.tgt.x; bl.y = bl.tgt.y; var zdm = this._base() * bl.mul; this._bladeHit(bl.tgt, zdm); if (ZB.leech && h.hp > 0) this._heal(zdm * ZB.leech); if (ZB.mark.dur > 0 && bl.tgt.state !== 'dead') bl.tgt.leechUntil = this.D.time + ZB.mark.dur;   /* 흡혈 표식 (433번) */   /* 환영검의 피흡 */ bl.hit[bl.tgt.uid] = 1; if (!bl.tgt.boss && bl.tgt.state !== 'dead') { bl.tgt.x += bl.vx * ZB.push; bl.tgt.y += bl.vy * ZB.push; } bl.last = bl.tgt; bl.left--; bl.tgt = null; bl.ph = 'over'; bl.go = 0; bl.stop = ZB.stop;
           this.stabs.push({ x: bl.x, y: bl.y - 14, vx: bl.vx, vy: bl.vy, t0: T }); if (T - (this.snowT || -9) > 0.02) { this.snowT = T; this.bursts.push({ x: bl.x, y: bl.y - 14, t0: T, a: Math.atan2(bl.vy, bl.vx), k: 'p', life: 0.26, sc: 1.5 }); } }
         else { bl.x += bl.vx * bst; bl.y += bl.vy * bst; } }
       else if (bl.ph === 'over' && bl.stop > 0) { bl.stop -= dt; }   /* 박힌 채 잠깐 멈춤 */
@@ -1562,7 +1564,7 @@
     this.gems = this.gems.filter(function (g) { var dx = h.x - g.x, dy = h.y - 12 - g.y, d = Math.hypot(dx, dy) || 1; if (g.pull || d <= pr) { g.pull = true; var st = GROW.gemSpeed * dt; if (d <= st + 8) { self._gain(g.v); return false; } g.x += dx / d * st; g.y += dy / d * st; } return true; });
     // 필드 아이템: 닿으면 바로 쓴다 — 고기(체력 30%) · 자석(화면의 경험치 전부) · 폭탄(둘레의 적 모두에게 큰 피해)
     var IT = GROW.item, I0 = this.items; this.items = []; I0 = I0.filter(function (it) {   /* 줍는 동안 생긴 아이템(폭탄에 쓰러진 적의 드롭 — 우두머리 상자 포함)은 새 배열에 쌓였다가 아래에서 합친다. 전에는 걸러 낸 배열로 덮어써 사라졌다 */ if (T - it.t0 > IT.life && it.k !== 'chest') return false; if (Math.hypot(h.x - it.x, h.y - 10 - it.y) > IT.pick * ((self._lvOf('pick') ? SK.pick.v(self._lvOf('pick')) : 1))) return true;   /* 소매치기: 아이템 줍는 범위도 */
-      if (it.k === 'meat') { var hv = Math.round(h.maxHp * IT.heal); h.hp = Math.min(h.maxHp, h.hp + hv); self._text(h.x, h.y - h.headY - 16, '+' + hv, '#9fe08a'); }
+      if (it.k === 'meat') { self._heal(Math.round(h.maxHp * IT.heal)); self.healT = -9; }   /* 446번: 숫자는 _heal 이 띄운다 (먹자마자 보이게 기다림 없이) */
       else if (it.k === 'chest') self._chest();
       else if (it.k === 'magnet') { self.gems.forEach(function (g) { g.pull = true; }); self._text(h.x, h.y - h.headY - 16, '경험치 흡수', '#7fe0ff'); }
       else { var bb = self._base() * IT.bombMul; F.forEach(function (u) { if (u.state !== 'dead' && Math.hypot(u.x - h.x, u.y - h.y) <= IT.bombR) self._hitFoe(u, bb, -1); }); self.flashT = T; self._fx(h.x, h.y - 10, SK.explo.boom); D._play(5064, 0.8); self._text(h.x, h.y - h.headY - 16, '폭탄!', '#ffb86a'); }
@@ -1659,6 +1661,7 @@
       var sec = U.secOf(this.lv), G0 = T + U.charge, CZ = this.crazy = { t0: T, go: G0, until: G0 + sec, bag: [], imgs: [], a: 0, hits: [] }; this.invUntil = Math.max(this.invUntil, G0 + sec + U.tail + 0.3);   // 쓰는 동안 무적 (343번, 사용자 "궁극기 쓸 때는 무적" — 천지파열무와 같은 방식)
       /* 445번(2026-12-01 사용자 "대도의 궁극기: 적들이 멈추는데 멈추지 말고 그대로 진행, 대신 회피율 100%"): 343번의 '모든 적 정지'(freezeUntil)를 뺐다 — 적은 그대로 움직이고, 도둑은 쓰는 동안(invUntil) 모든 공격을 회피한다(_hitHero 가 '회피'를 띄운다). 피해는 여전히 끝난 뒤 한꺼번에 */
       this.queue.push({ at: G0 + sec + U.tail, fn: function () { if (self.over) return; var TT = self.D.time, hh = self.hero; self.flashT = TT; D._play(5064, 0.7);   // 끝: 그동안 맞은 만큼이 한꺼번에 — 적마다 맞은 횟수대로 숫자가 빠르게 쌓인다
+        var czN = 0; CZ.hits.forEach(function (e) { czN += e.n; }); var czHeal = Math.min(U.leech.cap, czN * U.leech.per) * hh.maxHp; if (czHeal > 0) self.queue.push({ at: TT + 0.5, fn: function () { if (!self.over) { self._heal(czHeal); self.healT = -9; } } });   /* 난사 흡혈 (446번, 사용자 "대도의 유지력", 안 A): 맞힌 단검 한 자루마다 최대 체력의 per, 합쳐 cap 까지 — 몰아친 피해가 다 들어간 뒤 한 번에. 피해량이 아니라 자루 수로 세는 것은 레벨에 따라 피해가 수십 배로 커져도 회복은 같은 크기로 두려고 */
         CZ.hits.forEach(function (e) { var st = Math.min(0.04, 0.45 / e.n); for (var hi = 0; hi < e.n; hi++) (function (u, hi) { self.queue.push({ at: TT + hi * st, fn: function () { if (u.state !== 'dead') self._hitFoe(u, self._base() * U.mul * self._onDagger(u), hh.act.arm, U.big, U.crit); } }); })(e.u, hi); }); CZ.hits = []; } });
       var refill = function () { var hh = self.hero, L = []; self.foes.forEach(function (u) { if (u.state !== 'dead' && Math.hypot(u.x - hh.x, u.y - hh.y) <= U.near) { L.push(u); if (u.boss) L.push(u); } }); for (var qi = L.length - 1; qi > 0; qi--) { var qj = Math.floor(D.rng.next() * (qi + 1)), qt = L[qi]; L[qi] = L[qj]; L[qj] = qt; } CZ.bag = L; };
       var pick = function () { var hh = self.hero; for (var tries = 0; tries < 2; tries++) { while (CZ.bag.length) { var u = CZ.bag.pop(); if (u.state !== 'dead' && Math.hypot(u.x - hh.x, u.y - hh.y) <= U.near + 60) return u; } refill(); } return null; };
