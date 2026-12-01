@@ -308,7 +308,8 @@
     return Math.max(d, R.attackValue(u) * CFG.DEF.min);
   };
   P._hitHero = function (dmg) {
-    var D = this.D, h = this.hero; if (!this.over && dmg > 0 && this.crazy && D.time < this.invUntil) { if (D.time - (this.czDodgeT || -9) > 0.35) { this.czDodgeT = D.time; this._text(h.x, h.y - h.headY - 8, '회피', '#9fe08a'); } return; }   /* 무차별 난사 중: 회피 100% (445번) — 글자는 0.35초에 한 번만 */
+    var D = this.D, h = this.hero, BF0 = this.bossF; if (BF0 && (this.over || D.time < this.invUntil || dmg <= 0)) { BF0.src = null; BF0.hitK = 0; }   /* 맞지 않고 끝나는 한 대: 보스전의 출처·배수(대브레스 2.5배)를 비운다 — 안 비우면 다음 한 대가 그 배수로 맞았다 (445번) */
+    if (!this.over && dmg > 0 && this.crazy && D.time < this.invUntil) { if (D.time - (this.czDodgeT || -9) > 0.35) { this.czDodgeT = D.time; this._text(h.x, h.y - h.headY - 8, '회피', '#9fe08a'); } return; }   /* 무차별 난사 중: 회피 100% (445번) — 글자는 0.35초에 한 번만 */
     if (this.over || D.time < this.invUntil || dmg <= 0) return;
     var gl2 = this.cls === 'paladin' ? this._lvOf('guard') : 0; if (gl2 && D.rng.next() < SK.guard.v(gl2)) { this._text(h.x, h.y - h.headY - 8, '막기', '#ffe9a0'); this.invUntil = D.time + CFG.HURT.inv; D._play(5012, 0.35);   /* 세인트 실드: 방패로 막았다 */
       var fl2 = this._lvOf('flash'); if (fl2) { var FS = SK.flash, self2 = this, fb2 = this._base() * FS.dmg(fl2); this.bursts.push({ x: h.x, y: h.y - 4, t0: D.time, k: 'b', nr: 1, life: 0.35, r: FS.r, c: ['255,255,235', '255,235,140', '255,200,60'] });   /* 실드 플래시: 방패의 빛 — 둘레의 적이 기절하고 피해 */
