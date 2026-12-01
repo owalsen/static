@@ -230,7 +230,7 @@
   };
   P._fx = function (x, y, arm) { var d = this.D.data.fx.arms[arm], f = d && (d.hit.length ? d.hit : d.fly.length ? d.fly : d.seq); if (f && f.length) this.effects.push({ x: x, y: y, f: f, t0: this.D.time, add: !d.dir }); };
   P._hitFoe = function (u, dmg, arm, big, cb) {   // cb = 이 한 방에만 더하는 치명타 확률 (크레이지 샷 — 상한 ULT.venom.critCap)
-    if (u.state === 'dead' || u.rush) return;   /* 돌진 떼는 맞지 않는다 (407번) */ var D = this.D; if (u.bf) { dmg = this._bossDmgIn(u, dmg); if (!(dmg > 0)) return; } u.hitT = D.time;
+    if (u.state === 'dead' || u.rush) return;   /* 돌진 떼는 맞지 않는다 (407번) */ var D = this.D; if (u.bf) { dmg = this._bossDmgIn(u, dmg); if (!(dmg > 0)) return; } u.hitT = D.time; if (u.lmN && !this.dotHit && u.lmUntil > D.time) u.lmUntil = D.time + SK.lmark.keep;   /* 451번(사용자 "마커가 붙은 유닛에 공격을 가하면 갱신" · "직접 맞힌 공격으로만 4초"): 출혈·독 구름 같은 지속 피해(dotHit)는 갱신하지 않는다 */
     if (u.vulnUntil > D.time) dmg *= 1 + (u.vuln || 0);      // 독 단도·유독가스: 받는 피해 증가
     if (u.meltUntil > D.time) dmg *= 1 + ULT.shadow.melt.v;   // 천지파열무에 맞은 적: 방어 약화 (432번)
     if (u.leechUntil > D.time && dmg < 1e5) { var lh = this.hero, lm = SK.zrun.mark; if (lh.hp > 0 && lh.state !== 'dead') this._heal(Math.min(dmg * lm.rate, lh.maxHp * lm.cap)); }   // 환영검에 꿰뚫린 적: 때리면 체력을 빨아들인다 (433번 — 한 방에 최대 체력의 cap 까지)
@@ -408,7 +408,7 @@
       var dx = h.x - u.x, dy = h.y - u.y, d = Math.hypot(dx, dy) || 1;
       if (d > CFG.FOE.far && !u.rush && !u.bf) { var p = this._edgePoint(); u.x = p[0]; u.y = p[1]; continue; }   // 너무 멀리 떨어진 적은 화면 둘레로 다시 온다
       if (d < nd && !u.rush) { nd = d; near = u; }   /* 돌진 떼는 자동 공격이 겨누지 않는다 */
-      if (u.bleedUntil > T) { u.dotT = (u.dotT || 0) + dt; if (u.dotT >= 0.5) { u.dotT = 0; this._hitFoe(u, u.bleed * 0.5, -1); if (u.state === 'dead') continue; } }   // 출혈 (베놈 쓰로워)
+      if (u.bleedUntil > T) { u.dotT = (u.dotT || 0) + dt; if (u.dotT >= 0.5) { u.dotT = 0; this.dotHit = true; this._hitFoe(u, u.bleed * 0.5, -1); this.dotHit = false; if (u.state === 'dead') continue; } }   // 출혈 (베놈 쓰로워)
       if (u.bf) continue;   /* 보스전의 보스: 움직임·공격은 _bossStep 이 한다 (멈춤·묶임·궁극기의 정지도 안 걸린다) */
       if (T < this.freezeUntil) { if (u.state === 'move') u.state = 'idle'; continue; }
       if (u.barr && this.barr) { var BQ = this.barr.c, sxq = h.x + Math.cos(u.barrA) * BQ.rx, syq = h.y + Math.sin(u.barrA) * BQ.ry; if (Math.hypot(u.x - sxq, u.y - syq) > BQ.lag) { u.x = sxq; u.y = syq; u.shotT = Math.max(u.shotT, 0.35); }   /* 도둑이 걸어가 제 자리에서 벗어났다 — 지금 화면의 가장자리 제 자리에 다시 나타난다 */
@@ -959,8 +959,8 @@
     explo: { awk: { pas: 'reach', name: '대폭발', text: '폭발 범위 1.5배' }, name: '폭발 함정 설치', tree: 'trap', icon: 64, slot: 1, arm: 64, boom: 64, evo: { cls: 'trapper', name: '연폭 함정' }, cd: L5([7, 6.5, 6, 5.5, 5]), dmg: L5([3, 4, 5, 6.5, 8]), r: 60, max: 6,
       desc: function (l, ev) { return this.cd(l) + '초마다 폭발 함정을 놓습니다. 밟으면 둘레의 적 모두에게 피해 ' + pc(this.dmg(l)) + (ev ? ' — 3번 연달아 폭발' : ''); } },
     lmark: { awk: { pas: 'reach', name: '리와인딩 마커', text: '폭발 뒤에도 살아 있으면 마커 하나가 다시 붙는다' }, name: '랜드 마커', tree: 'throw', icon: 13, slot: 1,   /* 448번(2026-12-01 사용자 "랜드마커 좋은데" · "3개로 줄이면"): 붉은보석 마법궁수의 랜드 마커 — 폭탄 단검이 적에 붙어 fuse 초 뒤 터지고, 한 적에 big 개가 붙으면 대폭발. 보스 → 우두머리 → 체력 많은 적 순으로 노린다(함정이 보스에게 닿지 않던 것의 대안) */
-      cd: L5([q('lmcd', 6), 5.5, 5, 4.5, 4]), n: L5([1, 1, 1, 2, 2]), dmg: L5([q('lmdmg', 1.2), 1.5, 1.8, 2.2, 2.6]), hit: 0.5, r: 40, fuse: 1.5, keep: 8, big: q('lmbig', 3), bigK: q('lmbigk', 6),   /* bigK 3 → 6: 없앤 작은 폭발 셋(×1씩)의 몫을 대폭발에 */ bigR: 70, range: 210, boom: 62, bigBoom: 64, arm: 64,
-      desc: function (l) { return this.cd(l) + '초마다 마커 단검 ' + this.n(l) + '자루를 가장 튼튼한 적(보스 먼저)에게 던집니다. 한 적에 마커가 ' + this.big + '개 붙으면 폭발 — 둘레의 적 모두에게 피해 ' + pc(this.dmg(l) * this.bigK); } },
+      cd: L5([q('lmcd', 7), 6.5, 6, 5.5, 5]),   /* 451번(사용자 "마커의 쿨타임은 좀 더 늘려주고"): 6~4초 → 7~5초 */ n: L5([1, 1, 1, 2, 2]), dmg: L5([q('lmdmg', 1.2), 1.5, 1.8, 2.2, 2.6]), hit: 0.5, r: 40, fuse: 1.5, keep: q('lmkeep', 4),   /* 8 → 4초, 대신 그 적을 직접 때리면 다시 센다 */ big: q('lmbig', 3), bigK: q('lmbigk', 6),   /* bigK 3 → 6: 없앤 작은 폭발 셋(×1씩)의 몫을 대폭발에 */ bigR: 70, range: 210, boom: 62, bigBoom: 64, arm: 64,
+      desc: function (l) { return this.cd(l) + '초마다 마커 단검 ' + this.n(l) + '자루를 가장 튼튼한 적(보스 먼저)에게 던집니다. 한 적에 마커가 ' + this.big + '개 붙으면 폭발 — 둘레의 적 모두에게 피해 ' + pc(this.dmg(l) * this.bigK) + '. 마커는 그 적을 ' + this.keep + '초 동안 때리지 않으면 사라집니다'; } },
     simul: { off: true,   /* 448번(사용자): 일제 폭발도 뺐다 — 보스전에서 깔린 덫이 보스 둘레에 없어 쓸모가 없었다 */ man: 1, name: '일제 폭발', tree: 'trap', icon: 39, slot: 1, boom: 20, need: 'trap', cd: L5([12, 11, 10, 9, 8]), dmg: L5([2, 2.6, 3.2, 4, 5]), r: 48,
       desc: function (l) { return this.cd(l) + '초마다 깔아 둔 덫을 모두 터뜨립니다. 덫마다 둘레에 피해 ' + pc(this.dmg(l)); } },
     gas: { awk: { pas: 'reach', name: '역병 지대', text: '독 구름이 도둑을 따라다닌다' }, man: 1, name: '유독가스', tree: 'trap', icon: 92, slot: 1, arm: 79, evo: { cls: 'trapper', name: '유독가스' }, cd: L5([9, 8.5, 8, 7.5, 7]), dmg: L5([0.8, 1, 1.2, 1.5, 1.8]), r: 50, dur: 4, v: 0.1,
@@ -1587,7 +1587,7 @@
     if (due('simul')) { l = this.sk.simul; if (this.traps.length) { tm.simul = CD('simul', l); var reps = this.cls === 'trapper' ? 2 : 1, sup = UP('simul'); this.traps.forEach(function (t, j) { for (k = 0; k < reps; k++) (function (kk) { self.queue.push({ at: T + j * 0.05 + kk * 0.3, fn: function () { self._blast(t.x, t.y, SK.simul.r, SK.simul.dmg(l) * sup, SK.simul.boom); } }); })(k); }); this.traps = []; D._play(5064, 0.6); } else tm.simul = 0.5; }
     if (due('gas')) { l = this.sk.gas; ev = this._evo('gas'); var gt = this._nearest(1, CFG.ATK.range * 1.2, null)[0]; if (gt) { tm.gas = CD('gas', l); this.zones.push({ x: gt.x, y: gt.y, r: SK.gas.r * (ev ? 1.5 : 1) * RC, until: T + (ev ? 6 : SK.gas.dur) * LS, next: T, mul: SK.gas.dmg(l) * UP('gas'), v: ev ? 0.16 : SK.gas.v, t0: T, follow: this._awk('gas') }); D._play(5092, 0.5); } else tm.gas = 0.4; }
     this.zones = this.zones.filter(function (z) { if (T >= z.until) return false; if (z.follow) { z.x += (h.x - z.x) * Math.min(1, dt * 4); z.y += (h.y - z.y) * Math.min(1, dt * 4); }   // 역병 지대(각성): 도둑을 따라온다
-      if (T >= z.next) { z.next = T + 0.5; var b = self._base() * z.mul * 0.5; for (var j = 0; j < F.length; j++) { var u = F[j]; if (u.state !== 'dead' && Math.hypot(u.x - z.x, u.y - z.y) <= z.r) { u.vulnUntil = T + 1; u.vuln = Math.max(u.vuln || 0, z.v); if (z.slow) u.slowUntil = T + 1; self._hitFoe(u, b, -1); } } } return true; });
+      if (T >= z.next) { z.next = T + 0.5; var b = self._base() * z.mul * 0.5; for (var j = 0; j < F.length; j++) { var u = F[j]; if (u.state !== 'dead' && Math.hypot(u.x - z.x, u.y - z.y) <= z.r) { u.vulnUntil = T + 1; u.vuln = Math.max(u.vuln || 0, z.v); if (z.slow) u.slowUntil = T + 1; self.dotHit = true; self._hitFoe(u, b, -1); self.dotHit = false; } } } return true; });
     if (due('surprise')) { l = this.sk.surprise; ev = this._evo('surprise'); var sr = SK.surprise.range * (ev ? 1.4 : 1), cand = F.filter(function (u) { return u.state !== 'dead' && Math.hypot(u.x - h.x, u.y - h.y) <= sr; }).sort(function (a, b) { return b.life - a.life; }).slice(0, this._awk('surprise') ? 3 : 1);
       if (cand.length) { tm.surprise = CD('surprise', l); D._play(h.act.snd, 0.6); var sdm = this._base() * SK.surprise.dmg(l) * UP('surprise');
         cand.forEach(function (best, bi) { self._fx(best.x, best.y - best.headY * 0.5, SK.surprise.fx); if (!bi) self._text(best.x, best.y - best.headY - 16, self._name('surprise'), '#c9a8ff');
@@ -1936,7 +1936,7 @@
   var STATE = {
     melt: { ic: 13, name: '방어 약화', until: 'meltUntil', text: function () { var M = ULT.shadow.melt; return '천지파열무에 맞아 갑옷이 녹았습니다. 받는 피해가 ' + Math.round(M.v * 100) + '% 늘어납니다. (지속 ' + M.dur + '초 — 다시 맞으면 처음부터)'; } },
     burn: { ic: 4, name: '화상', until: 'burnUntil', text: function () { var U2 = ULT2.shadow; return '투룡의 불길에 타고 있습니다. 3초 동안 최대 체력의 ' + Math.round(U2.burnPct * 100) + '% 를 잃습니다 (공격력 기준 피해가 더 크면 그쪽).'; } },   /* 4 = 불길에 휩싸인 사람 */
-    lmark: { ic: 0, name: '랜드 마커', until: 'lmUntil', text: function (u) { var S = SK.lmark; return '랜드 마커가 ' + ((u && u.lmN) || 0) + '개 붙어 있습니다. ' + S.big + '개가 되면 폭발합니다 (마지막으로 붙은 뒤 ' + S.keep + '초 동안 남음 — 다시 붙으면 처음부터).'; } },   /* 0 = 초록 과녁. 머리 위(보스는 체력 줄 왼쪽)에 아이콘 하나 — 보스 체력 줄에는 남은 초 대신 붙은 개수 n/3 (2026-12-01 사용자 "원 3개로 하지 말고 기존 상태 이상처럼 HP 바를 가리지 않고 아이콘 1개로, 보스도 hp 바로") */
+    lmark: { ic: 0, name: '랜드 마커', until: 'lmUntil', text: function (u) { var S = SK.lmark; return '랜드 마커가 ' + ((u && u.lmN) || 0) + '개 붙어 있습니다. ' + S.big + '개가 되면 폭발합니다 (' + S.keep + '초 동안 이 적을 때리지 않으면 사라집니다).'; } },   /* 0 = 초록 과녁. 머리 위(보스는 체력 줄 왼쪽)에 아이콘 하나 — 보스 체력 줄에는 남은 초 대신 붙은 개수 n/3 (2026-12-01 사용자 "원 3개로 하지 말고 기존 상태 이상처럼 HP 바를 가리지 않고 아이콘 1개로, 보스도 hp 바로") */
     leech: { ic: 14, name: '흡혈 표식', until: 'leechUntil', text: function () { var M = SK.zrun.mark; return '환영검에 꿰뚫렸습니다. 이 적을 때리면 준 피해의 ' + (M.rate * 100) + '% 만큼 체력을 회복합니다 (한 방에 최대 체력의 ' + Math.round(M.cap * 100) + '% 까지). (지속 ' + M.dur + '초, 우두머리는 ' + M.bossDur + '초 — 다시 꿰뚫으면 처음부터)'; } } };
   P._stList = function (u) { var T = this.D.time, L = [], k; for (k in STATE) { var left = u[STATE[k].until] - T; if (left > 0) L.push({ k: k, ic: STATE[k].ic, left: left }); } return L; };
   P._meltMark = function (u) {   /* 적 머리 위 (보스는 체력 줄 왼쪽에 따로). 끝나기 1.5초 전부터 깜빡 */
