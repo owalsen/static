@@ -534,8 +534,6 @@
   Object.defineProperty(P, 'selBase', { get: function () { return !!this.selFort; }, set: function (v) { this.selFort = v ? (this.selFort || (this.forts && this.forts[0]) || null) : null; } });
   Object.defineProperty(P, 'garrison', { get: function () { return this._fort().garrison; }, set: function (v) { this._fort().garrison = v; } });
   Object.defineProperty(P, 'weapons', { get: function () { return this._fort().weapons; }, set: function (v) { this._fort().weapons = v; } });
-  P._garAll = function () { var L = []; (this.forts || []).forEach(function (f) { L = L.concat(f.garrison); }); return L; };
-  P._capAll = function () { return (this.forts || []).reduce(function (n, f) { return n + f.cap; }, 0); };
 
   /* 이 게임이 화면에 올리는 유닛 번호 전부 (소환 목록 + 변형 형태 + 웨이브에 나오는 적) */
   P._usedUnitIds = function () {
@@ -839,7 +837,6 @@
     var F = this._fort(), o = this._bldOrigin(F.B, F.x, F.y);
     this._say(o[0] + F.B.center[0], Math.min(F.y, this.laneY) - 150, r.t.name + ' ' + F.name + ' 배치' + (g.bonus ? '  (사격 +' + g.bonus + ')' : '') + (g.def ? '  (방어 +' + g.def + ')' : ''), '#ffe9b0');
   };
-  function C_BASE_X() { return CONFIG.BASE.x; }
 
   /* 매 틱(초당 12): 무기 그림 카운터를 넘기고, 자리 번호에 맞는 틱에 사격한다.
        전개(phase 0): deploy 틱 동안 솟아오르는 그림, 그동안은 쏘지 않는다 → 가동(phase 2): loop 장을 되풀이
@@ -1081,7 +1078,6 @@
   P.btnIndexAt = function (x, y) { var vis = this.btnVis || this.btnBoxes.length, list = this.roster[this.tab]; for (var k = 0; k < vis && k < this.btnBoxes.length; k++) if (inBox(this.btnBoxes[k], x, y)) { var i = (this.btnFirst || 0) + k; return i < list.length ? i : -1; } return -1; };
 
   /* 회수할 수 있는 유닛인가: 살아 있는 아군 마법 유닛 (magicUnits와 같은 기준) */
-  P._recallable = function (u) { return !!(u && u.side === 0 && u.slots && u.slots.length && u.state !== 'dead'); };
   /* 유닛을 고른다: 선택 표시 + 머리 위 [회수] 버튼, 그 유닛의 마법이 스킬 칸 맨 앞에 보이게 */
   P._selectUnit = function (u) {
     this.sel = u; if (!u) return;
@@ -1328,7 +1324,7 @@
   /* ───────────────────────── 5. update ───────────────────────── */
   /* 게임 버전 — 화면 왼쪽 위 구석에 작고 흐리게 (처음엔 오른쪽 아래였는데 사용자 "버튼이랑 겹침, 좌측 상단에" — 2026-11-20) (2026-11-20 사용자: "게임 우측하단에 작게 버전을, 게임플레이 방해 안 되게. 현재는 0.2.0"). 모든 화면(로딩·모드 선택·디펜스·서바이벌)에 같은 자리.
      배포할 때 올린다. 순위용 VER(defense-rank.js, README 번호)과는 별개 */
-  var GAME_VER = '1.2.1'; DefenseGame.GAME_VER = GAME_VER;   /* 순위에 올릴 때 그 판의 버전으로 함께 보낸다 (defense-rank.js) */
+  var GAME_VER = '1.2.2'; DefenseGame.GAME_VER = GAME_VER;   /* 순위에 올릴 때 그 판의 버전으로 함께 보낸다 (defense-rank.js) */
   var BGM_VOL = (function () { var m = /[?&]bgmvol=([0-9.]+)/.exec(root.location.search); return m ? Math.min(1, +m[1]) : 0.22; })();   /* 배경음 크기: 효과음(전체 0.6 × 소리마다 0.3~0.9 = 0.18~0.54)보다 살짝 낮게. 전에는 0.5 */
   P._drawVer = function () { var ctx = this.ctx; ctx.save(); ctx.setTransform(this.rs, 0, 0, this.rs, 0, 0); ctx.globalAlpha = 0.4; ctx.font = '8px sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillStyle = '#000'; ctx.fillText('v' + GAME_VER, 3.5, 2.5); ctx.fillStyle = '#fff'; ctx.fillText('v' + GAME_VER, 3, 2); ctx.restore(); };
   P._frame = function (ts) { this._musicBtnSync();
@@ -3256,7 +3252,6 @@
     if (line) out.push(line); return out;
   };
 
-  P._center = function (s, y, size, col) { var ctx = this.ctx; ctx.font = 'bold ' + size + 'px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = col; ctx.fillText(s, this.W / 2, y, this.W - 16); ctx.textAlign = 'left'; };
 
   /* ───────────────────────── 7. 입력 ───────────────────────── */
   /* 화면에서 누른 위치 → 게임 안 좌표. 캔버스가 화면에 맞춰 늘어나 있고(object-fit: contain) 남는 곳은 여백이므로 그만큼 보정한다 */

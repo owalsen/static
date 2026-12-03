@@ -1324,9 +1324,6 @@
     if ((l = this._lvOf('assassin')) && this.D.rng.next() < SK.assassin.p(l) * (this._evo('assassin') ? 1.5 : 1)) { if (u.boss) return 5; this._text(u.x, u.y - u.headY - 4, '암살', '#c9a8ff'); return 1e6; }
     return 1;
   };
-  /* 트래퍼: 단검이 맞은 자리의 스플래시 — 독(피해 + 3초 독, 녹색 구름) · 폭발(피해, 폭발 이펙트) */
-  P._dagSplash = function (x, y, kind) {   // (303번부터 쓰지 않는다 — 표시는 _dagMark, 터지는 것은 _hitFoe 의 쓰러질 때)
-    return; };
   /* 랜드 마커 (448번): 꽂힌 적에 폭탄(fuse 초 뒤 폭발)과 마커 하나. 마커는 마지막으로 붙은 뒤 keep 초 동안 남고, big 개째에 대폭발 — 그 적에 붙어 있던 폭탄은 대폭발에 합쳐진다. 각성(리와인딩 마커): 대폭발 뒤 살아 있으면 마커 하나가 다시 붙는다 */
   /* 기본 단검의 관통 (480번, 2026-12-03 사용자 "대도가 무사만큼 적들을 못 잡아서 적들이 쌓임 — 스킬 개편" → 1안): 맞은 적 뒤로 날아가던 쪽 len 안, 폭 w 안의 적을 가까운 순으로 pierce(단계) 명까지 꿰뚫는다(피해 × pierceK). 단검 그림은 하나 — 꿰뚫린 적마다 푸른 자국 */
   P._dagPierce = function (s, u) {
@@ -1416,14 +1413,6 @@
     /* 잔상은 이제 따로 발동한다 (388번 — _growStep) */
   };
   P._ring = function (x, y, r, mul) { var F = this.foes, b = this._base() * mul, i; for (i = 0; i < F.length; i++) { var u = F[i]; if (u.state !== 'dead' && Math.hypot(u.x - x, u.y - y) <= r) this._bladeHit(u, b); } this.arcs.push({ x: x, y: y, a: 0, r: r, full: true, t0: this.D.time, ring: true }); };
-  /* 그림자 돌진: 곧게 dist 만큼 — 지나간 길(폭 w)의 적 모두를 벤다. 무적 0.35초, 지나간 길에 잔상 셋 */
-  P._dash = function (ca, sa, dist, mul) {
-    var D = this.D, h = this.hero, T = D.time, F = this.foes, x0 = h.x, y0 = h.y, w = SK.dash.w, b = this._base() * mul, i;
-    for (i = 0; i < F.length; i++) { var u = F[i]; if (u.state === 'dead') continue; var px = u.x - x0, py = u.y - y0, pt = px * ca + py * sa; if (pt >= -10 && pt <= dist + 10 && Math.abs(px * sa - py * ca) <= w) this._bladeHit(u, b); }
-    for (i = 1; i <= 3; i++) this.ghosts.push({ x: x0 + ca * dist * i / 4, y: y0 + sa * dist * i / 4, dir: h.dir, t0: T, until: T + 0.18 + i * 0.05 });
-    h.x = x0 + ca * dist; h.y = y0 + sa * dist; this.invUntil = Math.max(this.invUntil, T + 0.35); D._faceVec(h, ca, sa, true);
-    this.slashes.push({ x0: x0, y0: y0 - 14, x1: h.x, y1: h.y - 14, t0: T }); D._play(5012, 0.5);
-  };
   /* 베기 한 대: 피의 칼날(출혈·즉사) · 쓰러뜨리면 체력 회복 */
   P._bladeHit = function (u, dmg) {
     if (u.state === 'dead') return; var T = this.D.time, l = this.sk.blood, mul = 1;
