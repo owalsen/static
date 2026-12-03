@@ -2255,8 +2255,9 @@
     desc: function (l) { return '적의 공격을 ' + pc(this.v(l)) + ' 확률로 피하고, 피하면 적 반대쪽으로 물러납니다'; } });   /* 493번(2026-12-03 사용자 "육감은 도둑과 겹치니 비슷한 느낌의 다른 스킬로" → 설계안 가): 확률은 육감과 같고, 피하면 가장 가까운 적 반대쪽으로 step 만큼(0.12초에 걸쳐) 물러난다. 궁수·마법궁수만 — 마법창병은 전직 때 사라진다(사이드 스텝이 있다) */
   /* 537번(2026-12-03 사용자 "궁수의 기존 비열한 전략의 이름과 스킬 아이콘을 보우 스트라이킹으로 전부 교체하고 활의 숙련도를 높인다는 설명도 덧붙여. 그리고 기존 보우 스트라이킹의 스킬은 명상으로 바꿔 주고 효과는 쿨감으로 동일하게"):
      궁수 계열에는 공용 패시브 비열한 전략(power) 대신 같은 수치의 보우 스트라이킹(bmast, 아이콘 73)이 나온다. 전의 보우 스트라이킹(bowstr, 기본 공격 간격 −)은 이름만 명상으로 — 효과·수치 그대로, 아이콘은 73 을 넘겨줬으므로 19번(기운을 두른 사람) */
-  AS('bmast', { name: '보우 스트라이킹', tree: 'pas', icon: 73, v: L5([0.08, 0.16, 0.24, 0.32, 0.4]), desc: function (l) { return '활의 숙련도를 높여 모든 피해 +' + pc(this.v(l)); } });
-  AS('bowstr', { name: '명상', tree: 'pas', icon: 19, v: L5([0.06, 0.12, 0.18, 0.24, 0.3]), desc: function (l) { return '기본 공격 간격 −' + pc(this.v(l)); } });
+  AS('bmast', { name: '보우 스트라이킹', tree: 'pas', icon: 73, v: L5([0.08, 0.16, 0.24, 0.32, 0.4]), spd: L5([0.06, 0.12, 0.18, 0.24, 0.3]),   /* 542번(2026-12-03 사용자 "보우 스트라이킹에 효과 더해서 쿨감까지 그냥 넣어"): 뺀 명상(541번)의 기본 공격 간격 감소를 같은 수치로 합침 — 활을 쏘는 동안만(마법창병은 피해만, 475번에서 활 패시브는 창에 안 붙이기로 했다) */
+    desc: function (l) { return '활의 숙련도를 높여 모든 피해 +' + pc(this.v(l)) + ', 활 기본 공격 간격 −' + pc(this.spd(l)); } });
+  /* 543번(2026-12-03 사용자 "그리고 명상 스킬 제거해"): 명상(bowstr, 전의 보우 스트라이킹 — 기본 공격 간격 −6~30%)을 정의째 지웠다. 효과는 보우 스트라이킹(bmast.spd)에 합쳤다(542번). 옛 기록 카드는 이름으로 찾다가 없으면 글자만 그리므로(defense-rank.js) 문제없다 */
   AS('focus', { name: '집중', tree: 'pas', icon: 9, v: L5([0.05, 0.1, 0.15, 0.2, 0.25]), desc: function (l) { return '스킬 대기 시간 −' + pc(this.v(l)); } });
   /* 495번(2026-12-03 사용자 "액티브 쿨타임을 더 짧게"): 궁수 계열 액티브(칸을 차지하는 스킬) 전부의 대기 시간 × 0.8 */
   /* 마법궁수 */
@@ -2329,6 +2330,15 @@
   AS('bpoint', { only: 'lancer', name: '창 막기' /* 529번(2026-12-03 사용자 "왜 막기 스킬이 안 나타나지? 사이드 스텝 말고 막기가 나와야 하는데"): 카드에는 나오고 있었는데 이름이 '브레이킹 포인트'라 막기인 줄 알 수 없었다 → 이름을 바꿈 */, tree: 'pas', icon: 1, v: L5([0.06, 0.1, 0.14, 0.18, 0.22]), desc: function (l) { return pc(this.v(l)) + ' 확률로 공격을 창으로 막습니다'; } });
   /* 530번(2026-12-03 사용자 "사이드 스텝 대신 파운틴 배리어를 넣고 체력 30% 이하면 발동으로 패시브 스킬 만들어서 넣어 줘"): 사이드 스텝(회피 5~17%)을 빼고 그 자리에 — 체력이 hp(30%) 이하가 되면 저절로 물의 장벽이 dur 초 동안 서서 받는 피해를 v 만큼 줄인다. 한 번 서면 cd 초 뒤에 다시. 수치(지속·감소량·대기)는 내가 고른 값 */
   AS('fbarrier', { only: 'lancer', name: '파운틴 배리어', tree: 'pas', icon: 16 /* 원본 파운틴 베리어(행동 16)의 아이콘 그대로 — 사용자 "파운틴 배리어 스킬 모양도 원본 거 사용해" */, hp: 0.3, dur: 5, cd: 25, v: L5([0.4, 0.5, 0.6, 0.7, 0.8]), desc: function (l) { return '체력이 ' + pc(this.hp) + ' 이하가 되면 물의 장벽이 ' + this.dur + '초 동안 받는 피해를 ' + pc(this.v(l)) + ' 줄입니다. 대기 ' + this.cd + '초'; } });
+  /* 544번(2026-12-03 사용자가 붉은보석 빅 스패로우 아이콘을 보여 주며 "빅 스패로우 스킬 모양이 밋밋해, 참고해 봐. 활도 들어가게"): 비스듬히 당긴 활 위에 활보다 긴 큰 화살(창날 같은 촉, spearIc) + 화살을 감싼 빛줄기와 반짝임. 색은 원본 아이콘의 노랑 */
+  SK.bsparrow.art = function (ctx, x, y, w, h) { var Y = '#fbf45a', Y2 = '#d8c832', K = '#4a4000', lw = Math.max(1, w * 0.03), i, g, st = [[0.3, -0.36, 0.09], [0.4, -0.12, 0.05], [0.12, -0.42, 0.05]], sx, sy, sr; ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip(); ctx.translate(x + w / 2, y + h / 2); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.save(); ctx.rotate(-0.7854);
+    g = ctx.createLinearGradient(-0.5 * w, 0, 0.55 * w, 0); g.addColorStop(0, 'rgba(250,240,80,0)'); g.addColorStop(0.55, 'rgba(250,240,80,.28)'); g.addColorStop(1, 'rgba(255,250,170,.5)'); ctx.strokeStyle = g; ctx.lineWidth = w * 0.3; ctx.lineCap = 'butt'; ctx.beginPath(); ctx.moveTo(-0.5 * w, 0); ctx.lineTo(0.5 * w, 0); ctx.stroke(); ctx.lineCap = 'round';   /* 화살을 감싼 빛줄기 */
+    ctx.strokeStyle = Y2; ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(-0.2 * w, -0.4 * w); ctx.lineTo(-0.42 * w, 0); ctx.lineTo(-0.2 * w, 0.4 * w); ctx.stroke();   /* 당긴 시위 */
+    for (i = 0; i < 2; i++) { ctx.strokeStyle = i ? Y : K; ctx.lineWidth = w * 0.065 + (i ? 0 : lw * 2); ctx.beginPath(); ctx.moveTo(-0.2 * w, -0.4 * w); ctx.quadraticCurveTo(0.1 * w, -0.3 * w, 0.04 * w, 0); ctx.quadraticCurveTo(0.1 * w, 0.3 * w, -0.2 * w, 0.4 * w); ctx.stroke(); }   /* 활대 */ ctx.restore();
+    spearIc(ctx, 0.035 * w, -0.035 * h, w * 1.12, -0.7854, 1);   /* 큰 화살 */
+    ctx.fillStyle = '#fffbe0'; for (i = 0; i < st.length; i++) { sx = st[i][0] * w; sy = st[i][1] * h; sr = st[i][2] * w; ctx.beginPath(); ctx.moveTo(sx, sy - sr); ctx.quadraticCurveTo(sx, sy, sx + sr, sy); ctx.quadraticCurveTo(sx, sy, sx, sy + sr); ctx.quadraticCurveTo(sx, sy, sx - sr, sy); ctx.quadraticCurveTo(sx, sy, sx, sy - sr); ctx.fill(); }
+    ctx.restore(); };
   CLS.marcher = { name: '마법궁수', of: 'archer', icon: 5,
     art: function (ctx, x, y, w, h) {   /* 536번(2026-12-03 사용자가 붉은보석 보이드 보우 아이콘을 보여 주며 "전직 그림에서 마법궁수 아이콘을 이거 참고해서 다시 그려. 활이 나와야 함. 색깔은 기존과 동일"): 비스듬히 당긴 활 + 메긴 화살 + 마법의 반짝임. 색은 원본 아이콘의 노랑 */
       var Y = '#fbf45a', Y2 = '#d8c832', K = '#4a4000', lw = Math.max(1, w * 0.03), i, st = [[-0.34, -0.3, 0.1], [0.3, 0.33, 0.075], [0.36, -0.06, 0.05]], sx, sy, sr; ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip(); ctx.translate(x + w / 2, y + h / 2); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
@@ -2340,7 +2350,7 @@
       ctx.beginPath(); ctx.moveTo(-0.3 * w, 0); ctx.lineTo(-0.4 * w, -0.08 * w); ctx.lineTo(-0.3 * w, -0.08 * w); ctx.lineTo(-0.2 * w, 0); ctx.lineTo(-0.3 * w, 0.08 * w); ctx.lineTo(-0.4 * w, 0.08 * w); ctx.closePath(); ctx.fill(); ctx.stroke();   /* 깃 */ ctx.restore();
       ctx.fillStyle = Y; for (i = 0; i < st.length; i++) { sx = st[i][0] * w; sy = st[i][1] * h; sr = st[i][2] * w; ctx.beginPath(); ctx.moveTo(sx, sy - sr); ctx.quadraticCurveTo(sx, sy, sx + sr, sy); ctx.quadraticCurveTo(sx, sy, sx, sy + sr); ctx.quadraticCurveTo(sx, sy, sx - sr, sy); ctx.quadraticCurveTo(sx, sy, sx, sy - sr); ctx.fill(); }   /* 마법의 반짝임 (네 갈래 별) */
       ctx.restore(); }, col: '#ff9db0', unit: ARC_ID, hp: 50, hpLv: 6, armor: 0.9,   /* 479번: 전직 체력 +30 → +50, 레벨마다 +5 → +6, 받는 피해 ×1.05 → ×0.9 — 버프를 올려도 마법궁수만 무사에 못 미쳐서 */ lines: ['활에 마법을 실어 더 멀리, 더 세게 쏩니다', '기본 공격이 적을 꿰뚫고, 저격·얼음 화살·미끼를 씁니다', '궁극기 「화염 폭우」: 화면 전체에 불화살이 쏟아집니다'] };
-  CLS.lancer = { name: '마법창병', of: 'archer', icon: 95, col: '#8fd0ff', unit: LAN_ID, hp: 90, hpLv: 8, armor: 0.85, drop: ['spread', 'dshot', 'machine', 'astorm', 'bowstr', 'bstep'],   /* 475번(2026-12-03 사용자 "보우 스트라이킹은 마법창병에서 사라지는 게 낫고 신규 스킬을 줘야 할 듯"): 활 패시브도 전직 때 사라지고 그 단계만큼 카드로 — 대신 마법창병 전용 패시브 블러드 스피어(ldrain) */ lines: ['활을 내려놓고 긴 창으로 가까이서 찌릅니다', '적을 밀어내고 기절시키며 버팁니다', '궁극기 「가디언 포스트」: 번개 기둥이 둘레를 지킵니다'] };   /* 487번(2026-12-03 사용자 "전직 설명을 윤문, 너무 길어 — '활 스킬은~'부터 빼 줘") */
+  CLS.lancer = { name: '마법창병', of: 'archer', icon: 95, col: '#8fd0ff', unit: LAN_ID, hp: 90, hpLv: 8, armor: 0.85, drop: ['spread', 'dshot', 'machine', 'astorm', 'bstep'],   /* 475번(2026-12-03 사용자 "보우 스트라이킹은 마법창병에서 사라지는 게 낫고 신규 스킬을 줘야 할 듯"): 활 패시브도 전직 때 사라지고 그 단계만큼 카드로 — 대신 마법창병 전용 패시브 블러드 스피어(ldrain) */ lines: ['활을 내려놓고 긴 창으로 가까이서 찌릅니다', '적을 밀어내고 기절시키며 버팁니다', '궁극기 「가디언 포스트」: 번개 기둥이 둘레를 지킵니다'] };   /* 487번(2026-12-03 사용자 "전직 설명을 윤문, 너무 길어 — '활 스킬은~'부터 빼 줘") */
   ULT.marcher = { name: '화염 폭우', icon: 97, cd: q('raincd', 45), cast: 1, n: q('rainn', 40), gap: 0.045, r: 46, mul: q('rainmul', 2.5), burn: 0.6, sea: 5,
     desc: function () { return '하늘로 화살 한 발을 쏘면 불화살 ' + this.n + '발이 화면 전체에 쏟아집니다. 착탄 피해 ' + pc(this.mul) + ', 떨어진 자리는 ' + this.sea + '초 동안 불바다(초당 ' + pc(this.burn) + '). 쏘는 ' + this.cast + '초 동안 무적이고 움직일 수 없습니다. 대기 ' + this.cd + '초'; } };
   ULT.lancer = { name: '가디언 포스트', icon: 18, cd: q('postcd', 30), dur: 8, r: 175,   /* 526번(2026-12-03 사용자 "마법창병의 궁 지속 시간이 너무 김, 쿨타임도 너무 길어"): 지속 20→8초, 대기 45→30초 */ n: 6, tick: 0.5, mul: q('postmul', 1.2),
@@ -2396,7 +2406,7 @@
   /* 기본 공격 (update 가 부른다): 궁수·마법궁수 = 화살 쏘기 / 마법창병 = 찌르기(단일)와 휘두르기(범위)가 각자의 박자로 */
   P._arcAtk = function () {
     var D = this.D, T = D.time, h = this.hero, A = this.A; if (!A || this.over || T < A.lock || h.state === 'dead') return;
-    var spd = (1 - this._pv('bowstr')) * (1 - this._pv('haste')) / (T < A.fangUntil ? 1.3 : 1) / (T < this.buff.magic ? 1.15 : 1), lvk = Math.max(CFG.ATK.min, CFG.ATK.sec - CFG.ATK.lv * (this.lv - 1));
+    var spd = (this.sk.bmast && this.cls !== 'lancer' ? 1 - SK.bmast.spd(this.sk.bmast) : 1) * (1 - this._pv('haste')) / (T < A.fangUntil ? 1.3 : 1) / (T < this.buff.magic ? 1.15 : 1), lvk = Math.max(CFG.ATK.min, CFG.ATK.sec - CFG.ATK.lv * (this.lv - 1));
     if (this.cls === 'lancer') {
       var n1 = this._nearest(1, AR.thrustR, null)[0];
       if (this.atkCd <= 0 && n1) { var tl = this.sk.thrust || 1; this.atkCd = lvk * SK.thrust.sec(tl) * spd; this._lanPose(n1.x - h.x, n1.y - h.y, false); this._aHit(n1, SK.thrust.dmg(tl), 1.4);
