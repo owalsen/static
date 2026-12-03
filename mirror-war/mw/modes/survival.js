@@ -2265,7 +2265,8 @@
   AS('mweapon', { awk: { name: '과충전', text: '켜져 있는 동안 기본 공격 간격 −30%' }, only: 'marcher', name: '매직 웨폰', tree: 'marc', icon: 21, slot: 1, cd: L5([20, 19, 18, 17, 16]), dur: L5([4, 4.5, 5, 5.5, 6]), mul: 2, fast: 0.7, fx: 9, snd: 5021,   /* 502번(2026-12-03 사용자 "액티브로 매직 웨폰을 추가 — 일정 시간 동안 모든 공격력 2배" · "매직 웨폰은 마법궁수 전용"): 적이 사거리 안에 있으면 저절로 켜진다. dur 초 동안 _aHit 을 지나는 모든 피해 × mul(화상·불길의 지속 피해는 걸 때의 값이라 제외). 아이콘·이펙트·소리는 원작 연금술사의 매직 웨폰(아이콘 21·이펙트 9·소리 5021) */
     desc: function (l) { return this.dur(l) + '초 동안 모든 공격의 피해가 ' + this.mul + '배가 됩니다. 대기 ' + this.cd(l) + '초'; } });
   AS('tail', { only: 'marcher', name: '테일 체이서', tree: 'pas', icon: 96, v: L5([0.4, 0.45, 0.5, 0.55, 0.6]), n: L5([2, 2, 3, 3, 4]), desc: function (l) { return '스나이프를 쏘면 같은 길로 화살 ' + this.n(l) + '발이 뒤따릅니다(한 발 ' + pc(this.v(l)) + ')'; } });
-  AS('interval', { only: 'marcher', name: '인터벌 슈터', tree: 'pas', icon: 107, v: L5([0.6, 0.8, 1, 1.2, 1.4]), desc: function (l) { return '곁에 뜬 마법 활이 스킬을 쓸 때마다 한 발 더 쏩니다. 피해 ' + pc(this.v(l)); } });
+  AS('interval', { awk: { name: '쌍둥이 활', text: '마법 활이 둘 뜹니다' }, only: 'marcher', name: '인터벌 슈터', tree: 'marc', icon: 107, slot: 1, cd: L5([20, 19, 18, 17, 16]), dur: L5([8, 9, 10, 11, 12]), sec: 0.5, v: L5([0.6, 0.8, 1, 1.2, 1.4]),   /* 504번(2026-12-03 사용자 "인터벌 슈터도 액티브로 옮겨서 매직 웨폰과 비교해서 선택(강제는 아님)하도록"): 패시브(스킬을 쓸 때마다 한 발) → 액티브. dur 초 동안 곁에 마법 활이 떠서 sec 초마다 가장 가까운 적에게 한 발(피해 v). 매직 웨폰 = 짧고 센 폭발, 인터벌 슈터 = 길게 이어지는 화력. 각성 = 활 둘. 수치는 내가 고른 값 */
+    desc: function (l) { return this.dur(l) + '초 동안 곁에 마법 활이 떠서 ' + this.sec + '초마다 한 발 쏩니다. 피해 ' + pc(this.v(l)) + ', 대기 ' + this.cd(l) + '초'; } });
   /* 마법창병: 기본 공격 둘(찌르기 = 단일 · 휘두르기 = 범위)이 늘 함께 돈다 */
   AS('thrust', { only: 'lancer', name: '창 찌르기', tree: 'lance', icon: 63, slot: 1, dmg: L5([1.6, 1.9, 2.2, 2.6, 3]), sec: L5([1, 0.93, 0.86, 0.8, 0.72]),
     desc: function (l) { return '기본 공격 — 가장 가까운 적 하나를 긴 창으로 찌릅니다. 피해 ' + pc(this.dmg(l)) + ', 찌르는 간격 ' + pc(this.sec(l)); } });
@@ -2297,7 +2298,7 @@
   P._arcStart = function () {
     var self = this, D = this.D, S = root.location.search; arc0Type(D); arcType(D); lanType(D); this._need([ARC0_ID, ARC_ID, LAN_ID]); Object.keys(AFX).forEach(function (k) { var d = D.data.fx.arms[AFX[k]]; (d && d.sheets || []).forEach(function (n) { D._loadFxSheet(n); }); });
     this.sk = { bow: 1, blink: 1 }; this.order = ['bow']; this.cls = null;
-    this.A = { shots: [], fires: [], fx: [], bolts: [], post: null, lock: 0, pose: null, sweepAt: 0, fangUntil: 0, mwUntil: 0, autoAt: 0, bowT: -9, promoted: null, sndT: -9 };
+    this.A = { shots: [], fires: [], fx: [], bolts: [], post: null, lock: 0, pose: null, sweepAt: 0, fangUntil: 0, mwUntil: 0, ivUntil: 0, ivNext: 0, autoAt: 0, bowT: -9, promoted: null, sndT: -9 };
     if (this._has(ARC0_ID)) this._arcSkin();
     if (D.rsMin !== 2) { D.rsMin = 2; D._resize(); }   /* 463번: 2배 그림이 보이도록 캔버스를 2배로(화면이 그만큼 촘촘할 때만) */
     var pre = /[?&]sk=([a-z,]+)/.exec(S), pc0 = /[?&]cls=([a-z]+)/.exec(S);   /* 시험용: ?hero=archer&cls=lancer&sk=lunge,radial&sklv=5 */
@@ -2339,8 +2340,8 @@
   P._tail = function (a, mul) {   /* 테일 체이서: 같은 길로 화살이 뒤따른다 */
     var self = this, l = this.sk.tail, k; if (!l) return; var n = SK.tail.n(l), ca = Math.cos(a), sa = Math.sin(a);
     for (k = 0; k < n; k++) (function (k) { self.queue.push({ at: self.D.time + 0.09 + k * 0.07, fn: function () { if (!self.over) self._ashot({ kind: 'arrow', vx: ca, vy: sa, spd: AR.shot, max: 420, mul: SK.tail.v(l) }); } }); })(k); };
-  P._interval = function () {   /* 인터벌 슈터: 곁에 뜬 마법 활이 한 발 */
-    var l = this.sk.interval, h = this.hero; if (!l) return; var u = this._nearest(1, AR.mrange, null)[0]; if (!u) return; var bx = h.x - 18, by = h.y, dx = u.x - bx, dy = u.y - by, d = Math.hypot(dx, dy) || 1;
+  P._interval = function (sd) {   /* 인터벌 슈터: 곁에 뜬 마법 활이 한 발 (sd = −1 왼쪽 · 1 오른쪽) */
+    var l = this.sk.interval, h = this.hero; if (!l) return; var u = this._nearest(1, AR.mrange, null)[0]; if (!u) return; var bx = h.x + sd * 18, by = h.y, dx = u.x - bx, dy = u.y - by, d = Math.hypot(dx, dy) || 1;
     this._ashot({ kind: 'seek', x: bx, y: by, z: h.headY + 4, tgt: u, vx: dx / d, vy: dy / d, spd: AR.shot, max: 460, mul: SK.interval.v(l) }); this.A.bowT = this.D.time; };
   /* 기본 공격 (update 가 부른다): 궁수·마법궁수 = 화살 쏘기 / 마법창병 = 찌르기(단일)와 휘두르기(범위)가 각자의 박자로 */
   P._arcAtk = function () {
@@ -2358,7 +2359,7 @@
   /* 스킬 (_growStep 이 부른다) */
   P._arcStep = function (dt, due, HS) {
     var self = this, D = this.D, T = D.time, h = this.hero, A = this.A, tm = this.tm, F = this.foes, l, k, i; if (!A) return;
-    var FC = (1 - this._pv('focus')) * HS, rng = this.cls === 'marcher' ? AR.mrange : AR.range, cast = function (key) { tm[key] = SK[key].cd(self.sk[key]) * FC; self._interval(); };
+    var FC = (1 - this._pv('focus')) * HS, rng = this.cls === 'marcher' ? AR.mrange : AR.range, cast = function (key) { tm[key] = SK[key].cd(self.sk[key]) * FC; };
     if (T < A.lock && h.state !== 'dead') { h.state = 'attack'; h.at = Math.min(h.t.anim.atk.n - 1, A.pose === 'up' ? 2 : 4); this.aimUntil = T + 0.1; if (A.pose === 'up') D._faceVec(h, 0, -1, true); }
     tm.sweep = this.cls === 'lancer' ? Math.max(0, A.sweepAt - T) : 0;
     if (due('spread')) { l = this.sk.spread; var sn = this._nearest(1, rng, null)[0];
@@ -2380,6 +2381,8 @@
     if (due('decoy')) { l = this.sk.decoy; if (this._nearest(1, rng * 1.3, null).length) { cast('decoy'); while (this.decoys.length) this._decoyBoom(this.decoys[0]); var DK = SK.decoy, tw = this._awk('decoy'), tk = tw ? DK.twinK : 1, dh = h.maxHp * DK.hp(l) * tk;
         for (k = 0; k < (tw ? 2 : 1); k++) this.decoys.push({ x: h.x + (tw ? (k ? 1 : -1) * DK.twin : 0), y: h.y, dir: h.dir, mir: h.mir, t0: T, until: T + DK.dur(l) * tk, hp: dh, hp0: dh, lure: DK.lure(l), r: DK.r(l), mul: DK.dmg(l), stone: DK.stone }); D._play(5012, 0.4); } }
     for (k = this.decoys.length - 1; k >= 0; k--) if (T >= this.decoys[k].until || this.decoys[k].hp <= 0) this._decoyBoom(this.decoys[k]);
+    if (due('interval')) { l = this.sk.interval; if (this._nearest(1, rng, null).length) { cast('interval'); A.ivUntil = T + SK.interval.dur(l); A.ivNext = T; D._play(SK.mweapon.snd, 0.3); } else tm.interval = 0.3; }
+    if (T < A.ivUntil && T >= A.ivNext) { A.ivNext = T + SK.interval.sec; this._interval(-1); if (this._awk('interval')) this._interval(1); }
     if (due('mweapon')) { l = this.sk.mweapon; if (this._nearest(1, rng, null).length) { cast('mweapon'); A.mwUntil = T + SK.mweapon.dur(l); this._afx(h.x, h.y - h.headY * 0.5, SK.mweapon.fx, 1); D._play(SK.mweapon.snd, 0.4); } else tm.mweapon = 0.3; }
     if (due('glide')) { l = this.sk.glide; var fn2 = this._nearest(1, rng, null)[0];
       if (fn2) { cast('glide'); this._shootPose(fn2); var fa = Math.atan2(fn2.y - h.y, fn2.x - h.x), gaw = this._awk('glide'), fm = SK.glide.dmg(l), fb = SK.glide.burn(l);
@@ -2492,7 +2495,7 @@
       var bg = ctx.createLinearGradient(PO.x - 9, 0, PO.x + 9, 0); bg.addColorStop(0, 'rgba(60,120,255,0)'); bg.addColorStop(0.5, 'rgba(200,230,255,' + (0.75 * pa * fl).toFixed(3) + ')'); bg.addColorStop(1, 'rgba(60,120,255,0)'); ctx.fillStyle = bg; ctx.fillRect(PO.x - 9, PO.y - 74, 18, 74);
       ctx.strokeStyle = 'rgba(255,255,255,' + (0.9 * pa).toFixed(3) + ')'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(PO.x, PO.y - 74); ctx.lineTo(PO.x, PO.y); ctx.stroke();
       var og = ctx.createRadialGradient(PO.x, PO.y - 76, 0, PO.x, PO.y - 76, 15); og.addColorStop(0, 'rgba(255,255,255,' + pa.toFixed(3) + ')'); og.addColorStop(0.4, 'rgba(130,190,255,' + (0.7 * pa).toFixed(3) + ')'); og.addColorStop(1, 'rgba(60,120,255,0)'); ctx.fillStyle = og; ctx.beginPath(); ctx.arc(PO.x, PO.y - 76, 15, 0, 6.2832); ctx.fill(); }
-    if (this.sk.interval && h.state !== 'dead') { var bx = h.x - 18, by = h.y - h.headY - 6 + Math.sin(T * 3) * 2.5, bf = Math.max(0, 1 - (T - A.bowT) / 0.25); ctx.globalCompositeOperation = 'lighter';   /* 인터벌 슈터: 곁에 뜬 빛의 활 */
+    if (T < A.ivUntil && h.state !== 'dead') for (var isd = -1; isd <= (this._awk('interval') ? 1 : -1); isd += 2) { var bx = h.x + isd * 18 + (isd > 0 ? 12 : 0), by = h.y - h.headY - 6 + Math.sin(T * 3) * 2.5, bf = Math.max(0, 1 - (T - A.bowT) / 0.25); ctx.globalCompositeOperation = 'lighter';   /* 인터벌 슈터: 곁에 뜬 빛의 활 */
       ctx.strokeStyle = 'rgba(170,120,255,' + (0.55 + 0.4 * bf).toFixed(3) + ')'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(bx - 6, by, 10, -1.1, 1.1); ctx.stroke(); ctx.strokeStyle = 'rgba(245,235,255,' + (0.8 + 0.2 * bf).toFixed(3) + ')'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(bx - 6, by, 10, -1.1, 1.1); ctx.stroke(); ctx.beginPath(); ctx.moveTo(bx - 1.5, by - 9); ctx.lineTo(bx - 1.5, by + 9); ctx.stroke(); }
     ctx.restore(); ctx.globalAlpha = 1;
   };
