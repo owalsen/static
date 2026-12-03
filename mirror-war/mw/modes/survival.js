@@ -2237,6 +2237,11 @@
      선 자리에 미끼를 세운다. 미끼 둘레 lure 안의 적(우두머리·보스·돌진 떼 제외)은 마법궁수 대신 미끼로 가서 미끼를 때린다. 미끼는 체력(내 최대 체력 × hp)이 다하거나 dur 초가 지나면 터진다(둘레 r, 피해 × dmg).
      새로 세우면 옛 미끼는 그 자리에서 터진다. 각성(사용자 "다로 — 지속시간과 체력을 최대치의 70%로 하고 두 개로") = 미끼 둘(양옆 ±twin), 각각 지속·체력 70%, 적은 가까운 쪽으로. 그림 = 마법궁수 그림을 푸른 반투명으로(캔버스로 그리지 않는다) */
   AS('decoy', { awk: { name: '쌍둥이 미끼', text: '미끼가 둘 섭니다 (각각 지속·체력 70%)' }, only: 'marcher', name: '디코이', tree: 'marc', icon: 15, slot: 1, cd: L5([16, 15, 14, 13, 12]), dur: L5([3, 3.5, 4, 4.5, 5]), hp: L5([0.6, 0.8, 1, 1.2, 1.5]), dmg: L5([2.5, 3, 3.5, 4, 4.5]), r: L5([70, 75, 80, 85, 90]), lure: L5([150, 160, 170, 180, 190]), twin: 46, twinK: 0.7,
+    art: function (ctx, x, y, w, h) {   /* 488번(2026-12-03 사용자 "디코이 스킬 그림을 사람 한 명이 서 있는 모양으로"): 마법궁수의 서 있는 그림(앞모습)을 다른 아이콘처럼 노란빛으로 물들여 — 캔버스로 사람을 그리지 않는다. 그림이 아직 안 왔으면 빈 칸 */
+      var D0 = root.__defense, t = D0 && D0.types[ARC_ID], im = D0 && D0.assets.img['u' + ARC_ID], f = t && t.frames[t.anim.idle[4]]; artBg(ctx, x, y, w, h);
+      if (f && im && im.complete && im.naturalWidth) { var c = SK.decoy._cv; if (!c) { c = SK.decoy._cv = document.createElement('canvas'); c.width = f[2]; c.height = f[3]; var cx = c.getContext('2d'); cx.drawImage(im, f[0], f[1], f[2], f[3], 0, 0, f[2], f[3]); cx.globalCompositeOperation = 'source-atop'; cx.fillStyle = 'rgba(255,200,70,.62)'; cx.fillRect(0, 0, f[2], f[3]); }
+        var k = Math.min((w - 4) / f[2], (h - 2) / f[3]); ctx.drawImage(c, x + (w - f[2] * k) / 2, y + (h - f[3] * k) / 2, f[2] * k, f[3] * k); }
+      ctx.restore(); },
     desc: function (l) { return this.cd(l) + '초마다 선 자리에 미끼를 세웁니다. 둘레 ' + this.lure(l) + ' 안의 적은 ' + this.dur(l) + '초 동안 미끼를 공격하고, 미끼는 사라질 때 폭발 (피해 ' + pc(this.dmg(l)) + ')'; } });
   AS('sharvest', { awk: { name: '영혼의 보호막', text: '체력이 가득일 때 받은 혼은 보호막으로 쌓입니다(최대 체력의 15%까지)' }, only: 'marcher', name: '소울 하베스트', tree: 'pas', icon: 88, v: L5([2, 2.75, 3.5, 4.25, 5]), cap: 0.04, shield: 0.15,   /* 477번(2026-12-03 사용자가 세 안 가운데 2안 + 각성 '가'를 고름): 마법궁수의 생존 스킬(흡혈) — 멀리서(AR.far 밖) 쓰러뜨린 적의 혼이 날아와 체력 +v(1초에 최대 체력의 cap 까지). 각성 = 넘치는 회복이 보호막(soulSh, 최대 체력의 shield 까지, 체력보다 먼저 깎임)으로 */
     desc: function (l) { return '멀리 있는 적(거리 ' + AR.far + ' 밖)을 쓰러뜨리면 혼이 날아와 체력 +' + this.v(l) + ' (1초에 최대 체력의 ' + pc(this.cap) + '까지)'; } });
