@@ -187,6 +187,7 @@
   Bgm.prototype._play = function () {
     var self = this, list = this.files[this.cur < 0 ? 0 : this.cur];
     if (!this.el) { this.el = new Audio(); this.el.volume = this.vol != null ? this.vol : 0.5;   /* vol = 배경음 크기 (디펜스·서바이벌은 0.22 — 2026-11-20 사용자 "배경음을 효과음보다 살짝 낮게, 처음부터 너무 큼". 전장은 0.5 그대로). iOS 사파리는 이 값을 무시한다(기기 음량만) */
+      this.el.muted = !!this.muted;
       this.el.addEventListener('ended', function () { var l = self.files[self.cur < 0 ? 0 : self.cur]; self.track = (self.track + 1) % l.length; if (self.on) self._play(); }); }
     this.el.loop = list.length < 2;                          // 한 곡뿐이면 되풀이, 여러 곡이면 'ended'에서 다음 곡
     var src = this.base + list[this.track % list.length];
@@ -194,5 +195,6 @@
     var p = this.el.play(); if (p && p.then) p.then(function () { self.blocked = false; }, function () { self.blocked = true; });   // blocked = 브라우저가 자동 재생을 막음 (사용자가 아직 누르지 않음) → resume()
   };
   Bgm.prototype.resume = function () { if (this.on && this.el && this.el.paused) this._play(); };   // 첫 누르기에서 다시 시도
+  Bgm.prototype.setMuted = function (v) { this.muted = !!v; if (this.el) this.el.muted = this.muted; };   /* 음악만 끄기: 곡은 소리 없이 계속 돈다 — 켜고 끄는 흐름(on·toggle·resume)은 건드리지 않는다. iOS 는 volume 을 무시하지만 muted 는 듣는다 */
   MWE.Bgm = Bgm;
 })(window);

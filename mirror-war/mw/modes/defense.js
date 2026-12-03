@@ -420,7 +420,7 @@
     data.units.forEach(function (d) { (d.acts || []).forEach(function (a) { if (a && a.sup === 'recall' && a.icon >= 0 && self.recallIcon < 0) self.recallIcon = a.icon; }); });
     this.sfx = new MWE.Sfx(opts.base + 'sfx.js', data.sfx);
     this.bgm = new MWE.Bgm(opts.base, [['bgm0.mp3', 'bgm0b.mp3', 'bgm0c.mp3'], ['bgm1.mp3', 'bgm1b.mp3', 'bgm1c.mp3'], ['bgm2.mp3', 'bgm2b.mp3', 'bgm2c.mp3'], [MENU_BGM.file]]);   // 3 = 로딩·메뉴 곡 (MENU_BGM)
-    this.bgm.vol = BGM_VOL; if (this.bgm.el) this.bgm.el.volume = BGM_VOL;
+    this.bgm.vol = BGM_VOL; if (this.bgm.el) this.bgm.el.volume = BGM_VOL; this._musicBtnInit();
     this.soundOn = false; this.sfx.on = false;   // 소리는 꺼진 채로 시작한다 (오른쪽 위 [무음]을 누르면 켜짐). 2026-11-12 사용자 요청
 
     this.screen = 'loading';     // loading(불러오는 중) → title(시작 화면) → play(진행) → win / lose
@@ -1328,10 +1328,10 @@
   /* ───────────────────────── 5. update ───────────────────────── */
   /* 게임 버전 — 화면 왼쪽 위 구석에 작고 흐리게 (처음엔 오른쪽 아래였는데 사용자 "버튼이랑 겹침, 좌측 상단에" — 2026-11-20) (2026-11-20 사용자: "게임 우측하단에 작게 버전을, 게임플레이 방해 안 되게. 현재는 0.2.0"). 모든 화면(로딩·모드 선택·디펜스·서바이벌)에 같은 자리.
      배포할 때 올린다. 순위용 VER(defense-rank.js, README 번호)과는 별개 */
-  var GAME_VER = '1.1.30'; DefenseGame.GAME_VER = GAME_VER;   /* 순위에 올릴 때 그 판의 버전으로 함께 보낸다 (defense-rank.js) */
+  var GAME_VER = '1.1.31'; DefenseGame.GAME_VER = GAME_VER;   /* 순위에 올릴 때 그 판의 버전으로 함께 보낸다 (defense-rank.js) */
   var BGM_VOL = (function () { var m = /[?&]bgmvol=([0-9.]+)/.exec(root.location.search); return m ? Math.min(1, +m[1]) : 0.22; })();   /* 배경음 크기: 효과음(전체 0.6 × 소리마다 0.3~0.9 = 0.18~0.54)보다 살짝 낮게. 전에는 0.5 */
   P._drawVer = function () { var ctx = this.ctx; ctx.save(); ctx.setTransform(this.rs, 0, 0, this.rs, 0, 0); ctx.globalAlpha = 0.4; ctx.font = '8px sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillStyle = '#000'; ctx.fillText('v' + GAME_VER, 3.5, 2.5); ctx.fillStyle = '#fff'; ctx.fillText('v' + GAME_VER, 3, 2); ctx.restore(); };
-  P._frame = function (ts) {
+  P._frame = function (ts) { this._musicBtnSync();
     var dt = Math.min(0.05, (ts - this._last) / 1000 || 0); this._last = ts;   // 탭이 멈췄다 돌아와도 한 번에 0.05초까지만 진행
     if (this.sub) { this.sub.frame(dt); this._drawVer(); return; }            // 서바이벌(mw/modes/survival.js)이 캔버스를 쓰는 동안: 그 게임의 프레임만 (defense-mode.js)
     if (!this.ground && this.assets.ready()) {               // 그림이 다 왔다: 바닥을 만들고 시작 화면으로 (바닥이 없으면 어느 화면에서든 먼저 만든다)
@@ -3699,6 +3699,18 @@
     ctx.font = 'bold 18px sans-serif'; ctx.fillStyle = '#000'; ctx.fillText('화면을 눌러 시작', W / 2 + 1, sy + 1); ctx.fillStyle = 'rgba(255,233,176,' + (0.6 + 0.4 * pulse) + ')'; ctx.fillText('화면을 눌러 시작', W / 2, sy);
     ctx.restore();
   };
+  /* 음악 끄고 켜기 단추 (2026-12-03 사용자 요청: "로딩 후에 나오는 음악을 인게임 페이지 제외하고 끄고 켜는 버튼을 조그맣고 잘 안 보이게 우측 상단에") — 모드·진영·스테이지·캐릭터 고르는 화면에서만 보인다.
+     화면마다 입력을 받는 곳이 달라(디펜스 _tap · 서바이벌 _bind) 캔버스 위에 DOM 단추 하나를 얹는다. 효과음은 그대로, 음악만 끈다(bgm.setMuted). 고른 값은 localStorage mwdef.music 에 남아 판 안에서도 이어진다 */
+  P._musicBtnInit = function () { var self = this, doc = root.document; if (!doc || this.musicBtn) return; try { this.musicOff = root.localStorage.getItem('mwdef.music') === '0'; } catch (e) { this.musicOff = false; } this.bgm.setMuted(this.musicOff);
+    var b = this.musicBtn = doc.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', '음악 끄고 켜기'); b.style.cssText = 'position:fixed;z-index:5;display:none;width:22px;height:22px;padding:0;margin:0;border:0;border-radius:50%;background:rgba(0,0,0,.18);color:#e8dcc0;opacity:.3;cursor:pointer;-webkit-tap-highlight-color:transparent;outline:none;touch-action:manipulation';
+    var stop = function (e) { e.stopPropagation(); }; b.addEventListener('pointerdown', stop); b.addEventListener('pointerup', stop);
+    b.addEventListener('click', function (e) { e.stopPropagation(); e.preventDefault(); self.musicOff = !self.musicOff; self.bgm.setMuted(self.musicOff); try { root.localStorage.setItem('mwdef.music', self.musicOff ? '0' : '1'); } catch (err) {} if (!self.musicOff) self.bgm.resume(); self._musicBtnPaint(); b.blur(); });
+    doc.body.appendChild(b); this._musicBtnPaint(); };
+  P._musicBtnPaint = function () { var b = this.musicBtn; if (!b) return; b.title = this.musicOff ? '음악 켜기' : '음악 끄기'; b.style.opacity = this.musicOff ? '.22' : '.3';
+    b.innerHTML = '<svg viewBox="0 0 22 22" width="22" height="22" style="display:block"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 15V7l6-1.5v8"/><circle cx="7.6" cy="15" r="1.5" fill="currentColor"/><circle cx="13.6" cy="13.5" r="1.5" fill="currentColor"/>' + (this.musicOff ? '<path d="M5.5 5.5l11 11"/>' : '') + '</g></svg>'; };
+  P._musicBtnSync = function () { var b = this.musicBtn; if (!b) return; var show = this.screen === 'title' && this.titleSeen && (!this.sub || !!this.sub.charPick) && !this.rankOpen;
+    if (!show) { if (this._musicShown) { b.style.display = 'none'; this._musicShown = false; } return; }
+    var r = this.cv.getBoundingClientRect(), k = Math.round(r.right) + ',' + Math.round(r.top); if (k !== this._musicAt || !this._musicShown) { this._musicAt = k; b.style.left = Math.round(r.right - 28) + 'px'; b.style.top = Math.round(r.top + 6) + 'px'; b.style.display = 'block'; this._musicShown = true; } };
   P.toggleSound = function () { this.soundOn = !this.soundOn; this.sfx.on = this.soundOn; if (this.bgm.on !== this.soundOn && (this.screen !== 'title' || this.sub)) this.bgm.toggle(); };   // this.sub = 서바이벌 중 (screen 은 'title' 그대로라 배경음이 안 꺼졌다 — 2026-11-19 사용자 지적)
 
   /* 단축키 (PC): 1~7 소환, Q·W·E·R 탭, A·S·D 보이는 스킬 칸, Z·X 스킬 칸 넘기기, ←·→ 카메라, M 소리, 스페이스·엔터 시작/다시 하기 */
