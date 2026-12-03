@@ -2232,7 +2232,13 @@
     desc: function (l) { return '한 적에게 화살 ' + this.n(l) + '발을 연달아 쏩니다. 한 발 피해 ' + pc(this.dmg(l)) + ', 대기 ' + this.cd(l) + '초'; } });
   AS('astorm', { awk: { name: '화살 폭풍', text: '대상 +6명, 사거리 1.3배' }, name: '애로우 스톰', tree: 'bow', icon: 102, slot: 1, cd: L5([6, 5.6, 5.2, 4.8, 4.4]), n: L5([8, 10, 12, 14, 16]), w: L5([1, 1, 2, 2, 3]), dmg: L5([0.9, 1, 1, 1.1, 1.2]), awkN: 6, awkR: 1.3,   /* 492번(2026-12-03 사용자 "초반에 여럿을 상대하기 힘들어서 시커 애로우를 없애고, 도적의 다팅 피버처럼 동시 타격하는 스킬" · "제자리에서 즉시 치는 연출" · "일반 궁수도 배울 수 있도록"): 날아가는 화살 없이 둘레의 가까운 적 n명이 한꺼번에 맞는다, w번 */
     desc: function (l) { return '둘레의 가까운 적 ' + this.n(l) + '명을 한꺼번에 쏩니다' + (this.w(l) > 1 ? ' (' + this.w(l) + '번)' : '') + '. 한 발 피해 ' + pc(this.dmg(l)) + ', 대기 ' + this.cd(l) + '초'; } });
-  AS('bstep', { name: '백스텝', tree: 'pas', icon: 19, v: L5([0.06, 0.12, 0.18, 0.24, 0.3]), step: 48, desc: function (l) { return '적의 공격을 ' + pc(this.v(l)) + ' 확률로 피하고, 피하면 적 반대쪽으로 물러납니다'; } });   /* 493번(2026-12-03 사용자 "육감은 도둑과 겹치니 비슷한 느낌의 다른 스킬로" → 설계안 가): 확률은 육감과 같고, 피하면 가장 가까운 적 반대쪽으로 step 만큼(0.12초에 걸쳐) 물러난다. 궁수·마법궁수만 — 마법창병은 전직 때 사라진다(사이드 스텝이 있다) */
+  AS('bstep', { name: '백스텝', tree: 'pas', icon: 19, v: L5([0.06, 0.12, 0.18, 0.24, 0.3]), step: 48,
+    art: function (ctx, x, y, w, h) {   /* 494번(2026-12-03 사용자 "스킬 아이콘도 사람이 뒤로 물러나는 느낌으로"): 마법궁수의 걷는 그림(오른쪽 앞을 봄)을 노랗게 물들여 왼쪽에 두고, 물러나기 전 자리(오른쪽)에 옅은 잔상 둘 — 캔버스로 사람을 그리지 않는다 */
+      var D0 = root.__defense, t = D0 && D0.types[ARC_ID], im = D0 && D0.assets.img['u' + ARC_ID], f = t && t.frames[t.anim.walk.f[3 * t.anim.walk.n + 2]]; artBg(ctx, x, y, w, h);
+      if (f && im && im.complete && im.naturalWidth) { var c = SK.bstep._cv; if (!c) { c = SK.bstep._cv = document.createElement('canvas'); c.width = f[2]; c.height = f[3]; var cx = c.getContext('2d'); cx.drawImage(im, f[0], f[1], f[2], f[3], 0, 0, f[2], f[3]); cx.globalCompositeOperation = 'source-atop'; cx.fillStyle = 'rgba(255,200,70,.62)'; cx.fillRect(0, 0, f[2], f[3]); }
+        var k = Math.min((w - 2) / (f[2] * 1.7), (h - 2) / f[3]), fw = f[2] * k, fh = f[3] * k, x0 = x + (w - fw * 1.7) / 2, y0 = y + (h - fh) / 2, gi; for (gi = 2; gi >= 0; gi--) { ctx.globalAlpha = gi ? 0.55 - gi * 0.2 : 1; ctx.drawImage(c, x0 + gi * fw * 0.35, y0, fw, fh); } ctx.globalAlpha = 1; }
+      ctx.restore(); },
+    desc: function (l) { return '적의 공격을 ' + pc(this.v(l)) + ' 확률로 피하고, 피하면 적 반대쪽으로 물러납니다'; } });   /* 493번(2026-12-03 사용자 "육감은 도둑과 겹치니 비슷한 느낌의 다른 스킬로" → 설계안 가): 확률은 육감과 같고, 피하면 가장 가까운 적 반대쪽으로 step 만큼(0.12초에 걸쳐) 물러난다. 궁수·마법궁수만 — 마법창병은 전직 때 사라진다(사이드 스텝이 있다) */
   AS('bowstr', { name: '보우 스트라이킹', tree: 'pas', icon: 73, v: L5([0.06, 0.12, 0.18, 0.24, 0.3]), desc: function (l) { return '기본 공격 간격 −' + pc(this.v(l)); } });
   AS('focus', { name: '집중', tree: 'pas', icon: 9, v: L5([0.05, 0.1, 0.15, 0.2, 0.25]), desc: function (l) { return '스킬 대기 시간 −' + pc(this.v(l)); } });
   /* 마법궁수 */
