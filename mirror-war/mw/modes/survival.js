@@ -1178,7 +1178,7 @@
   P._pv = function (k) { var l = this.sk[k]; return (l ? SK[k].v(l) : 0) + (k === 'haste' ? this._mv('spd') : 0); };   // 패시브 값 (없으면 0) — 전문 도구에는 숙련 '손놀림'이 더해진다
   P._mv = function (k) { return ((this.mast && this.mast[k]) || 0) * MAST[k].v; };   // 숙련 카드 값 (쌓인 수 × v)
   P._awk = function (k) { var a = SK[k].awk; return !!(a && this.sk[k] >= 5 && !(a.not && a.not.indexOf(this.cls) >= 0)); };   /* awk.not = 그 갈래에는 각성이 없다 (448번 함정 포탑 — 무사의 검기 확장에는 없음) */   /* 404번(2026-11-26 사용자 "스킬 각성의 필요조건이 왜 필요한 패시브가 있는 조건이지? 그런 조건 없애 줘"): 5단계 + 짝 패시브 → **5단계면 각성**. awk.pas 는 이제 쓰지 않는다(정의에는 남아 있다) */
-  P._base = function () { return this.D.rules.attackValue(this.hero) * (1 + this._pv('power') + this._mv('dmg')) * (this.cls === 'shadow' ? CFG.BLADE.atk : 1); };
+  P._base = function () { return this.D.rules.attackValue(this.hero) * (1 + this._pv('power') + this._pv('bmast') + this._mv('dmg')) * (this.cls === 'shadow' ? CFG.BLADE.atk : 1); };
   P._text = function (x, y, s, col) { this.texts.push({ x: x, y: y, s: s, t0: this.D.time, col: col }); };
   /* 체력 회복 (446번, 2026-12-01 사용자 "체력 회복(먹거나, 피흡) 시 체력 회복했다는 연출(+숫자)"): 모든 회복이 여기를 지난다. 실제로 오른 양만 세고, 숫자는 모아 두었다가 0.45초에 한 번 '+N'(연두) — 흡혈처럼 때릴 때마다 조금씩 오르는 것이 화면을 덮지 않게. quiet = 숫자를 띄우지 않는다(해독처럼 늘 조금씩 오르는 것) */
   P._heal = function (v, quiet) { var h = this.hero; if (!(v > 0) || this.over || h.state === 'dead' || h.hp <= 0) return 0; var g = Math.min(v, h.maxHp - h.hp); if (g <= 0) return 0; h.hp += g; if (!quiet) this.healAcc = (this.healAcc || 0) + g; return g; };
@@ -1201,7 +1201,8 @@
     var self = this, rng = this.D.rng, out = [], pool = [], used = this.order.length, npas = Object.keys(this.sk).filter(function (k) { return SK[k].tree === 'pas'; }).length, hasTrap = ['mouse', 'booby', 'explo'].some(function (k) { return self.sk[k]; });
     if (this.lv >= GROW.classLv && !this.cls) return Object.keys(CLS).filter(function (k) { return !CLS[k].char && (CLS[k].of || 'thief') === (self.char === 'archer' ? 'archer' : 'thief'); }).map(function (k) { return { cls: k }; });
     Object.keys(SK).forEach(function (k) { var s = SK[k], l = self._lvOf(k); if (l >= 5 || s.off) return;
-      if (self.char === 'archer' ? !(s.ch || k === 'blink' || k === 'power' || k === 'regen') : s.ch) return;   /* 궁수 계열은 제 스킬과 축지법·공용 패시브 둘만(육감은 493번에서 백스텝으로 바꿈), 다른 캐릭터에게는 궁수 스킬이 안 나온다 (464번) */
+      if (self.char === 'archer' ? !(s.ch || k === 'blink' || k === 'regen') : s.ch) return;   /* 궁수 계열은 제 스킬과 축지법·공용 패시브 둘만(육감은 493번에서 백스텝으로 바꿈), 다른 캐릭터에게는 궁수 스킬이 안 나온다 (464번) */
+      if (k === 'bow' && self.cls === 'lancer') return;   /* 538번(2026-12-03 사용자 "마법창병에 왜 화살 쏘기 스킬이 들어가 있어?"): 전직 때 화살 쏘기를 창 찌르기로 바꾸지만(_arcPromoted) 카드에서는 안 막아 다시 뜨고 골라졌다 */
       if (s.only && self.cls !== s.only) return; if (k === 'fever' && self.cls && self.cls !== 'venom') return; if (self.cls && CLS[self.cls].drop && CLS[self.cls].drop.indexOf(k) >= 0) return;   // 갈래가 못 쓰는 스킬 (CLS[].drop)   // 다팅 피버는 전직 전에만   // 갈래 전용 (트래퍼의 독 묻힌 단도·폭발 단도)
       if (s.tree === 'blade' ? self.cls !== 'shadow' : (self.cls === 'shadow' && s.tree !== 'pas' && k !== 'blink' && k !== 'shadow')) return;   // 그림자 검술은 섀도우만, 섀도우는 칼 스킬이 검술뿐
       if (!l && s.slot && used >= CFG.SLOTS) return; if (!l && s.need === 'trap' && !hasTrap) return; if (!l && s.tree === 'pas' && npas >= (self.char === 'archer' ? AR.pas : GROW.pasMax)) return; if (!l && NOSK.indexOf(k) >= 0) return;   /* ?nosk=mimic,… : 그 스킬을 카드에서 뺀다 (봇 전후 비교용) */ if (!l && s.not && self.sk[s.not]) return;   /* 둘 중 하나만 (피의 칼날 ↔ 비켜 피하기) */
@@ -2252,7 +2253,10 @@
         var k = Math.min((w - 2) / (f[2] * 1.7), (h - 2) / f[3]), fw = f[2] * k, fh = f[3] * k, x0 = x + (w - fw * 1.7) / 2, y0 = y + (h - fh) / 2, gi; for (gi = 2; gi >= 0; gi--) { ctx.globalAlpha = gi ? 0.55 - gi * 0.2 : 1; ctx.drawImage(c, x0 + gi * fw * 0.35, y0, fw, fh); } ctx.globalAlpha = 1; }
       ctx.restore(); },
     desc: function (l) { return '적의 공격을 ' + pc(this.v(l)) + ' 확률로 피하고, 피하면 적 반대쪽으로 물러납니다'; } });   /* 493번(2026-12-03 사용자 "육감은 도둑과 겹치니 비슷한 느낌의 다른 스킬로" → 설계안 가): 확률은 육감과 같고, 피하면 가장 가까운 적 반대쪽으로 step 만큼(0.12초에 걸쳐) 물러난다. 궁수·마법궁수만 — 마법창병은 전직 때 사라진다(사이드 스텝이 있다) */
-  AS('bowstr', { name: '보우 스트라이킹', tree: 'pas', icon: 73, v: L5([0.06, 0.12, 0.18, 0.24, 0.3]), desc: function (l) { return '기본 공격 간격 −' + pc(this.v(l)); } });
+  /* 537번(2026-12-03 사용자 "궁수의 기존 비열한 전략의 이름과 스킬 아이콘을 보우 스트라이킹으로 전부 교체하고 활의 숙련도를 높인다는 설명도 덧붙여. 그리고 기존 보우 스트라이킹의 스킬은 명상으로 바꿔 주고 효과는 쿨감으로 동일하게"):
+     궁수 계열에는 공용 패시브 비열한 전략(power) 대신 같은 수치의 보우 스트라이킹(bmast, 아이콘 73)이 나온다. 전의 보우 스트라이킹(bowstr, 기본 공격 간격 −)은 이름만 명상으로 — 효과·수치 그대로, 아이콘은 73 을 넘겨줬으므로 19번(기운을 두른 사람) */
+  AS('bmast', { name: '보우 스트라이킹', tree: 'pas', icon: 73, v: L5([0.08, 0.16, 0.24, 0.32, 0.4]), desc: function (l) { return '활의 숙련도를 높여 모든 피해 +' + pc(this.v(l)); } });
+  AS('bowstr', { name: '명상', tree: 'pas', icon: 19, v: L5([0.06, 0.12, 0.18, 0.24, 0.3]), desc: function (l) { return '기본 공격 간격 −' + pc(this.v(l)); } });
   AS('focus', { name: '집중', tree: 'pas', icon: 9, v: L5([0.05, 0.1, 0.15, 0.2, 0.25]), desc: function (l) { return '스킬 대기 시간 −' + pc(this.v(l)); } });
   /* 495번(2026-12-03 사용자 "액티브 쿨타임을 더 짧게"): 궁수 계열 액티브(칸을 차지하는 스킬) 전부의 대기 시간 × 0.8 */
   /* 마법궁수 */
