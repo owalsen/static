@@ -2274,11 +2274,12 @@
     desc: function (l) { return '창으로 땅을 찍어 둘레의 적을 ' + this.stun(l) + '초 기절시킵니다. 피해 ' + pc(this.dmg(l)) + ', 대기 ' + this.cd(l) + '초'; } });
   AS('radial', { awk: { name: '크레센트 라이트닝', text: '범위가 넓어집니다' }, only: 'lancer', name: '레이디얼 아크', tree: 'lance', icon: 17, slot: 1, cd: L5([9, 8.5, 8, 7.5, 7]), dmg: L5([1.4, 1.7, 2, 2.3, 2.6]),
     desc: function (l) { return '창을 땅에 박아 번개를 사방으로 방사합니다. 피해 ' + pc(this.dmg(l)) + ', 대기 ' + this.cd(l) + '초'; } });
+  AS('ldrain', { only: 'lancer', name: '블러드 스피어', tree: 'pas', icon: 44, v: L5([1.5, 2, 2.5, 3, 4]), cap: 0.03, desc: function (l) { return '창으로 적을 쓰러뜨릴 때마다 체력 +' + this.v(l) + ' (1초에 최대 체력의 ' + pc(this.cap) + '까지)'; } });   /* 흡혈: 무사의 처치 회복(BLADE.killHeal)과 같은 틀 — 초당 상한 */
   AS('lench', { only: 'lancer', name: '라이트닝 인챈트', tree: 'pas', icon: 42, v: L5([0.06, 0.12, 0.18, 0.24, 0.3]), desc: function (l) { return '준 피해의 ' + pc(this.v(l)) + '만큼 번개 추가 피해'; } });
   AS('bpoint', { only: 'lancer', name: '브레이킹 포인트', tree: 'pas', icon: 1, v: L5([0.06, 0.1, 0.14, 0.18, 0.22]), desc: function (l) { return pc(this.v(l)) + ' 확률로 공격을 창으로 막습니다'; } });
   AS('sstep', { only: 'lancer', name: '사이드 스텝', tree: 'pas', icon: 19, v: L5([0.05, 0.08, 0.11, 0.14, 0.17]), desc: function (l) { return pc(this.v(l)) + ' 확률로 공격을 피합니다'; } });
   CLS.marcher = { name: '마법궁수', of: 'archer', icon: 5, col: '#ff9db0', unit: ARC_ID, hp: 30, hpLv: 5, armor: 1.05, lines: ['활에 마법을 실어 더 멀리, 더 세게 쏩니다', '저격·유도 화살·얼음과 불의 화살', '궁극기 「화염 폭우」: 화면 전체에 불화살이 쏟아집니다'] };
-  CLS.lancer = { name: '마법창병', of: 'archer', icon: 95, col: '#8fd0ff', unit: LAN_ID, hp: 90, hpLv: 8, armor: 0.85, drop: ['spread', 'pierce', 'machine'], lines: ['활 대신 긴 창 — 가까운 적을 찌르고, 휘두르기는 스킬로 배웁니다', '밀어내고 기절시키며 붙어서 버팁니다', '궁극기 「가디언 포스트」: 번개 기둥을 세워 둘레를 지킵니다', '활 스킬은 사라지고 그만큼 카드로 돌려받습니다'] };
+  CLS.lancer = { name: '마법창병', of: 'archer', icon: 95, col: '#8fd0ff', unit: LAN_ID, hp: 90, hpLv: 8, armor: 0.85, drop: ['spread', 'pierce', 'machine', 'bowstr'],   /* 475번(2026-12-03 사용자 "보우 스트라이킹은 마법창병에서 사라지는 게 낫고 신규 스킬을 줘야 할 듯"): 활 패시브도 전직 때 사라지고 그 단계만큼 카드로 — 대신 마법창병 전용 패시브 블러드 스피어(ldrain) */ lines: ['활 대신 긴 창 — 가까운 적을 찌르고, 휘두르기는 스킬로 배웁니다', '밀어내고 기절시키며 붙어서 버팁니다', '궁극기 「가디언 포스트」: 번개 기둥을 세워 둘레를 지킵니다', '활 스킬은 사라지고 그만큼 카드로 돌려받습니다'] };
   ULT.marcher = { name: '화염 폭우', icon: 97, cd: q('raincd', 45), cast: 1, n: q('rainn', 40), gap: 0.045, r: 46, mul: q('rainmul', 2.5), burn: 0.6, sea: 5,
     desc: function () { return '하늘로 화살 한 발을 쏘면 불화살 ' + this.n + '발이 화면 전체에 쏟아집니다. 착탄 피해 ' + pc(this.mul) + ', 떨어진 자리는 ' + this.sea + '초 동안 불바다(초당 ' + pc(this.burn) + '). 쏘는 ' + this.cast + '초 동안 무적이고 움직일 수 없습니다. 대기 ' + this.cd + '초'; } };
   ULT.lancer = { name: '가디언 포스트', icon: 18, cd: q('postcd', 45), dur: 20, r: 175, n: 6, tick: 0.5, mul: q('postmul', 1.2),
@@ -2301,7 +2302,8 @@
   };
   P._aHit = function (u, mul, big, cb) {   /* 궁수 계열의 모든 피해가 여기를 지난다: 마법창병의 공격 배수·라이트닝 인챈트, 마법궁수의 헌터즈 아이 */
     var h = this.hero, k = AR.newAtk * (this.cls === 'lancer' ? AR.lanAtk * (1 + this._pv('lench')) : 1); if (this.cls === 'marcher' && this.sk.heye && Math.hypot(u.x - h.x, u.y - h.y) > AR.far) k *= 1 + this._pv('heye');
-    this._hitFoe(u, this._base() * mul * k, h.act.arm, big || 0, cb); };
+    this._hitFoe(u, this._base() * mul * k, h.act.arm, big || 0, cb);
+    if (this.cls === 'lancer' && this.sk.ldrain && u.state === 'dead' && !u.drained) { u.drained = 1; var sec = Math.floor(this.D.time); if (this.drainSec !== sec) { this.drainSec = sec; this.drainGot = 0; } var dv = Math.min(SK.ldrain.v(this.sk.ldrain), h.maxHp * SK.ldrain.cap - this.drainGot); if (dv > 0) { this.drainGot += dv; this._heal(dv); } } };
   P._ashot = function (o) { var h = this.hero; if (o.x == null) { o.x = h.x; o.y = h.y; } o.z = o.z != null ? o.z : h.headY * 0.55; o.t0 = this.D.time; o.hit = {}; o.go = 0; if (this.A.shots.length < 260) this.A.shots.push(o); return o; };
   P._arrow = function (tgt, mul, o) { var h = this.hero, dx = tgt.x - h.x, dy = tgt.y - h.y, d = Math.hypot(dx, dy) || 1, s = { kind: 'arrow', tgt: tgt, vx: dx / d, vy: dy / d, spd: AR.shot, max: 440, mul: mul }; if (o) Object.keys(o).forEach(function (k) { s[k] = o[k]; }); return this._ashot(s); };
   P._shootPose = function (u) { var D = this.D, h = this.hero; if (this.cls === 'lancer') { this._lanPose(u.x - h.x, u.y - h.y, false); return; } D._faceVec(h, u.x - h.x, u.y - h.y, true); h.state = 'attack'; h.at = 0; this.aimUntil = D.time + h.t.anim.atk.n / (D.rules.tps * CFG.ATK.anim) + 0.05; };
