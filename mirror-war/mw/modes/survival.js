@@ -2259,9 +2259,9 @@
   AS('interval', { only: 'marcher', name: '인터벌 슈터', tree: 'pas', icon: 107, v: L5([0.6, 0.8, 1, 1.2, 1.4]), desc: function (l) { return '곁에 뜬 마법 활이 스킬을 쓸 때마다 한 발 더 쏩니다. 피해 ' + pc(this.v(l)); } });
   /* 마법창병: 기본 공격 둘(찌르기 = 단일 · 휘두르기 = 범위)이 늘 함께 돈다 */
   AS('thrust', { only: 'lancer', name: '창 찌르기', tree: 'lance', icon: 63, slot: 1, dmg: L5([1.6, 1.9, 2.2, 2.6, 3]), sec: L5([1, 0.93, 0.86, 0.8, 0.72]),
-    desc: function (l) { return '기본 공격 ① — 가장 가까운 적 하나를 긴 창으로 찌릅니다. 피해 ' + pc(this.dmg(l)) + ', 찌르는 간격 ' + pc(this.sec(l)); } });
-  AS('sweep', { only: 'lancer', name: '창 휘두르기', tree: 'lance', icon: 54, slot: 1, cd: L5([1.9, 1.75, 1.6, 1.45, 1.3]), dmg: L5([0.9, 1.05, 1.2, 1.35, 1.5]),
-    desc: function (l) { return '기본 공격 ② — 창을 크게 돌려 둘레(반경 ' + AR.sweepR + ')의 적 모두를 벱니다. 피해 ' + pc(this.dmg(l)) + ', 간격 ' + this.cd(l) + '초'; } });
+    desc: function (l) { return '기본 공격 — 가장 가까운 적 하나를 긴 창으로 찌릅니다. 피해 ' + pc(this.dmg(l)) + ', 찌르는 간격 ' + pc(this.sec(l)); } });
+  AS('sweep', { only: 'lancer', name: '창 휘두르기', tree: 'lance', icon: 54, slot: 1, cd: L5([6.5, 6, 5.5, 5, 4.5]), dmg: L5([1.4, 1.6, 1.8, 2.1, 2.4]),   /* 468번(2026-12-03 사용자 "창 돌리기를 기본 공격에서 액티브 스킬로 — 너무 자주 씀"): 전직 때 저절로 주지 않고 카드로 배운다. 간격 1.9~1.3초 → 6.5~4.5초, 대신 피해 90~150% → 140~240% */
+    desc: function (l) { return '창을 크게 돌려 둘레(반경 ' + AR.sweepR + ')의 적 모두를 벱니다. 피해 ' + pc(this.dmg(l)) + ', 대기 ' + this.cd(l) + '초'; } });
   AS('stinger', { awk: { name: '래피드 팽', text: '끝난 뒤 4초 동안 기본 공격이 빨라집니다' }, only: 'lancer', name: '래피드 스팅거', tree: 'lance', icon: 21, slot: 1, cd: L5([6, 5.6, 5.2, 4.8, 4.4]), n: L5([4, 5, 6, 7, 8]), dmg: L5([0.7, 0.75, 0.8, 0.85, 0.9]),
     desc: function (l) { return '한 적을 ' + this.n(l) + '번 연달아 찌릅니다(각 ' + pc(this.dmg(l)) + '). 맞는 동안 그 적은 움직이지 못합니다. 대기 ' + this.cd(l) + '초'; } });
   AS('desert', { awk: { name: '돌려 일어나기', text: '맞으면 저절로 한 번 발동합니다(5초에 한 번)' }, only: 'lancer', name: '데저트 블래스트', tree: 'lance', icon: 59, slot: 1, cd: L5([7, 6.5, 6, 5.5, 5]), dmg: L5([0.6, 0.7, 0.8, 0.9, 1]),
@@ -2278,7 +2278,7 @@
   AS('bpoint', { only: 'lancer', name: '브레이킹 포인트', tree: 'pas', icon: 1, v: L5([0.06, 0.1, 0.14, 0.18, 0.22]), desc: function (l) { return pc(this.v(l)) + ' 확률로 공격을 창으로 막습니다'; } });
   AS('sstep', { only: 'lancer', name: '사이드 스텝', tree: 'pas', icon: 19, v: L5([0.05, 0.08, 0.11, 0.14, 0.17]), desc: function (l) { return pc(this.v(l)) + ' 확률로 공격을 피합니다'; } });
   CLS.marcher = { name: '마법궁수', of: 'archer', icon: 5, col: '#ff9db0', unit: ARC_ID, hp: 30, hpLv: 5, armor: 1.05, lines: ['활에 마법을 실어 더 멀리, 더 세게 쏩니다', '저격·유도 화살·얼음과 불의 화살', '궁극기 「화염 폭우」: 화면 전체에 불화살이 쏟아집니다'] };
-  CLS.lancer = { name: '마법창병', of: 'archer', icon: 95, col: '#8fd0ff', unit: LAN_ID, hp: 90, hpLv: 8, armor: 0.85, drop: ['spread', 'pierce', 'machine'], lines: ['활 대신 긴 창 — 찌르기(단일)와 휘두르기(범위)를 함께 씁니다', '밀어내고 기절시키며 붙어서 버팁니다', '궁극기 「가디언 포스트」: 번개 기둥을 세워 둘레를 지킵니다', '활 스킬은 사라지고 그만큼 카드로 돌려받습니다'] };
+  CLS.lancer = { name: '마법창병', of: 'archer', icon: 95, col: '#8fd0ff', unit: LAN_ID, hp: 90, hpLv: 8, armor: 0.85, drop: ['spread', 'pierce', 'machine'], lines: ['활 대신 긴 창 — 가까운 적을 찌르고, 휘두르기는 스킬로 배웁니다', '밀어내고 기절시키며 붙어서 버팁니다', '궁극기 「가디언 포스트」: 번개 기둥을 세워 둘레를 지킵니다', '활 스킬은 사라지고 그만큼 카드로 돌려받습니다'] };
   ULT.marcher = { name: '화염 폭우', icon: 97, cd: q('raincd', 45), cast: 1, n: q('rainn', 40), gap: 0.045, r: 46, mul: q('rainmul', 2.5), burn: 0.6, sea: 5,
     desc: function () { return '하늘로 화살 한 발을 쏘면 불화살 ' + this.n + '발이 화면 전체에 쏟아집니다. 착탄 피해 ' + pc(this.mul) + ', 떨어진 자리는 ' + this.sea + '초 동안 불바다(초당 ' + pc(this.burn) + '). 쏘는 ' + this.cast + '초 동안 무적이고 움직일 수 없습니다. 대기 ' + this.cd + '초'; } };
   ULT.lancer = { name: '가디언 포스트', icon: 18, cd: q('postcd', 45), dur: 20, r: 175, n: 6, tick: 0.5, mul: q('postmul', 1.2),
@@ -2297,7 +2297,7 @@
   P._arcSkin = function () { var D = this.D, h = this.hero, mh = h.maxHp, hp = h.hp; h.setType(arc0Type(D)); D._applyType(h); h.imgKey = null; h.maxHp = mh; h.hp = Math.min(mh, hp); this.speed = h.speedPx * CFG.SPEED; };   /* 그림만 바꾼다 — 체력·걸음은 도둑 것 */
   P._arcPromoted = function (cls) {   /* 전직하는 순간 한 번: 마법창병은 활(화살 쏘기)을 내려놓고 찌르기(그 단계 그대로)·휘두르기를 받는다 */
     var A = this.A, h = this.hero; if (!A || A.promoted === cls) return; A.promoted = cls;
-    if (cls === 'lancer') { var bl = this.sk.bow || 1; delete this.sk.bow; this.order = this.order.filter(function (k) { return k !== 'bow'; }); if (!this.sk.thrust) this.sk.thrust = bl; if (!this.sk.sweep) this.sk.sweep = 1; this.order = ['thrust', 'sweep'].concat(this.order.filter(function (k) { return k !== 'thrust' && k !== 'sweep'; })); A.sweepAt = this.D.time + 0.8; }
+    if (cls === 'lancer') { var bl = this.sk.bow || 1; delete this.sk.bow; this.order = this.order.filter(function (k) { return k !== 'bow'; }); if (!this.sk.thrust) this.sk.thrust = bl; this.order = ['thrust'].concat(this.order.filter(function (k) { return k !== 'thrust'; })); }
   };
   P._aHit = function (u, mul, big, cb) {   /* 궁수 계열의 모든 피해가 여기를 지난다: 마법창병의 공격 배수·라이트닝 인챈트, 마법궁수의 헌터즈 아이 */
     var h = this.hero, k = this.cls === 'lancer' ? AR.lanAtk * (1 + this._pv('lench')) : 1; if (this.cls === 'marcher' && this.sk.heye && Math.hypot(u.x - h.x, u.y - h.y) > AR.far) k *= 1 + this._pv('heye');
@@ -2310,7 +2310,7 @@
     var h = this.hero, F = this.foes, T = this.D.time, i; this._lanPose(0, 0, true);
     for (i = 0; i < F.length; i++) { var u = F[i]; if (u.state === 'dead' || u.rush) continue; var dx = u.x - h.x, dy = u.y - h.y, d = Math.hypot(dx, dy / 0.62) - (u.bf ? CFG.BOSSF.bodyR : 0); if (d > r) continue; this._aHit(u, mul); if (u.state === 'dead' || u.boss) continue;
       if (push) { var dd = Math.hypot(dx, dy) || 1; u.x += dx / dd * push; u.y += dy / dd * push; } if (stun) u.stunUntil = Math.max(u.stunUntil || 0, T + stun); }
-    this.A.fx.push({ k: 'ring', x: h.x, y: h.y, r: r, t0: T, life: 0.3, col: col || '190,225,255' }); this._afx(h.x, h.y - h.headY * 0.4, AFX.swirl, Math.max(1, r / 70)); this.D._play(h.act.snd, 0.35); };
+    this.A.fx.push({ k: 'ring', x: h.x, y: h.y, r: r, t0: T, life: 0.3, col: col || '190,225,255' }); this._afx(h.x, h.y - h.headY * 0.4, AFX.swirl, Math.max(0.55, r / 150), 0.85);   /* 468번: 사용자 "이펙트가 너무 커" — 1~1.97배 → 0.6~0.92배 */ this.D._play(h.act.snd, 0.35); };
   P._bleed = function (u, v) { var T = this.D.time; if (u.state === 'dead') return; if (this._awk('pierce') && u.bleedUntil > T) { this._aHit(u, v * 2); if (u.state === 'dead') return; } u.bleedUntil = T + 3; u.bleed = this._base() * v; };
   P._fireBlast = function (x, y, r, mul, burn, bolt) {   /* 터지는 자리: 둘레 r 안에 피해 + 화상(출혈과 같은 틀 — 초당 burn). bolt = 번개 색 */
     var F = this.foes, T = this.D.time, i, A = this.A;
