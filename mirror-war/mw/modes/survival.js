@@ -143,7 +143,7 @@
     this.speed = this.hero.speedPx * CFG.SPEED;              // 초당 px
     this.cam = { x: 0, y: 0 };
     this.hero.powMul = CFG.ATK.dmg; this.atkCd = 0.4; this.hurtT = -9; this.invUntil = 0;
-    this.foes = []; this.shots = []; this.effects = []; this.texts = []; this.nums = []; this.bursts = []; this.feverUntil = 0; this.feverT0 = 0; this.ringT = -9; this.aimUntil = 0; this.crit = CFG.CRIT.p; this.spawnAcc = 0; this.wave = 0; this.waveOn = false; this.bossWait = null; this.miniDone = -1; this.miniWave = -1; this.miniN = 0; this.rushIn = null; this.rushWarn = null; this.siegeIn = null; this.siegeWarn = null; this.supIn = {}; this.magicIn = null; this.barr = null; this.barrNext = 0; this.rageSt = -1; this.rageOn = false; this.rageSoon = false; this.rageT = -99; this.shownWave = 0; var SP0 = CFG.SCALE.pool[Math.floor(this.D.rng.next() * CFG.SCALE.pool.length)]; this.scaleK = CFG.SCALE.k >= 0 ? CFG.SCALE.k : SP0[0]; this.scaleName = CFG.SCALE.k >= 0 ? '' : SP0[1]; this.shrine = null; this.shrineNext = CFG.SHRINE.from; this.shrineLast = null; this.buff = { war: 0, magic: 0, guard: 0 }; this.storm = null; this.rescueT = 0; this.lastV = null; this.marks = []; this.chillUntil = 0; this.banner = null; this.stat = { dealt: 0, maxHit: 0, taken: 0, crit: 0, dbl: 0, boss: 0 }; this.over = null; this.overT = 0; this.dieSndT = -9;
+    this.foes = []; this.shots = []; this.effects = []; this.texts = []; this.nums = []; this.bursts = []; this.feverUntil = 0; this.feverT0 = 0; this.ringT = -9; this.aimUntil = 0; this.crit = CFG.CRIT.p; this.spawnAcc = 0; this.wave = 0; this.waveOn = false; this.bossWait = null; this.miniDone = -1; this.miniWave = -1; this.miniN = 0; this.rushIn = null; this.rushWarn = null; this.siegeIn = null; this.siegeWarn = null; this.supIn = {}; this.magicIn = null; this.barr = null; this.barrNext = 0; this.rageSt = -1; this.rageOn = false; this.rageSoon = false; this.rageT = -99; this.shownWave = 0; var SP0 = CFG.SCALE.pool[Math.floor(this.D.rng.next() * CFG.SCALE.pool.length)]; this.scaleK = CFG.SCALE.k >= 0 ? CFG.SCALE.k : SP0[0]; this.scaleName = CFG.SCALE.k >= 0 ? '' : SP0[1]; this.shrine = null; this.shrineNext = CFG.SHRINE.from; this.shrineLast = null; this.buff = { war: 0, magic: 0, guard: 0 }; this.storm = null; this.rescueT = 0; this.lastV = null; this.marks = []; this.chillUntil = 0; this.banner = null; this.stat = { dealt: 0, maxHit: 0, taken: 0, crit: 0, dbl: 0, boss: 0 }; this.over = null; this.overT = 0; this.dieSndT = -9; this.revived = false;
     this.bossF = null; this.bossAsk = null; this.bossPre = false; this.padH = 0; this.padV = null; this.padPt = null; this.padI = -1; this.cleared = false; this.bossKill = false; this._growReset(); if (BOSSQ) this._bossPrep();
     var n0 = q('n', 0); for (var i = 0; i < n0; i++) this._spawn();   // ?n=250: 시작하자마자 그만큼 (성능 시험)
   };
@@ -650,13 +650,13 @@
     if (!win && !this._rage()) return { stage: stage, res: null, msg: '최후의 3분(' + mmss(CFG.RAGE.at) + ')까지 버티면 기록을 올릴 수 있습니다' };
     var units = this._skList().map(function (k) { return [String(SK[k].name).slice(0, 16), self.sk[k]]; }).slice(0, 40);
     var BR = this.bossF, bdmg = BR && BR.u ? Math.round(Math.max(0, Math.min(1e6, BR.u.life0 - Math.max(0, BR.u.life)))) : 0;   /* 보스전 순위 (README 417, 2026-11-27 사용자 "준 피해량으로 가자"): 서버는 time 큰 순 → base 큰 순으로 줄을 세운다. 10분 전 사망 = 버틴 초(1~599) · 보스전 없이 완주 = 600 · 보스전에서 쓰러짐 = 601 + base 에 보스에게 준 피해 · 보스 처치 = 3000 − 걸린 초(빨리 잡을수록 크다) */
-    return { stage: stage, res: { fac: 'surv', stage: stage, time: this.bossKill ? 3000 - Math.max(1, Math.min(999, BR.sec || 999)) : this.cleared && BR ? 601 : win ? CFG.TIME : Math.max(1, Math.min(CFG.TIME, Math.floor(this.t))), base: this.cleared && BR && !this.bossKill ? bdmg : this.kills || 0, lost: this.lv, kills: this.kills || 0, units: units, cards: win ? (this.bossKill ? ['완주', '보스전 클리어'] : ['완주']) : [] } };
+    return { stage: stage, res: { fac: 'surv', stage: stage, time: this.bossKill ? 3000 - Math.max(1, Math.min(999, BR.sec || 999)) : this.cleared && BR ? 601 : win ? CFG.TIME : Math.max(1, Math.min(CFG.TIME, Math.floor(this.t))), base: this.cleared && BR && !this.bossKill ? bdmg : this.kills || 0, lost: this.lv, kills: this.kills || 0, units: units, cards: (win ? (this.bossKill ? ['완주', '보스전 클리어'] : ['완주']) : []).concat(this.revived ? ['부활'] : []) } };
   };
   /* 친구 초대 · 공유 (379번, 2026-11-26 사용자 "쓰러지거나 클리어 시 나오는 카드 화면에 공유하기 — 카카오톡에 보낼 수 있게(썸네일도), 그 링크를 타고 들어오면 서바이벌이 시작되고 시작 전에 '이름없는 대도(또는 무사)가 당신을 초대했습니다' 토스트. 명예의 전당에 입력한 이름이 '이름없는'을 대체"):
      보내는 주소 = 초대 페이지 defense/i/<갈래>.html?by=<이름> (갈래 t 대도 · m 무사 · d 전직 전 도둑). 그 페이지는 카카오톡 미리보기용 제목·그림(og)만 갖고 바로 게임(?mode=survival&inv=&by=)으로 넘긴다 — tools/dist.js 가 만든다.
      이름 = 명예의 전당에 기록을 올릴 때 넣은 닉네임(localStorage mwdef.nick), 없으면 '이름없는'. itch 판은 iframe 안이라 주소가 itch 것이므로 정적 사이트 주소로 보낸다.
      휴대폰은 공유 시트(navigator.share — 카카오톡을 고른다), 안 되면 링크를 복사하고 알린다 */
-  var INVITE = { sec: 3.2, inn: 0.35, out: 0.4, base: 'https://owalsen.github.io/static/mirror-war/defense/i/', who: { t: '대도', m: '무사', d: '도둑' }, josa: { t: '가', m: '가', d: '이' } };
+  var INVITE = { sec: 3.2, inn: 0.35, out: 0.4, base: 'https://owalsen.github.io/static/mirror-war/defense/i/', who: { t: '대도', m: '무사', d: '도둑', a: '궁수', r: '마법궁수', l: '마법창병' }, josa: { t: '가', m: '가', d: '이', a: '가', r: '가', l: '이' } };   /* 485번: 궁수 계열 a·r·l — 캐릭터마다 초대 그림이 다르다 */
   /* 패시브의 그림은 초록 (382번, 사용자 "패시브는 스킬 색깔을 노란색이 아닌 초록색 느낌으로"): 원작 아이콘 시트(노란 그림)를 통째로 초록으로 물들인 사본을 한 번 만들어 두고 패시브·숙련 카드는 거기서 그린다 */
   /* 초록으로 그리는 스킬 = 패시브(tree 'pas' — 윗줄의 작은 칸). 아랫줄 스킬 칸의 것은 전부 액티브라 노란 그림 그대로다. (386번에서 더블 드로잉·독 단도·암살·연속 베기·잔상을 '성격이 패시브'라며 초록으로 했다가 387번에서 되돌렸다 — 사용자 "아랫칸은 액티브 스킬인데 연속 베기는 액티브인데 왜 초록색으로 했어". pasv 는 이제 아무 스킬에도 없다) */
   /* 그려진 그림을 흰색으로: 그림이 있는 자리에만(source-atop) 흰색을 PAS_W 만큼 섞는다 — 다 덮으면(0.86) 안쪽의 어두운 선이 사라져 덩어리로 보였다. 0.66 이면 노란 면은 거의 흰색, 어두운 선은 회색으로 남는다 */
@@ -705,19 +705,30 @@
     return { t: 0, k: q0.inv, who: (nick || '이름없는') + ' ' + INVITE.who[q0.inv] };
   }
   P._shareInfo = function () {
-    var k = this.cls === 'venom' ? 't' : this.cls === 'shadow' ? 'm' : 'd', nick = '', loc = root.location, base = INVITE.base;
+    var k = this.char === 'archer' ? (this.cls === 'lancer' ? 'l' : this.cls === 'marcher' ? 'r' : 'a') : this.cls === 'venom' ? 't' : this.cls === 'shadow' ? 'm' : 'd', nick = '', loc = root.location, base = INVITE.base;
     try { nick = (root.localStorage.getItem('mwdef.nick') || '').trim().slice(0, 12); } catch (e) {}
     if (/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(loc.hostname)) base = loc.origin + loc.pathname.replace(/[^\/]*$/, '') + 'i/';   /* 정적 사이트·로컬에서는 지금 주소 기준 */
     var who = (nick || '이름없는') + ' ' + INVITE.who[k];
     return { url: base + k + '.html' + (nick ? '?by=' + encodeURIComponent(nick) : ''), title: '거울전쟁 서바이벌', text: who + INVITE.josa[k] + ' 당신을 초대했습니다 — ' + (this.over === 'win' ? '10분 완주' : mmss(Math.floor(this.t)) + ' 생존') + ', 처치 ' + this.kills };
   };
-  P._share = function () {
+  /* 공유하고 부활 (485번, 2026-12-03 사용자 "죽으면 1번만 더 부활 가능하게, 단 공유하고 부활하기로" · "죽었던 해당 단계의 첫 번째에서 부활"): 한 판에 한 번. 쓰러진 웨이브(최후의 3분은 그 단계, 보스전은 보스전)의 처음으로 시계를 되돌리고 적을 지운다.
+     레벨·스킬·처치 수는 그대로, 체력 가득, 2초 무적. 실제로 보냈는지는 브라우저가 알려 주지 않는다 — 공유 시트를 끝까지 갔거나 링크가 복사되면 부활. 기록에는 '부활' 꼬리표(cards)가 붙는다 */
+  P._canRevive = function () { return this.over === 'dead' && !this.revived; };
+  P._revive = function () {
+    if (!this._canRevive()) return; var D = this.D, T = D.time, h = this.hero, RG = CFG.RAGE, st = this._rageSt(), boss = !!this.bossF;
+    this.revived = true; this.over = null; this.overT = 0; this.overBtns = null; h.hp = h.maxHp; h.state = 'idle'; h.at = 0; h.deadT = 0; h.fade = 0; this.invUntil = T + 2; this.atkCd = 0.4; this.stick = null; this.keys = {};
+    this.foes = []; this.shots = this.shots.filter(function (s) { return !s.foe; }); this.marks = []; this.barr = null; this.storm = null; this.rushWarn = null; this.siegeWarn = null;
+    if (boss) { this.bossF = null; this._bossEnter(); return; }
+    this.t = st >= 0 ? RG.at + st * RG.stageSec : (this._shown() - 1) * (CFG.WAVE.list.length * CFG.WAVE.sec / CFG.SHOWN); this.waveOn = false; this.shownWave = 0;
+    if (st >= 0) this.banner = { s: '부활 — ' + RG.names[st], t0: T, col: '#9fe08a' };
+  };
+  P._share = function (after) {   /* after = 공유가 끝난 뒤 할 일(부활, 485번) — 공유 시트를 취소하면 부르지 않는다 */
     var self = this, D = this.D, S = this._shareInfo(), say = function (s) { self.shareMsg = { s: s, t0: D.time }; }, nav = root.navigator || {};
-    var copy = function () { var done = function () { say('초대 링크를 복사했습니다 — 카카오톡에 붙여 넣으세요'); }, fail = function () { say(S.url); };
+    var copy = function () { var done = function () { say('초대 링크를 복사했습니다 — 카카오톡에 붙여 넣으세요'); if (after) after(); }, fail = function () { say(S.url); if (after) after(); };
       if (nav.clipboard && nav.clipboard.writeText) nav.clipboard.writeText(S.url).then(done, function () { legacy(); }); else legacy();
       function legacy() { try { var ta = document.createElement('textarea'); ta.value = S.url; ta.style.cssText = 'position:fixed;left:-999px;top:0;opacity:0'; document.body.appendChild(ta); ta.select(); var ok = document.execCommand('copy'); document.body.removeChild(ta); (ok ? done : fail)(); } catch (e) { fail(); } } };
     if (D._raceSnd) D._raceSnd('click');
-    if (nav.share) { try { nav.share({ url: S.url })   /* 385번(2026-11-26 사용자 "카카오톡으로 초대할 때 메신저에 '이름없는 무사가 당신을…' 문구가 나오던데 안 나오게"): 제목·글을 함께 넘기면 메신저가 그 글을 메시지 본문으로 붙인다 — 주소만 넘겨 미리보기(제목·그림)만 보이게 */.then(function () {}, function (e) { if (!e || e.name !== 'AbortError') copy(); }); } catch (e) { copy(); } } else copy();
+    if (nav.share) { try { nav.share({ url: S.url })   /* 385번(2026-11-26 사용자 "카카오톡으로 초대할 때 메신저에 '이름없는 무사가 당신을…' 문구가 나오던데 안 나오게"): 제목·글을 함께 넘기면 메신저가 그 글을 메시지 본문으로 붙인다 — 주소만 넘겨 미리보기(제목·그림)만 보이게 */.then(function () { if (after) after(); }, function (e) { if (!e || e.name !== 'AbortError') copy(); }); } catch (e) { copy(); } } else copy();
   };
   /* 초대 토스트: 화면 위에서 내려왔다가 올라간다 — 그동안 게임은 멈춰 있고, 사라지면 시작(안내가 있으면 안내로) */
   P._drawInvite = function () {
@@ -729,9 +740,10 @@
     ctx.globalAlpha = 1; ctx.textAlign = 'left';
   };
   /* 끝난 화면 = 결과 리포트: 생존 시간·웨이브·처치·레벨·전직 / 준 피해·최고 한 방·치명타·받은 피해 / 가진 스킬 */
+  P._drawShareMsg = function (y) { var D = this.D, ctx = D.ctx, W = D.W; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; var SM = this.shareMsg; if (SM && D.time - SM.t0 < 2.6) { var sk2 = Math.min(1, (D.time - SM.t0) / 0.15) * Math.min(1, (2.6 - (D.time - SM.t0)) / 0.4), sw2; ctx.font = 'bold 12px sans-serif'; sw2 = ctx.measureText(SM.s).width + 28; ctx.globalAlpha = sk2; ctx.fillStyle = 'rgba(10,14,22,.92)'; ctx.fillRect(Math.round(W / 2 - sw2 / 2), y, sw2, 26); ctx.strokeStyle = '#a8823a'; ctx.lineWidth = 1; ctx.strokeRect(Math.round(W / 2 - sw2 / 2) + 0.5, y + 0.5, sw2 - 1, 25); ctx.fillStyle = '#ffe9b0'; ctx.fillText(SM.s, W / 2, y + 13); ctx.globalAlpha = 1; }   /* 공유 결과 알림(링크 복사됨 등) — 버튼 위에 잠깐 */ };
   P._drawOver = function () {
     var D = this.D, ctx = D.ctx, W = D.W, H = D.H, self = this, win = this.over === 'win', al = Math.min(1, this.overT / 0.6), ST = this.stat, pw = Math.min(330, W - 28), px = Math.round((W - pw) / 2), i;
-    var all = this._skList(), per = Math.floor((pw - 28) / 40), srows = Math.ceil(all.length / per), ph = 280 + srows * 46 + 216, py = Math.max(24, Math.round((H - ph) / 2));
+    var all = this._skList(), per = Math.floor((pw - 28) / 40), srows = Math.ceil(all.length / per), ph = 280 + srows * 46 + 216 + (this._canRevive() ? 50 : 0), py = Math.max(24, Math.round((H - ph) / 2));
     ctx.fillStyle = 'rgba(4,6,10,' + (0.74 * al).toFixed(3) + ')'; ctx.fillRect(0, 0, W, H); if (this.overT < 0.6) { this.overBtns = null; return; }
     D._plate(px, py, pw, ph, 8, false); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.font = 'bold 22px sans-serif'; ctx.fillStyle = win ? '#ffd36e' : '#ffb4a8'; ctx.fillText(this.bossKill ? '보스전 클리어' : win ? '10분을 버텼습니다' : this.cleared ? '보스전에서 쓰러졌습니다' : '쓰러졌습니다', W / 2, py + 34);
@@ -744,9 +756,9 @@
     ctx.textAlign = 'left'; ctx.fillStyle = '#9aa3b8'; ctx.fillText('스킬', px + 24, sy); ctx.textAlign = 'right'; ctx.font = '11px sans-serif'; ctx.fillStyle = '#6f7890'; ctx.fillText('길게 누르면 설명', px + pw - 24, sy); ctx.font = '13px sans-serif'; this.overSk = [];   /* 380번: 스킬 그림을 길게 누르면 단계·설명(_drawInfo) */
     all.forEach(function (k, n) { var bx = px + 16 + (n % per) * 40, by = sy + 14 + Math.floor(n / per) * 46, fi = SK[k].icon * 2; self.overSk.push({ x: bx, y: by, w: 36, h: 40, key: k }); if (artOf(SK[k], self._evo(k))) skArt(SK[k], ctx, bx, by + 1, 34, 34, self._evo(k)); else if (icons && IC) ctx.drawImage(isPas(SK[k]) ? greenSheet(icons) : icons, (fi % IC.cols) * IC.w, Math.floor(fi / IC.cols) * IC.h, IC.w, IC.h, bx, by, 34, 37);
       ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'right'; ctx.lineWidth = 3; ctx.strokeStyle = '#000'; ctx.strokeText(self.sk[k], bx + 34, by + 32); ctx.fillStyle = self._evo(k) ? '#ffd36e' : '#fff'; ctx.fillText(self.sk[k], bx + 34, by + 32); });
-    var rk = D._rankShow && D.constructor.RANK && D.constructor.RANK.surv ? this._rankRes() : null, bts = (rk ? [['rank', rk.res ? '기록 올리기 · 명예의 전당' : '명예의 전당 보기']] : []).concat([['share', '친구 초대 · 공유하기'], ['retry', '다시 하기'], ['exit', '모드 선택으로']]), by0 = py + ph - 12 - bts.length * 50; this.overBtns = []; ctx.textAlign = 'center';
-    for (i = 0; i < bts.length; i++) { var b = { x: px + 14, y: by0 + i * 50, w: pw - 28, h: 42, act: bts[i][0] }; this.overBtns.push(b); D._plate(b.x, b.y, b.w, b.h, 5, b.act === 'rank' && !!rk.res); ctx.font = 'bold 14px sans-serif'; ctx.fillStyle = b.act === 'rank' && rk.res ? '#ffd36e' : b.act === 'share' ? '#ffe08a' : '#dfe6f5'; ctx.fillText(bts[i][1], b.x + b.w / 2, b.y + b.h / 2); }
-    var SM = this.shareMsg; if (SM && D.time - SM.t0 < 2.6) { var sk2 = Math.min(1, (D.time - SM.t0) / 0.15) * Math.min(1, (2.6 - (D.time - SM.t0)) / 0.4), sw2; ctx.font = 'bold 12px sans-serif'; sw2 = ctx.measureText(SM.s).width + 28; ctx.globalAlpha = sk2; ctx.fillStyle = 'rgba(10,14,22,.92)'; ctx.fillRect(Math.round(W / 2 - sw2 / 2), by0 - 34, sw2, 26); ctx.strokeStyle = '#a8823a'; ctx.lineWidth = 1; ctx.strokeRect(Math.round(W / 2 - sw2 / 2) + 0.5, by0 - 33.5, sw2 - 1, 25); ctx.fillStyle = '#ffe9b0'; ctx.fillText(SM.s, W / 2, by0 - 21); ctx.globalAlpha = 1; }   /* 공유 결과 알림(링크 복사됨 등) — 버튼 위에 잠깐 */
+    var rk = D._rankShow && D.constructor.RANK && D.constructor.RANK.surv ? this._rankRes() : null, bts = (this._canRevive() ? [['revive', '공유하고 부활하기 (1회)']] : []).concat(rk ? [['rank', rk.res ? '기록 올리기 · 명예의 전당' : '명예의 전당 보기']] : []).concat([['share', '친구 초대 · 공유하기'], ['retry', '다시 하기'], ['exit', '모드 선택으로']]), by0 = py + ph - 12 - bts.length * 50; this.overBtns = []; ctx.textAlign = 'center';
+    for (i = 0; i < bts.length; i++) { var b = { x: px + 14, y: by0 + i * 50, w: pw - 28, h: 42, act: bts[i][0] }; this.overBtns.push(b); D._plate(b.x, b.y, b.w, b.h, 5, b.act === 'rank' && !!rk.res); ctx.font = 'bold 14px sans-serif'; ctx.fillStyle = b.act === 'rank' && rk.res ? '#ffd36e' : b.act === 'share' ? '#ffe08a' : b.act === 'revive' ? '#9fe08a' : '#dfe6f5'; ctx.fillText(bts[i][1], b.x + b.w / 2, b.y + b.h / 2); }
+    this._drawShareMsg(by0 - 34);
     ctx.textAlign = 'left';
   };
   /* 피해 숫자 (2026-11-19 사용자 요청 — 붉은보석처럼 그림 숫자): 글꼴로 매번 쓰지 않고, 굵은 기울임 숫자 0~9 를 색별로 한 장(시트)에 구워 두고 그림으로 찍는다.
@@ -841,20 +853,21 @@
         if (this.aim2) { ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineWidth = 3; ctx.strokeStyle = '#000'; ctx.strokeText('조준', U2.x + U2.w / 2, U2.y - 8); ctx.fillStyle = '#fff2b0'; ctx.fillText('조준', U2.x + U2.w / 2, U2.y - 8); } } }
     ctx.globalAlpha = 1; ctx.textAlign = 'left'; if (this.bossF) this._bossHud();
   };
-  P._menuRows = function () { var D = this.D, rk = D._rankShow && D.constructor.RANK && D.constructor.RANK.surv; return [['resume', '계속하기'], ['sound', '소리: ' + (D.soundOn ? '켬' : '끔')]].concat(rk ? [['rank', '명예의 전당 보기']] : []).concat([['retry', '다시 하기'], ['exit', '모드 선택으로']]); };   // 명예의 전당 보기 (377번, 2026-11-26 사용자 "서바이벌 메뉴에 명예의 전당 보기 기능") — 보기만(기록 올리기는 결과 화면에서), 지금 갈래의 판이 먼저 열린다
+  P._menuRows = function () { var D = this.D, rk = D._rankShow && D.constructor.RANK && D.constructor.RANK.surv; return [['resume', '계속하기'], ['sound', '소리: ' + (D.soundOn ? '켬' : '끔')]].concat(rk ? [['rank', '명예의 전당 보기']] : []).concat(this.charPick ? [] : [['share', '친구 초대 · 공유하기']]).concat([['retry', '다시 하기'], ['exit', '모드 선택으로']]); };   /* 485번(2026-12-03 사용자 "죽지 않아도 메인 메뉴에서 공유하기") — 캐릭터를 고르기 전에는 없다(보낼 캐릭터가 없음) */   // 명예의 전당 보기 (377번, 2026-11-26 사용자 "서바이벌 메뉴에 명예의 전당 보기 기능") — 보기만(기록 올리기는 결과 화면에서), 지금 갈래의 판이 먼저 열린다
   P._drawMenu = function () {
     var D = this.D, ctx = D.ctx, W = D.W, H = D.H, rows = this._menuRows(), pw = Math.min(250, W - 40), rh = 44, ph = 52 + rows.length * (rh + 8) + 6, px = Math.round((W - pw) / 2), py = Math.round(Math.max(60, (H - ph) / 2 - 40)), i;
     ctx.fillStyle = 'rgba(4,6,10,.72)'; ctx.fillRect(0, 0, W, H); D._plate(px, py, pw, ph, 8, false);
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = 'bold 16px sans-serif'; ctx.fillStyle = '#ffe9b0'; ctx.fillText('일시정지', W / 2, py + 26);
     this.menuBox = { x: px, y: py, w: pw, h: ph }; this.menuRowBoxes = [];
     for (i = 0; i < rows.length; i++) { var b = { x: px + 14, y: py + 52 + i * (rh + 8), w: pw - 28, h: rh, act: rows[i][0] }; this.menuRowBoxes.push(b);
-      D._plate(b.x, b.y, b.w, b.h, 5, false); ctx.font = 'bold 14px sans-serif'; ctx.fillStyle = b.act === 'exit' || b.act === 'retry' ? '#ffb4a8' : b.act === 'rank' ? '#ffd36e' : '#dfe6f5'; ctx.fillText(rows[i][1], b.x + b.w / 2, b.y + b.h / 2); }
-    ctx.textAlign = 'left';
+      D._plate(b.x, b.y, b.w, b.h, 5, false); ctx.font = 'bold 14px sans-serif'; ctx.fillStyle = b.act === 'exit' || b.act === 'retry' ? '#ffb4a8' : b.act === 'rank' ? '#ffd36e' : b.act === 'share' ? '#ffe08a' : '#dfe6f5'; ctx.fillText(rows[i][1], b.x + b.w / 2, b.y + b.h / 2); }
+    this._drawShareMsg(py + ph + 10); ctx.textAlign = 'left';
   };
-  P._menuTap = function (x, y) {
+  P._menuTap = function (x, y, pid) {
     if (this.menuT < 0.15) return;
     var B = this.menuRowBoxes || [], hit = null, i; for (i = 0; i < B.length; i++) if (inBox(B[i], x, y)) { hit = B[i].act; break; }
     if (!hit) { if (!inBox(this.menuBox, x, y)) this.menu = false; return; }
+    if (hit === 'share') { this.sharePend = { id: pid, b: B[i] }; return; }   /* 손을 뗄 때 공유 시트를 연다(결과 화면과 같은 길) */
     if (hit === 'sound') { this.D.toggleSound(); return; }
     if (hit === 'rank') { this.D._rankShow(false, { stage: this.char === 'archer' ? (this.cls === 'lancer' ? 4 : 3) : this.cls === 'shadow' ? 1 : 0, res: null }); return; }   // 메뉴는 열어 둔다 — 순위 창을 닫으면 일시정지 메뉴로 돌아온다
     this.menu = false;
@@ -877,13 +890,13 @@
       if (self.invite) { if (self.invite.t > 0.4 && self.invite.t < INVITE.sec - INVITE.out) self.invite.t = INVITE.sec - INVITE.out; return; }   /* 초대 토스트: 누르면 바로 들어간다 */
       if (self.guide) { if (self.guideT > 0.4) { self.guide = false; if (D._raceSnd) D._raceSnd('click'); } return; }   // 시작 안내: 아무 데나 누르면 시작
       D.sfx.unlock(); D.bgm.resume();
-      if (self.menu) { self._menuTap(x, y); return; }
+      if (self.menu) { self._menuTap(x, y, e.pointerId); return; }
       if (self.bossAsk) { self._bossAskTap(x, y); return; }
       if (self.cards) { self._cardTap(x, y); return; }
       if (self.info) { self._infoTap(x, y); return; }
       if (self.stBoxes && !self.over && !self.menu) { for (var sbi = 0; sbi < self.stBoxes.length; sbi++) if (inBox(self.stBoxes[sbi], x, y)) { self.info = { key: self.stBoxes[sbi].key }; self.infoT = 0; self.stick = null; self.keys = {}; return; } }   /* 보스 체력 줄 왼쪽의 상태 이상 아이콘: 누르면 설명 (432·433번) */
       if (self.over) { var osk = null; (self.overBtns ? self.overSk || [] : []).forEach(function (b) { if (inBox(b, x, y)) osk = b.key; }); if (osk) { self.press = { key: osk, t0: Date.now(), id: e.pointerId, over: true }; return; }   /* 결과 카드의 스킬 그림: 0.35초 넘게 누르고 있으면 설명 (frame) */
-        (self.overBtns || []).forEach(function (b) { if (inBox(b, x, y)) { if (b.act === 'rank') D._rankShow(false, self._rankRes()); else if (b.act === 'share') self.sharePend = { id: e.pointerId, b: b }; else if (b.act === 'retry') self.reset(); else self.exit(); } }); return; }
+        (self.overBtns || []).forEach(function (b) { if (inBox(b, x, y)) { if (b.act === 'rank') D._rankShow(false, self._rankRes()); else if (b.act === 'share' || b.act === 'revive') self.sharePend = { id: e.pointerId, b: b }; else if (b.act === 'retry') self.reset(); else self.exit(); } }); return; }
       if (inBox(self.menuBtn, x, y)) { self.openMenu(); return; }
       if (self.aim2 && y < self.hudBot) { self.lastDown = null; self.aimPt = { id: e.pointerId }; self._aimSet(x, y); try { cv.setPointerCapture(e.pointerId); } catch (err) {} return; }   /* 402번(2026-11-26 사용자 "투룡 선택 후 지정 시에 숨기나 즉사가 발동되는 버그"): 투룡 조준 중의 누르기는 방향 지정일 뿐 — 숨어 있을 때 적을 누르면 아래의 '숨은 채 적 누르기 = 기습'이 먼저 걸려, 방향 대신 그 적에게 기습(순간 이동 + 일격)이 나가고 조준은 남아 있었다 */
       if (self.hide && self._hideTap(x, y)) return;   // 그림자 숨기: 적을 누르면 기습 (적이 아닌 곳은 평소처럼 조이스틱)
@@ -898,7 +911,7 @@
       var dx = S.x - S.x0, dy = S.y - S.y0, m = Math.hypot(dx, dy), R = CFG.STICK.r * 1.6; if (m > R) { S.x0 = S.x - dx / m * R; S.y0 = S.y - dy / m * R; } });   // 멀리 끌면 중심이 따라온다 (방향을 바꾸려고 손가락을 한참 되돌리지 않게)
     var end = function (e) { var AP = self.aimPt; if (AP && AP.id === e.pointerId) { self.aimPt = null; if (e.type === 'pointerup' && on() && self.aim2 && self.aimDir >= 0) { var aa = self.aimDir * 0.785398; self.aim2 = 0; self._ult2Fire(Math.cos(aa) * 10, Math.sin(aa) * 10); } self.aimDir = -1; return; }   /* 투룡 조준: 손을 떼면 고른 방향으로 나간다 (가운데에서 떼면 그대로 조준 상태) */
       if (self.padPt && self.padPt.id === e.pointerId) { self.padPt = null; self.padV = null; self.padI = -1; } var S = self.stick; if (S && S.id === e.pointerId) self.stick = null;
-      var SP = self.sharePend; if (SP && SP.id === e.pointerId) { self.sharePend = null; if (e.type === 'pointerup' && on() && self.over) { var sp = D._pos(e); if (inBox(SP.b, sp[0], sp[1])) self._share(); } }
+      var SP = self.sharePend; if (SP && SP.id === e.pointerId) { self.sharePend = null; if (e.type === 'pointerup' && on() && (self.over || self.menu)) { var sp = D._pos(e); if (inBox(SP.b, sp[0], sp[1])) self._share(SP.b.act === 'revive' ? function () { self._revive(); } : null); } }
       var PR = self.press; if (PR && PR.id === e.pointerId) { self.press = null; if (e.type === 'pointerup' && on() && !self.cards && !self.menu && !self.over) self._slotTap(PR.key); } };
     cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
     root.addEventListener('keydown', function (e) { if (!on()) return;
@@ -960,7 +973,7 @@
       desc: function (l, ev) { return this.cd(l) + '초마다 폭발 함정을 놓습니다. 밟으면 둘레의 적 모두에게 피해 ' + pc(this.dmg(l)) + (ev ? ' — 3번 연달아 폭발' : ''); } },
     lmark: { awk: { pas: 'reach', name: '리와인딩 마커', text: '폭발 뒤에도 살아 있으면 마커 하나가 다시 붙는다' }, name: '랜드 마커', tree: 'throw', icon: 13, slot: 1,   /* 448번(2026-12-01 사용자 "랜드마커 좋은데" · "3개로 줄이면"): 붉은보석 마법궁수의 랜드 마커 — 폭탄 단검이 적에 붙어 fuse 초 뒤 터지고, 한 적에 big 개가 붙으면 대폭발. 보스 → 우두머리 → 체력 많은 적 순으로 노린다(함정이 보스에게 닿지 않던 것의 대안) */
       cd: L5([q('lmcd', 7), 6.5, 6, 5.5, 5]),   /* 451번(사용자 "마커의 쿨타임은 좀 더 늘려주고"): 6~4초 → 7~5초 */ n: L5([1, 1, 1, 2, 2]), dmg: L5([q('lmdmg', 1.2), 1.5, 1.8, 2.2, 2.6]), hit: 0.5, r: 40, fuse: 1.5, keep: q('lmkeep', 4),   /* 8 → 4초, 대신 그 적을 직접 때리면 다시 센다 */ big: q('lmbig', 3), bigK: q('lmbigk', 6),   /* bigK 3 → 6: 없앤 작은 폭발 셋(×1씩)의 몫을 대폭발에 */ bigR: 70, range: 210, boom: 62, bigBoom: 64, arm: 64,
-      desc: function (l) { return this.cd(l) + '초마다 마커 단검 ' + this.n(l) + '자루를 가장 튼튼한 적에게 던집니다. 마커 ' + this.big + '개가 붙으면 폭발 (둘레에 피해 ' + pc(this.dmg(l) * this.bigK) + '). ' + this.keep + '초 동안 안 때리면 사라집니다'; } },
+      desc: function (l) { return this.cd(l) + '초마다 마커 단검 ' + this.n(l) + '자루를 가장 튼튼한 적에게 던집니다. 마커 ' + this.big + '개가 붙으면 폭발 (피해 ' + pc(this.dmg(l) * this.bigK) + '), ' + this.keep + '초 안 때리면 사라짐'; } },
     simul: { off: true,   /* 448번(사용자): 일제 폭발도 뺐다 — 보스전에서 깔린 덫이 보스 둘레에 없어 쓸모가 없었다 */ man: 1, name: '일제 폭발', tree: 'trap', icon: 39, slot: 1, boom: 20, need: 'trap', cd: L5([12, 11, 10, 9, 8]), dmg: L5([2, 2.6, 3.2, 4, 5]), r: 48,
       desc: function (l) { return this.cd(l) + '초마다 깔아 둔 덫을 모두 터뜨립니다. 덫마다 둘레에 피해 ' + pc(this.dmg(l)); } },
     gas: { awk: { pas: 'reach', name: '역병 지대', text: '독 구름이 도둑을 따라다닌다' }, man: 1, name: '유독가스', tree: 'trap', icon: 92, slot: 1, arm: 79, evo: { cls: 'trapper', name: '유독가스' }, cd: L5([9, 8.5, 8, 7.5, 7]), dmg: L5([0.8, 1, 1.2, 1.5, 1.8]), r: 50, dur: 4, v: 0.1,
@@ -1019,9 +1032,9 @@
     bunch: { only: 'trapper', name: '폭탄 다발 투척', tree: 'trap', icon: 64, slot: 1, cd: L5([6.5, 6, 5.5, 5, 4.5]), n: L5([3, 4, 5, 6, 7]), dmg: L5([0.7, 0.8, 0.9, 1, 1.15]), r: L5([32, 34, 36, 38, 42]), spread: 52, range: 210, fly: 0.45,
       desc: function (l) { return this.cd(l) + '초마다 적이 가장 뭉친 곳으로 폭탄 ' + this.n(l) + '개를 던집니다. 흩어져 떨어져 각각 반경 ' + this.r(l) + ' 안의 적에게 피해 ' + pc(this.dmg(l)); } },
     toxdag: { only: 'trapper', trait: 1, name: '독 폭탄', tree: 'trap', icon: 106, cd: L5([4, 3.6, 3.2, 2.8, 2.4]), n: L5([1, 1, 2, 2, 3]), dmg: L5([1.2, 1.5, 1.8, 2.1, 2.5]), dot: L5([0.4, 0.5, 0.6, 0.75, 0.9]), sec: 4, r: L5([50, 55, 60, 65, 72]), cloud: L5([1, 1.25, 1.5, 1.75, 2.1]), csec: 3,
-      desc: function (l) { return this.cd(l) + '초마다 독 폭탄 ' + this.n(l) + '개를 한 적씩에게 던집니다 (피해 ' + pc(this.dmg(l)) + ', ' + this.sec + '초 동안 초당 ' + pc(this.dot(l)) + '). 중독된 적이 쓰러지면 그 자리에 독 구름 — 반경 ' + this.r(l) + ', ' + this.csec + '초 동안 초당 ' + pc(this.cloud(l)); } },
+      desc: function (l) { return this.cd(l) + '초마다 독 폭탄 ' + this.n(l) + '개를 던집니다 (피해 ' + pc(this.dmg(l)) + ', ' + this.sec + '초 동안 초당 ' + pc(this.dot(l)) + '). 중독된 적이 쓰러지면 독 구름 — ' + this.csec + '초 동안 초당 ' + pc(this.cloud(l)); } },
     darkdag: { only: 'trapper', trait: 1, name: '암흑 폭탄', tree: 'trap', icon: 103, cd: L5([5, 4.5, 4, 3.5, 3]), n: L5([1, 1, 2, 2, 3]), dmg: L5([0.5, 0.6, 0.7, 0.8, 0.9]), sec: 3, r: L5([60, 66, 72, 80, 90]), boom: L5([1.6, 2, 2.5, 3, 3.6]),
-      desc: function (l) { return this.cd(l) + '초마다 암흑 폭탄 ' + this.n(l) + '개를 던집니다 (피해 ' + pc(this.dmg(l)) + '). 맞은 적은 ' + this.sec + '초 동안 암흑 물질에 감염 — 그동안 쓰러지면 폭발해 반경 ' + this.r(l) + ' 안의 적 모두에게 피해 ' + pc(this.boom(l)); } },
+      desc: function (l) { return this.cd(l) + '초마다 암흑 폭탄 ' + this.n(l) + '개를 던집니다 (피해 ' + pc(this.dmg(l)) + '). 맞은 적이 ' + this.sec + '초 안에 쓰러지면 폭발 — 반경 ' + this.r(l) + ', 피해 ' + pc(this.boom(l)); } },   /* 485번(사용자 "카드에서 설명이 뚫고 나가면 간략히"): 네 줄을 꽉 채우던 설명 넷을 세 줄로 */
     sense: { name: '육감', tree: 'pas', icon: 9, v: L5([0.06, 0.12, 0.18, 0.24, 0.3]), desc: function (l) { return '적의 공격을 ' + pc(this.v(l)) + ' 확률로 피합니다'; } },
     pick: { awk: { pas: 'pick', name: '훔치기', text: '기본 공격이 3% 확률로 회복 물약을 떨어뜨린다' }, steal: q('pickpot', 0.03),   /* 460번(2026-12-01 사용자 "소매치기를 각성하면 평타의 일정확률(10%)로 포션이 나오게"): 기본 공격(단검 던지기·수직 베기·후려치기) 한 번마다 steal 확률 — 맞은 적 자리에 회복 물약(바닥 아이템 max 까지) */ name: '소매치기', tree: 'pas', icon: 53, v: L5([1.25, 1.5, 1.75, 2, 2.3]), xp: L5([0.03, 0.06, 0.09, 0.12, 0.15]),   /* 사용자 "경험치 보너스를 좀 낮춰 줘": +5~25% → +3~15% */ desc: function (l) { return '경험치·아이템을 끌어오는(줍는) 범위 ' + pc(this.v(l)) + ', 얻는 경험치 +' + pc(this.xp(l)); } },   /* 397번(2026-11-26 사용자 "소매치기 스킬은 어때?" → 약하다는 평가와 안 → "1, 2번도 넣어 줘"): 보석 끄는 범위만 → ① 얻는 경험치 +xp ② 필드 아이템(회복·자석·폭탄·상자)을 줍는 범위도 같은 배수 */
     /* 패시브 5종 추가 (2026-11-19, 뱀서류 분석 글의 "패시브 조건부 진화"): 이름은 붉은보석 도둑의 보조 스킬에서, 효과는 이 게임에 맞게 다시 풀었다 */
@@ -1119,7 +1132,7 @@
     desc: function () { return '겨눈 쪽으로 붉은 용이 날아가며 지나는 길을 넓게 터뜨리고 불태웁니다. 불길은 잠시 남아 그 위의 적을 태웁니다.'; } } };
   var NOSK = ((/[?&]nosk=([a-z,]+)/.exec(root.location.search) || [])[1] || '').split(',');
   var GROW = { chest: { p: [0.5, 0.35], heal: 0.3 }, pasMax: 4, cardLv: q('cardlv', 2), clsFull: true, lvHeal: q('lvheal', 0.1),   /* 405번(사용자 "레벨업 회복 10%로"): 0.5 → 0.3(403번) → 0.1 */   /* 403번(2026-11-26 사용자 "렙업해서 회복하는 양을 30%로"): 0.5 → 0.3 */ ultPow: 1.5, ultCd: 0.75, item: { meat: q('meat', 0.032), magnet: 0.012, bomb: 0.008, pick: 44, max: 12, life: 45,   /* 327번: 아이템이 떨어지자마자 저절로 먹어지던 버그를 고친 뒤 — 이제 직접 주워야 하므로 나오는 확률을 1.6배쯤, 줍는 거리 26 → 44 */ heal: 0.3, bombR: 330, bombMul: 10 }, classLv: q('classlv', 8),   /* 470번(2026-12-03 사용자 "전직을 8레벨 때 하는 것으로 바꾸자. 모든 클래스 적용"): 10 → 8 */ clsUnit: 56, clsHp: 50, pickup: 64, gemSpeed: 330, hpLv: 6, heal: 30, trapR: 16, trapRx: 1.7, trapPlus: 3, bomb: { mul: q('bombmul', 0.6), r: 32, rLv: 3, speed: 0.5, sec: 1.1 },   /* 트래퍼의 기본 공격 = 폭탄 던지기 (309번, 2026-11-20 사용자 "기본 단도 공격보단 약하게, 대신 소범위 공격"): 단도 피해 × mul 을 맞은 자리 반경 r + rLv × 단계 안의 적 모두에게. 날아가는 속도 × speed(보이게), 던지는 간격 × sec */ critMax: 0.6, xpk: q('xpk', 0.33),   /* 0.6 × 0.7 — 한 판이 7분이 되어 같은 굴곡에서 같은 레벨이 나오게 */ need: function (lv) { return Math.max(2, Math.round((3 + lv * 2 + lv * lv * 0.12) * this.xpk)); }   /* 다음 레벨까지: 뒤로 갈수록 가파르게 (2026-11-19 사용자 요청 "레벨 올리기 조금 더 어렵게"). xpk = 곡선 배수 — 285번 공격력 너프(×0.47) 뒤 "경험치 곡선 완화"로 0.5 (레벨 10 에 18, 20 에 46, 30 에 86) */ };
-  SurvivalGame.greenSheet = greenSheet; SurvivalGame.isPas = isPas; SurvivalGame.skArt = skArt; SurvivalGame.artOf = artOf; SurvivalGame.SK = SK; SurvivalGame.CLS = CLS; SurvivalGame.GROW = GROW; SurvivalGame.ULT = ULT;
+  SurvivalGame.greenSheet = greenSheet; SurvivalGame.isPas = isPas; SurvivalGame.skArt = skArt; SurvivalGame.artOf = artOf; SurvivalGame.SK = SK; SurvivalGame.MAST = MAST; SurvivalGame.CHARS = CHARS; SurvivalGame.CLS = CLS; SurvivalGame.GROW = GROW; SurvivalGame.ULT = ULT;
 
   P._pickChar = function (k) { this.char = k; this._charChosen = true; this.reset(); };
   P._growReset = function () {
@@ -1217,7 +1230,7 @@
           ctx.fillStyle = 'rgba(8,20,30,.95)'; ctx.fillRect(wtx, b.y + 15, wkw, 17); ctx.strokeStyle = '#7fe0ff'; ctx.lineWidth = 1; ctx.strokeRect(wtx + 0.5, b.y + 15.5, wkw - 1, 16); ctx.fillStyle = '#7fe0ff'; ctx.textAlign = 'left'; ctx.fillText(wks, wtx + 5, b.y + 24); } }   /* 391번: 각성 표시를 카드 위 가장자리의 꼬리표로 — 전에는 설명 첫 줄 자리(y+40)에 써서 설명이 긴 카드에서 글자가 겹쳤다 */
       ctx.textAlign = 'left'; ctx.font = '12px sans-serif'; ctx.fillStyle = '#c9d1e3';
       var lines = c.cls ? [].concat.apply([], CLS[c.cls].lines.map(function (ln) { return D._wrap(ln, b.w - 84); })) : D._wrap(c.heal ? '체력을 ' + GROW.heal + ' 회복합니다' : M ? M.desc(mn) : s.desc(l + 1, ev), b.w - 84);
-      lines.slice(0, c.cls ? 6 : 4).forEach(function (ln, n) { ctx.fillText(ln, b.x + 68, b.y + 48 + n * 17, b.w - 80); }); });
+      var mx = c.cls ? 6 : 4; if (lines.length > mx) lines[mx - 1] += ' …';   /* 그래도 넘치면(글꼴이 넓은 기기) 끝에 줄임표 */ lines.slice(0, mx).forEach(function (ln, n) { ctx.fillText(ln, b.x + 68, b.y + 48 + n * 17, b.w - 80); }); });
     ctx.globalAlpha = 1; ctx.textAlign = 'left';
   };
   /* 시작 안내 (2026-11-20 사용자: "서바이벌 모드 시작 시 게임 안내(소개, 전직 레벨, 10분 버티기) 추가"): 게임을 멈춘 채 한 장, 아무 데나 누르면 시작 */
@@ -2216,7 +2229,7 @@
   AS('seeker', { awk: { name: '스토크 애로우', text: '맞고도 버틴 적을 한 번 더 쫓아가 맞힙니다' }, only: 'marcher', name: '시커 애로우', tree: 'marc', icon: 102, slot: 1, cd: L5([5, 4.7, 4.4, 4.1, 3.8]), n: L5([1, 1, 2, 2, 3]), dmg: L5([1.5, 1.8, 2.1, 2.4, 2.7]),
     desc: function (l) { return '유도 화살 ' + this.n(l) + '발이 멀리 있는 적(포격·치유 부대 먼저)을 쫓아갑니다. 피해 ' + pc(this.dmg(l)) + ', 대기 ' + this.cd(l) + '초'; } });
   AS('glacial', { awk: { name: '서리 지대', text: '터진 자리에 서리 구름이 4초 머물며 범위 피해를 줍니다' }, only: 'marcher', name: '글레이셜 샤드', tree: 'marc', icon: 55, slot: 1, cd: L5([7, 6.6, 6.2, 5.8, 5.4]), dmg: L5([0.8, 0.95, 1.1, 1.25, 1.4]), frz: L5([1, 1.1, 1.2, 1.35, 1.5]), cold: 0.5, coldSec: 4, coldR: 80, burstR: 48, burst: 0.6,   /* 471번(2026-12-03 사용자 "서리 지대 이펙트가 단촐해. 서리가 뭉게구름처럼, 지금보다 좀 더 크게 영역을. 굳이 관통 효과를 주지 않아도 됨"): 관통을 빼고 첫 적에게 맞아(또는 사거리 끝에서) 터진다 — 둘레 burstR 안의 적도 얼고 피해 × burst. 각성 = 터진 자리에 서리 구름 하나(둘레 40 → 80, 3 → 4초, 원작 멀티 슬로우 82 의 푸른 구름) */   /* 469번(2026-12-03 사용자 "느려지는 것 대신 빙결로. 각성하면 냉기가 일정 기간 지속적으로 머물러서 해당 지역에 범위 피해"): 감속 2.5초 → 빙결 frz 초(파랗게 굳음, 우두머리 제외). 각성 = 지나간 자리의 냉기(초당 cold, coldSec 초, 둘레 coldR) */
-    desc: function (l) { return '도는 얼음 화살이 천천히 날아가며 고드름을 흩뿌리고, 맞으면 터져 둘레의 적까지 얼립니다. 피해 ' + pc(this.dmg(l)) + '(고드름 40%), 맞은 적은 ' + this.frz(l) + '초 얼어붙습니다. 대기 ' + this.cd(l) + '초'; } });
+    desc: function (l) { return '고드름을 흩뿌리며 날아가 터지는 얼음 화살. 피해 ' + pc(this.dmg(l)) + '(고드름 40%), 맞은 적과 둘레의 적은 ' + this.frz(l) + '초 얼어붙습니다. 대기 ' + this.cd(l) + '초'; } });
   AS('glide', { awk: { name: '불길', text: '지나간 자리에 불길이 2.5초 남습니다' }, only: 'marcher', name: '글라이딩 파이어', tree: 'marc', icon: 8, slot: 1, cd: L5([8, 7.5, 7, 6.5, 6]), dmg: L5([1, 1.2, 1.4, 1.6, 1.8]), burn: L5([0.2, 0.25, 0.3, 0.35, 0.4]),
     desc: function (l) { return '터지면서 날아가는 불화살. 한 줄을 따라 폭발 피해 ' + pc(this.dmg(l)) + ', 맞은 적은 3초 동안 불탑니다(초당 ' + pc(this.burn(l)) + '). 대기 ' + this.cd(l) + '초'; } });
   AS('sharvest', { awk: { name: '영혼의 보호막', text: '체력이 가득일 때 받은 혼은 보호막으로 쌓입니다(최대 체력의 15%까지)' }, only: 'marcher', name: '소울 하베스트', tree: 'pas', icon: 88, v: L5([2, 2.75, 3.5, 4.25, 5]), cap: 0.04, shield: 0.15,   /* 477번(2026-12-03 사용자가 세 안 가운데 2안 + 각성 '가'를 고름): 마법궁수의 생존 스킬(흡혈) — 멀리서(AR.far 밖) 쓰러뜨린 적의 혼이 날아와 체력 +v(1초에 최대 체력의 cap 까지). 각성 = 넘치는 회복이 보호막(soulSh, 최대 체력의 shield 까지, 체력보다 먼저 깎임)으로 */
