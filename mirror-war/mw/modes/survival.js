@@ -1272,7 +1272,7 @@
     var ph = 74 + rows.length * 21 + 40, py = Math.round((H - ph) / 2);
     ctx.globalAlpha = k; ctx.fillStyle = 'rgba(4,6,10,.62)'; ctx.fillRect(0, 0, W, H); D._plate(px, py, pw, ph, 7, false);
     ctx.textBaseline = 'middle'; ctx.textAlign = 'center'; ctx.font = 'bold 20px sans-serif'; ctx.fillStyle = '#ffe9b0'; ctx.fillText('서바이벌', W / 2, py + 30);
-    ctx.font = '12px sans-serif'; ctx.fillStyle = '#9cc0ff'; ctx.fillText('도둑 한 명으로 살아남기', W / 2, py + 52);
+    ctx.font = '12px sans-serif'; ctx.fillStyle = '#9cc0ff'; ctx.fillText('영웅 한 명으로 살아남기', W / 2, py + 52);   /* 503번(사용자 "도둑 한 명으로 살아남기를 범용으로 바꾸든가 없애든가"): 캐릭터가 여럿이라 '도둑' → '영웅' */
     ctx.textAlign = 'left'; for (i = 0; i < rows.length; i++) { var ry = py + 82 + i * 21; if (rows[i][0]) { ctx.font = 'bold 12px sans-serif'; ctx.fillStyle = '#ffcf7a'; ctx.fillText(rows[i][0], px + 22, ry); } ctx.font = '13px sans-serif'; ctx.fillStyle = '#dfe5f2'; ctx.fillText(rows[i][1], px + 64, ry); }
     ctx.textAlign = 'center'; ctx.font = 'bold 13px sans-serif'; ctx.fillStyle = 'rgba(255,233,176,' + (0.55 + 0.45 * Math.sin(this.guideT * 4)).toFixed(2) + ')'; ctx.fillText('화면을 누르면 시작', W / 2, py + ph - 22);
     ctx.globalAlpha = 1; ctx.textAlign = 'left';
