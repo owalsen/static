@@ -36,7 +36,7 @@
 
   /* 순위 창을 연다. won = 이긴 화면에서 열었다(이번 기록을 올릴 수 있다).
      sv = 서바이벌에서 열었다 (README 350): { stage: 0 대도의 길 | 1 무사의 길, res: 올릴 기록 또는 null } — 서바이벌 판은 오래 버틴 순이고 줄에는 레벨·처치·스킬이 나온다 */
-  var SURV = { name: '서바이벌', stages: [{ name: '대도의 길' }, { name: '무사의 길' }, { name: '성전사', soon: true }, { name: '마법궁수' }, { name: '마법창병' }] };   /* 3·4 = 궁수 계열 (README 478) */   /* soon = 탭을 숨긴다 (README 384, 2026-11-26 사용자 "명예의 전당의 성전사 탭도 가려 줘" — 성전사는 아직 개발 중). 서버의 판(stage 2)과 올리는 길은 그대로 */
+  var SURV = { name: '서바이벌', stages: [{ name: '대도의 길' }, { name: '무사의 길' }, { name: '', soon: true }, { name: '마법궁수' }, { name: '마법창병' }] };   /* 3·4 = 궁수 계열 (README 478) */   /* soon = 탭을 숨긴다. 2번 칸은 폐기된 성전사 자리 — 서버의 판 번호(3·4)를 지키려고 빈 칸으로 둔다 (README 484) */
   P._rankShow = function (won, sv) {
     var g = this; if (g.rankOpen) return;
     var F = {}; if (sv) F.surv = SURV; else Object.keys(DG.FACTIONS).forEach(function (k) { F[k] = DG.FACTIONS[k]; });   /* 406번(2026-11-26 사용자 "명예의 전당은 서바이벌은 서바이벌만 나오게, 디펜스는 그것만 나오게"): 서바이벌에서 열면 서바이벌 판만, 디펜스에서 열면 진영 판만 — 전에는 두 쪽 탭이 다 나왔다 */
@@ -63,7 +63,7 @@
       var sc = doc.createElement('script'); sc.src = base + 'survival.js'; sc.onload = function () { cb(MWE.SurvivalGame ? MWE.SurvivalGame.SK : null); }; sc.onerror = function () { cb(null); }; doc.head.appendChild(sc);
     };
     var card = function (r, rank) {
-      var CK = ['venom', 'shadow', 'paladin', 'marcher', 'lancer'][view.stage] || 'venom', NOSEL = '-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;';
+      var CK = ['venom', 'shadow', '', 'marcher', 'lancer'][view.stage] || 'venom', NOSEL = '-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;';
       var ov = el('div', 'position:fixed;inset:0;z-index:51;display:flex;align-items:center;justify-content:center;background:rgba(6,8,12,.78);touch-action:manipulation;' + NOSEL);
       var cb = el('div', 'box-sizing:border-box;width:min(340px,92vw);max-height:92vh;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:10px;border:1px solid #a8823a;background:#1a1410;color:#dfe6f5;font:13px sans-serif;');
       var hd = el('div', 'display:flex;align-items:center;justify-content:space-between;gap:8px;'), nm = el('div', 'flex:1 1 auto;min-width:0;');

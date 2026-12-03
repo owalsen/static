@@ -87,7 +87,6 @@
         magic: { name: '마력의 성소', note: '쿨타임 1.5배 빠름', col: '#7fbcff', rgb: '110,170,255', cd: 1.5 }, guard: { name: '수호의 성소', note: '받는 피해 -30%', col: '#ffd35a', rgb: '255,205,80', take: 0.7 } } },
     RESCUE: { hp: q('rescuehp', 0.2), cd: q('rescuecd', 20), p: q('rescuep', 0.35), ahead: 62 },   /* 381번(2026-11-26 사용자 "포션이 떨어지는 건 체력이 낮을 때 계속 떨어지면 안 되고 어쩌다 떨어져야"): 조건이 되면 반드시 → cd 초마다 한 번 굴려 p 확률로만 (15초마다 꼭 → 20초마다 35%, 평균 57초에 하나) */   /* 358번(2026-11-23 사용자 "구급 물약 간격을 늘려 줘"): 8 → 15초 — 8초일 때 무사 봇이 처음으로 10분을 버텼다 */
     STORM: { first: q('stormat', 14), every: q('stormevery', 38), vol: q('stormvol', 4), gap: 1.15, n: q('stormn', 8), r: 44, warn: q('stormwarn', 0.95), dmg: 1, lead: [0, 0.55, 1.05], ring: [66, 150], nUp: 1, potion: q('stormpot', 2), potR: [46, 84] },   /* nUp = 차례가 거듭될 때마다 한 번에 떨어지는 자리 +1 (8 → 12). potion = 한 차례가 다 지나가면 주인공 둘레 potR 거리에 회복 아이템(고기)을 이만큼 뿌린다 (2026-11-23 사용자 "한 번 지나면 포션을 두어 개 뿌려서 회복할 수 있게") */
-    MACE: { melee: 58, arc: 1.35, spd: 1.5, atk: 0.62, swing: 0.2, push: 5 },   /* 성전사의 후려치기: 닿는 거리, 반각, 공격 간격 배수(느리다), 공격력 배수, 휘두른 뒤 맞기까지(초), 밀림 */
     MAGIC: { from: q('magicfrom', 5), every: [q('magicevery', 7), 3.2], near: 340, ids: [11, 33, 49, 12, 25, 16, 50, 26, 9, 13, 27, 51, 19, 21, 59, 61, 62, 20, 63, 64, 67, 58],
       kinds: [[5, 'fan'], [6, 'blast'], [7, 'frost'], [8, 'orb'], [9, 'rain']],
       fan: { n: [3, 5], spread: 0.26, dmg: 1.1, life: 2.4 }, blast: { r: 48, warn: 1.0, dmg: 2.2 }, frost: { slow: 0.6, sec: 2.2, dmg: 0.9, v: 1.25, life: 2 },
@@ -312,10 +311,6 @@
     if (!this.over && dmg > 0 && this.crazy && D.time < this.invUntil) { if (D.time - (this.czDodgeT || -9) > 0.35) { this.czDodgeT = D.time; this._text(h.x, h.y - h.headY - 8, '회피', '#9fe08a'); } return; }   /* 무차별 난사 중: 회피 100% (445번) — 글자는 0.35초에 한 번만 */
     if (this.over || D.time < this.invUntil || dmg <= 0) return;
     if (this.cls === 'lancer' && this._lanGuard()) return;   /* 마법창병: 막기·회피 (464번) */
-    var gl2 = this.cls === 'paladin' ? this._lvOf('guard') : 0; if (gl2 && D.rng.next() < SK.guard.v(gl2)) { this._text(h.x, h.y - h.headY - 8, '막기', '#ffe9a0'); this.invUntil = D.time + CFG.HURT.inv; D._play(5012, 0.35);   /* 세인트 실드: 방패로 막았다 */
-      var fl2 = this._lvOf('flash'); if (fl2) { var FS = SK.flash, self2 = this, fb2 = this._base() * FS.dmg(fl2); this.bursts.push({ x: h.x, y: h.y - 4, t0: D.time, k: 'b', nr: 1, life: 0.35, r: FS.r, c: ['255,255,235', '255,235,140', '255,200,60'] });   /* 실드 플래시: 방패의 빛 — 둘레의 적이 기절하고 피해 */
-        this.foes.forEach(function (u) { if (u.state === 'dead' || Math.hypot(u.x - h.x, (u.y - h.y) / 0.62) > FS.r) return; if (!u.boss) u.stunUntil = Math.max(u.stunUntil || 0, D.time + FS.v(fl2)); self2._hitFoe(u, fb2, -1); }); }
-      return; }
     var sl = this._lvOf('sense'); if (sl && D.rng.next() < SK.sense.v(sl)) { this._text(h.x, h.y - h.headY - 8, '회피', '#9fe08a'); this.invUntil = D.time + CFG.HURT.inv; return; }
     if (this.bossF) { var bd = Math.max(1, Math.ceil(h.maxHp * CFG.BOSSF.hit * (this.bossF.hitK || 1))), bsrc = this.bossF.src || '?'; this.bossF.src = null; this.bossF.hitK = 0; this.bossF.hits[bsrc] = (this.bossF.hits[bsrc] || 0) + 1; this.stat.taken += Math.min(bd, h.hp); h.hp -= bd; h.hitT = D.time; this.hurtT = D.time; this.invUntil = Math.max(this.invUntil, D.time + CFG.BOSSF.inv);   /* 보스전: 무엇에 맞든 최대 체력의 hit, 맞은 뒤 inv 초 무적 */
       if (h.hp <= 0) { h.hp = 0; h.state = 'dead'; h.deadT = 0; h.fade = 0; this.stick = null; this.keys = {}; this.over = 'dead'; this.overT = 0; D._play(h.t.snd && h.t.snd.die, 0.8); } return; }
@@ -457,7 +452,7 @@
     if (F.length && F[0].fade >= 1 || F.length > 40) this.foes = F.filter(function (o) { return !(o.state === 'dead' && o.fade >= 1); });
     // 도둑: 단도 던지기 — 사거리 안에서 가장 가까운 적에게 저절로 (걸으면서도 던진다. 서 있으면 던지는 동작을 보인다)
     this.atkCd -= dt;
-    if (this.char === 'archer') this._arcAtk(); else if (this.cls === 'shadow') this._bladeAtk(); else if (this.cls === 'paladin') this._maceAtk(); else if (this.atkCd <= 0 && near && !this.hide) {   /* 숨은 동안은 자동으로 던지지 않는다 */ var dl = this.sk.dagger; this.atkCd = Math.max(CFG.ATK.min, CFG.ATK.sec - CFG.ATK.lv * (this.lv - 1)) * SK.dagger.sec(dl) * (1 - this._pv('haste')) / (D.time < this.hasteUntil ? 1 + this.hasteV : 1);   /* 헤이스트: 던지는 속도 + */   // 던지는 간격: 처음엔 느리고(0.8초) 도둑 레벨이 오를수록 빨라진다(레벨마다 −0.016초, 0.4초까지 = 레벨 26) — 2026-11-19 사용자 요청
+    if (this.char === 'archer') this._arcAtk(); else if (this.cls === 'shadow') this._bladeAtk(); else if (this.atkCd <= 0 && near && !this.hide) {   /* 숨은 동안은 자동으로 던지지 않는다 */ var dl = this.sk.dagger; this.atkCd = Math.max(CFG.ATK.min, CFG.ATK.sec - CFG.ATK.lv * (this.lv - 1)) * SK.dagger.sec(dl) * (1 - this._pv('haste')) / (D.time < this.hasteUntil ? 1 + this.hasteV : 1);   /* 헤이스트: 던지는 속도 + */   // 던지는 간격: 처음엔 느리고(0.8초) 도둑 레벨이 오를수록 빨라진다(레벨마다 −0.016초, 0.4초까지 = 레벨 26) — 2026-11-19 사용자 요청
       var tx = near.x - h.x, ty = near.y - h.y, td = Math.hypot(tx, ty) || 1;
       D._faceVec(h, tx, ty, true); this.aimUntil = T + h.t.anim.atk.n / (R.tps * CFG.ATK.anim) + 0.05;   // 걷는 중에도 던지는 쪽으로 몸을 돌린다 (2026-11-19 사용자 지적: 등에서 단검이 나가는 것처럼 보였다)
       h.state = 'attack'; h.at = 0;
@@ -650,7 +645,7 @@
     return act.concat(own.filter(function (k) { return SK[k].tree === 'pas'; }));
   };
   P._rankRes = function () {
-    var self = this, stage = this.char === 'archer' ? (this.cls === 'lancer' ? 4 : 3) : this.cls === 'shadow' ? 1 : this.cls === 'paladin' ? 2 : 0   /* 478번: 순위 칸 3 = 마법궁수 · 4 = 마법창병 */, win = this.over === 'win' || this.cleared   /* 보스전에서 쓰러져도 10분 완주는 완주다 (README 416) */, test = (root.location.search || '').replace(/^\?/, '').split('&').some(function (kv) { var k = kv.split('=')[0]; return k && ['mode', 'tut', 'mute', 'game', 'chk', 'bgmvol', 'cls', 'inv', 'by'].indexOf(k) < 0   /* cls = 갈래로 바로 시작하는 주소 — 올릴 수 있다 (2026-11-23 사용자 "해당 클래스로 시작해도 작성할 수 있게") */; });
+    var self = this, stage = this.char === 'archer' ? (this.cls === 'lancer' ? 4 : 3) : this.cls === 'shadow' ? 1 : 0   /* 478번: 순위 칸 3 = 마법궁수 · 4 = 마법창병 */, win = this.over === 'win' || this.cleared   /* 보스전에서 쓰러져도 10분 완주는 완주다 (README 416) */, test = (root.location.search || '').replace(/^\?/, '').split('&').some(function (kv) { var k = kv.split('=')[0]; return k && ['mode', 'tut', 'mute', 'game', 'chk', 'bgmvol', 'cls', 'inv', 'by'].indexOf(k) < 0   /* cls = 갈래로 바로 시작하는 주소 — 올릴 수 있다 (2026-11-23 사용자 "해당 클래스로 시작해도 작성할 수 있게") */; });
     if (!this.over) return null; if (test) return { stage: stage, res: null, msg: '시험용 주소로 시작한 판은 기록을 올릴 수 없습니다' };
     if (!win && !this._rage()) return { stage: stage, res: null, msg: '최후의 3분(' + mmss(CFG.RAGE.at) + ')까지 버티면 기록을 올릴 수 있습니다' };
     var units = this._skList().map(function (k) { return [String(SK[k].name).slice(0, 16), self.sk[k]]; }).slice(0, 40);
@@ -661,7 +656,7 @@
      보내는 주소 = 초대 페이지 defense/i/<갈래>.html?by=<이름> (갈래 t 대도 · m 무사 · d 전직 전 도둑). 그 페이지는 카카오톡 미리보기용 제목·그림(og)만 갖고 바로 게임(?mode=survival&inv=&by=)으로 넘긴다 — tools/dist.js 가 만든다.
      이름 = 명예의 전당에 기록을 올릴 때 넣은 닉네임(localStorage mwdef.nick), 없으면 '이름없는'. itch 판은 iframe 안이라 주소가 itch 것이므로 정적 사이트 주소로 보낸다.
      휴대폰은 공유 시트(navigator.share — 카카오톡을 고른다), 안 되면 링크를 복사하고 알린다 */
-  var INVITE = { sec: 3.2, inn: 0.35, out: 0.4, base: 'https://owalsen.github.io/static/mirror-war/defense/i/', who: { t: '대도', m: '무사', d: '도둑' }, josa: { t: '가', m: '가', d: '이' } };   /* 성전사는 아직 개발 중이라 초대 갈래에 없다 (사용자) — 성전사로 한 판은 '도둑'으로 나간다 */
+  var INVITE = { sec: 3.2, inn: 0.35, out: 0.4, base: 'https://owalsen.github.io/static/mirror-war/defense/i/', who: { t: '대도', m: '무사', d: '도둑' }, josa: { t: '가', m: '가', d: '이' } };
   /* 패시브의 그림은 초록 (382번, 사용자 "패시브는 스킬 색깔을 노란색이 아닌 초록색 느낌으로"): 원작 아이콘 시트(노란 그림)를 통째로 초록으로 물들인 사본을 한 번 만들어 두고 패시브·숙련 카드는 거기서 그린다 */
   /* 초록으로 그리는 스킬 = 패시브(tree 'pas' — 윗줄의 작은 칸). 아랫줄 스킬 칸의 것은 전부 액티브라 노란 그림 그대로다. (386번에서 더블 드로잉·독 단도·암살·연속 베기·잔상을 '성격이 패시브'라며 초록으로 했다가 387번에서 되돌렸다 — 사용자 "아랫칸은 액티브 스킬인데 연속 베기는 액티브인데 왜 초록색으로 했어". pasv 는 이제 아무 스킬에도 없다) */
   /* 그려진 그림을 흰색으로: 그림이 있는 자리에만(source-atop) 흰색을 PAS_W 만큼 섞는다 — 다 덮으면(0.86) 안쪽의 어두운 선이 사라져 덩어리로 보였다. 0.66 이면 노란 면은 거의 흰색, 어두운 선은 회색으로 남는다 */
@@ -861,7 +856,7 @@
     var B = this.menuRowBoxes || [], hit = null, i; for (i = 0; i < B.length; i++) if (inBox(B[i], x, y)) { hit = B[i].act; break; }
     if (!hit) { if (!inBox(this.menuBox, x, y)) this.menu = false; return; }
     if (hit === 'sound') { this.D.toggleSound(); return; }
-    if (hit === 'rank') { this.D._rankShow(false, { stage: this.char === 'archer' ? (this.cls === 'lancer' ? 4 : 3) : this.cls === 'shadow' ? 1 : this.cls === 'paladin' ? 2 : 0, res: null }); return; }   // 메뉴는 열어 둔다 — 순위 창을 닫으면 일시정지 메뉴로 돌아온다
+    if (hit === 'rank') { this.D._rankShow(false, { stage: this.char === 'archer' ? (this.cls === 'lancer' ? 4 : 3) : this.cls === 'shadow' ? 1 : 0, res: null }); return; }   // 메뉴는 열어 둔다 — 순위 창을 닫으면 일시정지 메뉴로 돌아온다
     this.menu = false;
     if (hit === 'retry') this.reset(); else if (hit === 'exit') this.exit();
   };
@@ -970,11 +965,6 @@
       desc: function (l) { return this.cd(l) + '초마다 깔아 둔 덫을 모두 터뜨립니다. 덫마다 둘레에 피해 ' + pc(this.dmg(l)); } },
     gas: { awk: { pas: 'reach', name: '역병 지대', text: '독 구름이 도둑을 따라다닌다' }, man: 1, name: '유독가스', tree: 'trap', icon: 92, slot: 1, arm: 79, evo: { cls: 'trapper', name: '유독가스' }, cd: L5([9, 8.5, 8, 7.5, 7]), dmg: L5([0.8, 1, 1.2, 1.5, 1.8]), r: 50, dur: 4, v: 0.1,
       desc: function (l, ev) { return this.cd(l) + '초마다 독 구름을 던집니다. ' + (ev ? 6 : 4) + '초 동안 안의 적에게 초당 피해 ' + pc(this.dmg(l)) + ', 받는 피해 +' + (ev ? '16%' : '10%') + (ev ? ' (범위 1.5배)' : ''); } },
-    mace: { only: 'paladin', name: '후려치기', tree: 'holy', icon: 0, slot: 1, dmg: L5([1, 1.15, 1.3, 1.45, 1.6]), n: L5([2, 2, 3, 3, 4]), sec: L5([1, 0.95, 0.9, 0.85, 0.8]),
-      desc: function (l) { return '도리깨를 휘둘러 앞의 적 ' + this.n(l) + '명까지 함께 칩니다 (피해 ' + pc(this.dmg(l)) + ')'; } },
-    guard: { only: 'paladin', name: '세인트 실드', tree: 'pas', icon: 1, v: L5([0.14, 0.18, 0.22, 0.26, 0.3]), desc: function (l) { return pc(this.v(l)) + ' 확률로 공격을 방패로 막아 피해를 받지 않습니다'; } },
-    flash: { only: 'paladin', name: '실드 플래시', tree: 'pas', icon: 16, r: 78, v: L5([0.8, 1, 1.2, 1.4, 1.6]), dmg: L5([0.6, 0.8, 1, 1.2, 1.4]), desc: function (l) { return '방패로 막는 순간 방패가 빛나 둘레의 적을 ' + this.v(l) + '초 기절시키고 피해 ' + pc(this.dmg(l)) + '를 줍니다'; } },
-    pregen: { only: 'paladin', name: '리제네레이션',   /* 446번: 키가 아래 '해독'(regen)과 같아서 1.0.49(376번)부터 덮여 있었다 — 성전사가 해독을 고르면 초당 최대 체력의 50% 를 회복했다. 키를 나눴다 */ tree: 'pas', icon: 2, v: L5([0.004, 0.006, 0.008, 0.01, 0.012]), desc: function (l) { return '1초마다 최대 체력의 ' + (this.v(l) * 100).toFixed(1) + '%를 회복합니다'; } },
     blink: { name: '축지법', tree: 'shadow', icon: 12, cd: L5([6, 5.5, 5, 4.5, 4]), dist: L5([110, 125, 140, 155, 170]),   /* 355번에서 110·140·170·205·240 으로 늘렸다가 360번(2026-11-23 사용자 "축지법 사거리 원래대로")에 되돌림 */
       desc: function (l) { return '화면을 두 번 누르면 그쪽으로 ' + this.dist(l) + '만큼 순간 이동합니다 (대기 ' + this.cd(l) + '초, 잠깐 무적)'; } },
     /* 그림자 분신 (481번, 2026-12-03 사용자 "분신을 만들어서 일정 시간 동안 스킬을 따라 쓰게" · "분신은 따라다니게"): 대도 전용. cd 초마다 dur 초 동안 분신이 곁을 따라다니며 던지기 스킬(기본 단검·더블 드로잉·단도 흩뿌리기·다팅 피버·랜드 마커)을 같은 박자로 따라 쓴다 — 피해 × k. 함정·헤이스트·축지법·궁극기는 따라 하지 않고, 적은 분신을 노리지 않는다. 각성 = 분신 둘 */
@@ -1037,7 +1027,7 @@
     /* 패시브 5종 추가 (2026-11-19, 뱀서류 분석 글의 "패시브 조건부 진화"): 이름은 붉은보석 도둑의 보조 스킬에서, 효과는 이 게임에 맞게 다시 풀었다 */
     power: { name: '비열한 전략', tree: 'pas', icon: 85, v: L5([0.08, 0.16, 0.24, 0.32, 0.4]), desc: function (l) { return '모든 피해 +' + pc(this.v(l)); } },
     haste: { name: '전문 도구', tree: 'pas', icon: 73, evo: { cls: 'shadow', name: '검의 숙련' }, v: L5([0.06, 0.12, 0.18, 0.24, 0.3]), desc: function (l, ev) { return (ev ? '베는 간격과 모든 스킬의 대기 −' : '던지는 간격과 모든 스킬의 대기 −') + pc(this.v(l)); } },   /* 383번(2026-11-26 사용자): 무사에게는 이름·설명이 '검의 숙련 — 베는 간격'으로 보인다. 효과는 같다(기본 베기 간격·스킬 대기·궁극기 대기) */
-    reach: { awk: { not: ['shadow', 'paladin'], name: '함정 포탑', text: '깔린 함정이 모두 적을 쏜다 — 쥐덫은 작살 8발, 폭발 함정은 대포 5발' },   /* 448번(2026-12-01 사용자 "설치한 함정에 자동 사격 기능 … 각성시키면 그렇게 변이되게" · 작살은 쥐덫(원작 작살 함정 그림)에): 보스가 보이면 보스를 먼저. 작살 = 엔젤 나이트의 창 던지기(80), 대포 = 좀비의 핸드 밤(62) */
+    reach: { awk: { not: ['shadow'], name: '함정 포탑', text: '깔린 함정이 모두 적을 쏜다 — 쥐덫은 작살 8발, 폭발 함정은 대포 5발' },   /* 448번(2026-12-01 사용자 "설치한 함정에 자동 사격 기능 … 각성시키면 그렇게 변이되게" · 작살은 쥐덫(원작 작살 함정 그림)에): 보스가 보이면 보스를 먼저. 작살 = 엔젤 나이트의 창 던지기(80), 대포 = 좀비의 핸드 밤(62) */
       tur: { n: q('turn', 0),   /* 453번(2026-12-01 사용자 "함정 중 쏘는 갯수를 제한하지 말고 함정의 최대 갯수를 제한하자"): 0 = 깔린 함정이 모두 쏜다(전에는 가까운 셋) */ range: q('turr', 180), harp: { sec: q('harpsec', 2), dmg: q('harpdmg', 0.6), slow: 1, arm: 80, spd: 560, ammo: q('harpammo', 8) }, can: { sec: q('cansec', 3.5), dmg: q('candmg', 1.2), r: 40, spd: 420, ammo: q('canammo', 5) } },   /* ammo = 그 함정이 쏘는 탄 수 — 다 쏘면 함정이 작게 터지며 사라진다 (사용자 "탄수 제한으로"). 대포알은 원작 핸드 밤이 어색해(사용자) 캔버스 쇠공 */
       name: '함정 개조', tree: 'pas', icon: 57, evo: { cls: 'shadow', name: '검기 확장',
       art: function (ctx, x, y, w, h) {   /* 검기 확장의 그림 (386번, 2026-11-26 사용자 "검기 확장의 스킬 아이콘으로 적절하게 다시 디자인 — 검기가 원으로 뻗는 느낌도 괜찮"): 가운데 세운 검에서 검기가 두 겹의 끊어진 원으로 퍼져 나간다. 원작 아이콘처럼 노란 그림(패시브라 화면에는 초록으로 물든다 — skArt) */
@@ -1056,12 +1046,6 @@
     regen: { name: '해독', tree: 'pas', icon: 2, v: L5([q('regenv', 0.004), 0.006, 0.008, 0.01, 0.012]), desc: function (l) { return '1초마다 최대 체력의 ' + (this.v(l) * 100).toFixed(1) + '%를 회복합니다'; } }
   };
   /* 각성: 스킬 5단계 + 짝이 되는 패시브(단계 무관)를 갖추면 그 스킬에 효과가 하나 더 붙는다 (SK[k].awk = { pas, name, text }). 전직의 상위 스킬(evo)과는 따로 겹친다 */
-  /* 성전사 (README 376, 2026-11-23 사용자 "새로운 캐릭터로 생성하는 쪽으로 가자. 전직 말고, 그래서 처음에 선택하는 란도 만들어 줘. 그런데 배포 때는 특수한 파라미터로만 활성화"):
-     전직 갈래가 아니라 처음에 고르는 캐릭터. 그림 = Blender 로 구운 sim/u/90.png(걷기 8·서 있기·공격 7·쓰러짐 10, tools/blender/paladin.py), 능력치의 틀 = 기사(1).
-     고르는 화면은 주소에 ?chars=1 이 있을 때만 뜬다(없으면 늘 도둑). ?hero=paladin 이면 바로 성전사로 시작.
-     스킬은 붉은보석 사제·견습기사·타락천사의 공개 스킬표에서 동작과 이름만: 후려치기(기본) · 세인트 실드(막기) · 실드 플래시(막을 때 기절) · 리제네레이션(회복) · 궁극기 심판의 날. 액티브(쏜 스매싱·엑소시즘·바운싱 실드·비터 실드·신성·홀리 크로스)는 다음 단계 */
-  var PAL = {"fr":[[0,0,34,66,16,63],[35,0,33,67,16,62],[69,0,33,68,16,62],[103,0,33,68,16,62],[137,0,34,66,16,63],[172,0,34,67,16,62],[207,0,34,68,16,62],[242,0,34,68,16,62],[277,0,36,67,23,63],[314,0,35,69,21,62],[350,0,34,69,21,62],[385,0,32,69,21,62],[418,0,35,68,23,63],[454,0,39,64,24,62],[0,70,42,64,25,62],[43,70,41,63,24,62],[85,70,37,68,25,63],[123,70,35,68,21,63],[159,70,36,67,19,63],[196,70,38,66,21,63],[235,70,37,67,25,63],[273,70,43,68,29,63],[317,70,47,66,30,63],[365,70,46,67,29,63],[412,70,31,67,20,62],[444,70,36,63,21,62],[0,139,38,62,21,61],[39,139,38,63,21,62],[78,139,33,63,20,62],[112,139,32,68,20,62],[145,139,32,69,21,62],[178,139,31,69,20,62],[210,139,34,65,18,62],[245,139,33,67,17,62],[279,139,33,69,17,62],[313,139,33,68,17,62],[347,139,34,65,18,62],[382,139,34,67,18,62],[417,139,34,69,18,62],[452,139,34,68,18,62],[0,209,34,65,16,62],[35,209,35,67,23,62],[71,209,33,69,24,64],[105,209,31,66,19,63],[137,209,34,69,18,64],[172,209,32,68,16,64],[205,209,31,81,15,77],[237,209,28,73,12,68],[266,209,34,75,12,67],[301,209,35,69,12,60],[337,209,34,69,15,63],[372,209,34,65,16,62],[407,209,36,68,25,62],[444,209,23,80,12,74],[468,209,40,82,11,75],[0,292,40,74,27,64],[41,292,34,72,19,61],[76,292,36,70,23,62],[113,292,35,67,23,62],[149,292,34,69,24,63],[184,292,26,79,15,73],[211,292,52,92,17,87],[264,292,62,69,46,61],[327,292,42,68,26,60],[370,292,44,68,29,62],[415,292,33,69,24,64],[449,292,33,66,21,62],[0,385,35,79,20,75],[36,385,42,100,19,99],[79,385,58,61,41,58],[138,385,37,68,20,58],[176,385,37,62,22,60],[214,385,31,66,19,63],[246,385,32,68,16,63],[279,385,31,85,16,79],[311,385,28,108,16,102],[340,385,34,65,22,57],[375,385,34,68,23,54],[410,385,34,67,19,60],[445,385,34,69,18,64],[480,385,31,66,19,63],[0,494,36,69,17,65],[37,494,38,69,15,65],[76,494,33,69,19,60],[110,494,41,56,30,44],[152,494,50,37,39,27],[203,494,57,25,46,17],[261,494,64,29,53,10],[326,494,65,35,55,8],[392,494,65,38,55,8]],"anim":{"walk":{"n":8,"f":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39]},"idle":[40,41,42,43,44],"atk":{"n":7,"hit":3,"f":[45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79]},"die":{"n":10,"f":[80,81,82,83,84,85,86,87,88,89]}}}, PAL_ID = 90;
-  var palType = function (D) { if (D.types[PAL_ID]) return D.types[PAL_ID]; var B = D.types[1], T = Object.create(Object.getPrototypeOf(B)); Object.keys(B).forEach(function (k) { T[k] = B[k]; }); T.id = PAL_ID; T.name = '성전사'; T.img = 'u/' + PAL_ID + '.png'; T.frames = PAL.fr; T.fr = PAL.fr; T.anim = PAL.anim; D.types[PAL_ID] = T; return T; };
   /* 마법궁수 (README 462, 2026-12-02 사용자 "이름을 마법궁수로, 고를 수 있는 특수 url, 기본 스킬만으로 진행"): Meshy 로 만든 모델을 sprite-tools/meshy_bake.py 로 구운 sim/u/98.png (걷기 8·서 있기·공격 7(놓는 순간 = 4번째)·쓰러짐 10).
      시험용 — 능력치·기본 공격의 틀은 도둑(55) 그대로, 스킬은 기본 공격(활 쏘기 = 단도 던지기의 값)과 축지법뿐이고 레벨업 카드·전직이 나오지 않는다(noCards). ?chars=1 의 고르는 화면에 나오고 ?hero=archer 면 바로 시작 */
   var ARC = {"fr":[[0,0,39,59,20,59],[40,0,42,59,20,59],[83,0,41,59,17,60],[125,0,40,59,16,60],[166,0,40,60,16,60],[207,0,39,61,19,60],[247,0,40,59,21,60],[288,0,40,60,20,60],[329,0,34,63,21,63],[364,0,35,62,19,62],[400,0,33,61,16,64],[434,0,33,62,16,65],[468,0,37,63,20,65],[0,64,29,63,15,64],[30,64,29,63,16,64],[60,64,32,63,19,64],[93,64,38,64,29,62],[132,64,31,63,21,63],[164,64,28,64,18,65],[193,64,32,65,21,65],[226,64,40,64,28,64],[267,64,32,65,21,64],[300,64,28,65,18,64],[329,64,29,64,20,63],[359,64,45,64,25,58],[405,64,38,65,19,59],[444,64,39,63,20,59],[0,130,38,66,20,59],[39,130,40,67,22,58],[80,130,37,67,20,59],[118,130,37,65,18,59],[156,130,39,63,20,59],[196,130,39,64,19,51],[236,130,43,62,23,51],[280,130,42,60,25,52],[323,130,40,60,24,51],[364,130,40,63,24,51],[405,130,39,63,20,52],[445,130,39,61,19,53],[0,198,40,62,20,52],[41,198,40,59,21,59],[82,198,32,59,16,60],[115,198,29,66,17,62],[145,198,32,67,15,60],[178,198,40,60,19,54],[219,198,39,77,18,77],[259,198,32,77,11,77],[292,198,32,76,11,76],[325,198,32,77,12,77],[358,198,36,70,16,70],[395,198,36,64,16,64],[432,198,32,63,11,63],[465,198,25,81,14,78],[0,280,22,82,13,79],[23,280,25,81,14,78],[49,280,26,81,16,78],[76,280,31,74,21,71],[108,280,27,69,17,66],[136,280,25,69,13,66],[162,280,38,76,30,71],[201,280,40,78,28,73],[242,280,40,76,28,71],[283,280,41,75,30,70],[325,280,41,69,30,64],[367,280,37,67,25,62],[405,280,38,68,21,63],[444,280,49,63,35,59],[0,363,50,66,35,62],[51,363,49,64,35,60],[101,363,49,63,34,59],[151,363,46,59,31,55],[198,363,39,58,25,54],[238,363,40,59,25,55],[279,363,39,61,21,50],[319,363,31,64,21,53],[351,363,32,62,21,51],[384,363,32,62,20,51],[417,363,36,61,20,50],[454,363,36,61,20,50],[0,430,32,61,21,50],[33,430,36,66,15,57],[70,430,35,67,14,58],[106,430,50,58,19,52],[157,430,47,58,14,55],[205,430,47,62,12,61],[253,430,47,66,11,65],[301,430,47,63,12,60],[349,430,55,51,13,43],[405,430,62,43,13,36],[0,498,60,48,16,43]],"anim":{"walk":{"n":8,"f":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39]},"idle":[40,41,42,43,44],"atk":{"n":7,"hit":3,"f":[45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79]},"die":{"n":10,"f":[80,81,82,83,84,85,86,87,88,89]}}}, ARC_ID = 98;
@@ -1075,14 +1059,13 @@
   var arc0Type = function (D) { return mkType(D, ARC0_ID, '궁수', ARC0, ARC02); };
   var lanType = function (D) { var T = mkType(D, LAN_ID, '마법창병', LAN, LAN2); if (!T.thrustA) { var m = LAN.anim.more['돌리기']; T.thrustA = T.anim.atk; T.spinA = { n: m.n, hit: m.hit != null ? m.hit : 3, f: m.f }; } return T; };   /* 공격 동작 둘: 찌르기(thrustA) · 돌리기(spinA) — 쓸 때마다 anim.atk 를 갈아 끼운다 (_lanPose) */
   var CHARS = { on: !/[?&]chars=0/.test(root.location.search),   /* 478번(2026-12-03 사용자 "캐릭터 선택 창까지 정식으로 배포하자"): 고르는 화면이 늘 뜬다(?chars=0 이면 예전처럼 바로 도둑) */ hero: (/[?&]hero=([a-z]+)/.exec(root.location.search) || [])[1] || null,
-    list: [{ k: 'thief', name: '도둑', unit: 55, col: '#9cc0ff', lines: ['단검을 던지는 날랜 도둑', '레벨 8에 대도의 길·무사의 길로 전직'] },   /* 성전사는 폐기 (2026-12-03 사용자 "성전사는 폐기하자. 고르는 화면에서도 없애줘") — 고르는 화면·?hero=paladin 에서 뺐다. 코드(_palStart·CLS.paladin·holy 스킬)와 그림 u/90.png 은 남아 있지만 들어갈 길이 없다 */ { k: 'archer', name: '궁수', unit: ARC0_ID, col: '#ff9db0', lines: ['활을 쏘는 궁수', '레벨 8에 마법궁수·마법창병으로 전직'] }] };
+    list: [{ k: 'thief', name: '도둑', unit: 55, col: '#9cc0ff', lines: ['단검을 던지는 날랜 도둑', '레벨 8에 대도의 길·무사의 길로 전직'] }, { k: 'archer', name: '궁수', unit: ARC0_ID, col: '#ff9db0', lines: ['활을 쏘는 궁수', '레벨 8에 마법궁수·마법창병으로 전직'] }] };
   var CLS = {
     /* lines = 전직 카드의 설명 — 짧고 쉬운 말로 세 줄(무엇을 하는 갈래인지 · 특징 · 궁극기). 2026-11-20 사용자 "사람이 읽기 쉬운 형태로 길지 않게". 자세한 수치는 스킬 칸을 꾹 눌러 본다 */
     venom: { name: '대도의 길', icon: 61, hp: 20, hpLv: 5, armor: 1.12,   /* 365번(2026-11-23 사용자 "대도의 생명력과 방어력을 무사보다 약하게"): 전직 때 체력 +50 → +hp, 레벨마다 체력 +6 → +hpLv, 받는 피해 × armor (무사는 +50 · +6 · ×0.92) */ drop: ['poison', 'gas'],   // 쓰로워는 물리 공격만 — 독 단도·유독가스를 못 쓴다 (2026-11-20 사용자 "쓰로워의 독 단도 제거, 물리 공격만으로 승부"). 출혈은 물리라 그대로
    // 이름 (2026-11-19 사용자): 베놈 쓰로워 → 쓰로워 · 사일런트 트래퍼 → 트래퍼 · 섀도우 인필트레이터 → 어쌔신
  col: '#ffcf7a', lines: ['단검을 가장 많이, 가장 넓게 던집니다', '맞은 적은 피를 흘리고 다팅 피버가 강해집니다', '궁극기: 무차별 난사 — 화면의 모든 적에게 단검을 퍼붓습니다'] },
     /* 전직은 두 갈래로 확정 (319번, 2026-11-20 사용자: "전직을 두 갈래로 확정. 네이밍은 대도의 길, 무사의 길. 기존의 함정 전문가 전직은 없애자"). 트래퍼의 정의는 CLS_OFF 로 옮겨 두었다 — 폭탄 던지기·독 폭탄·암흑 폭탄·폭탄 다발·폭탄 개미 코드는 남아 있지만 고를 수 없다 */
-    paladin: { name: '성전사', char: true, icon: 2, col: '#ffd35a', unit: PAL_ID, hp: 90, hpLv: 8, armor: 0.8, spd: 0.9, lines: ['방패와 도리깨를 든 단단한 전사'] },   /* char = 처음에 고르는 캐릭터 — 전직 카드에는 안 나온다. 전직 체력 +90, 레벨마다 +8, 받는 피해 ×0.8, 걸음 ×0.9 */
     shadow: { name: '무사의 길', icon: 80, col: '#c9a8ff', unit: 15, hp: q('bhp', 70), hpLv: q('bhplv', 8), lines: ['마법전사가 되어 칼로 가까이서 벱니다', '그림자에 숨었다가 적을 눌러 기습합니다', '궁극기 「천지파열무」: 대지를 갈라 화면의 모든 적을 칩니다', '한 명씩 베는 길 — 대도의 길보다 어렵습니다'] }
   };
   var CLS_OFF = {
@@ -1107,7 +1090,6 @@
     trapper: { name: '폭탄 개미', icon: 64, unit: 68, n: q('antn', 16), scale: 0.6, speed: 190, near: 460, fuse: 2.3, gap: 0.07, r: 86, mul: q('antmul', 2.8), stun: 1.1,   /* 314번(2026-11-20 사용자 "흑마술파의 개미를 크기를 줄여서 내보내는 쪽으로, 궁극기로, 여러 마리 내보내서 거의 맵 전체에 타격"): 독무(큰 독 구름 + 폭발 함정 여섯)를 대체.
          작은 개미 n 마리가 도둑 둘레에서 나와 화면의 적들에게 흩어져 달려가(서로 가장 멀리 떨어진 적들을 고른다 — 화면 전체에 퍼지게) 붙어 다니다가 fuse 초 뒤 차례로(gap) 터진다. 반경 r, 피해 mul, 맞은 적은 stun 초 굳는다(우두머리 제외). 적은 개미를 공격하지 않는다 */
       desc: function () { return '작은 폭탄 개미 ' + this.n + '마리가 화면의 적들에게 흩어져 달려가 ' + this.fuse + '초 뒤 터집니다 (반경 ' + this.r + ', 피해 ' + Math.round(this.mul * 100) + '%, ' + this.stun + '초 굳음).'; } },
-    paladin: { name: '심판의 날', icon: 2, n: q('judgen', 16), gap: 0.15, r: 62, mul: q('judgemul', 3.2), floorUnit: 54, floor: 0.45, desc: function () { return '하늘에서 빛의 기둥이 ' + this.n + '번 연달아 내리꽂혀, 맞은 자리 둘레의 적을 태웁니다.'; } },   /* 화면의 적을 하나씩 골라(안 맞은 적부터) gap 초마다 빛 기둥 — 둘레 r 안에 피해 = 공격력 × mul 과 흑기사 체력 × floor 중 큰 쪽 */
     shadow: { name: '천지파열무', icon: 41,
       art: function (ctx, x, y, w, h) {   /* 버튼 그림: X 자로 불을 뿜는 균열 (322번, 사용자 "천지파열무 스킬 버튼 아트를 X 자로 불 뿜는 그림으로") — 아이콘 시트에 없어 캔버스로 */
         var cx = x + w / 2, cy = y + h / 2, rx = w * 0.42, ry = h * 0.42, i, P2 = [[-1, -1], [1, 1], [1, -1], [-1, 1]], pass = [['rgba(255,60,10,.35)', w * 0.34], ['#ff5a14', w * 0.17], ['#ffb23c', w * 0.10], ['#1a0603', w * 0.045]];
@@ -1139,37 +1121,32 @@
   var GROW = { chest: { p: [0.5, 0.35], heal: 0.3 }, pasMax: 4, cardLv: q('cardlv', 2), clsFull: true, lvHeal: q('lvheal', 0.1),   /* 405번(사용자 "레벨업 회복 10%로"): 0.5 → 0.3(403번) → 0.1 */   /* 403번(2026-11-26 사용자 "렙업해서 회복하는 양을 30%로"): 0.5 → 0.3 */ ultPow: 1.5, ultCd: 0.75, item: { meat: q('meat', 0.032), magnet: 0.012, bomb: 0.008, pick: 44, max: 12, life: 45,   /* 327번: 아이템이 떨어지자마자 저절로 먹어지던 버그를 고친 뒤 — 이제 직접 주워야 하므로 나오는 확률을 1.6배쯤, 줍는 거리 26 → 44 */ heal: 0.3, bombR: 330, bombMul: 10 }, classLv: q('classlv', 8),   /* 470번(2026-12-03 사용자 "전직을 8레벨 때 하는 것으로 바꾸자. 모든 클래스 적용"): 10 → 8 */ clsUnit: 56, clsHp: 50, pickup: 64, gemSpeed: 330, hpLv: 6, heal: 30, trapR: 16, trapRx: 1.7, trapPlus: 3, bomb: { mul: q('bombmul', 0.6), r: 32, rLv: 3, speed: 0.5, sec: 1.1 },   /* 트래퍼의 기본 공격 = 폭탄 던지기 (309번, 2026-11-20 사용자 "기본 단도 공격보단 약하게, 대신 소범위 공격"): 단도 피해 × mul 을 맞은 자리 반경 r + rLv × 단계 안의 적 모두에게. 날아가는 속도 × speed(보이게), 던지는 간격 × sec */ critMax: 0.6, xpk: q('xpk', 0.33),   /* 0.6 × 0.7 — 한 판이 7분이 되어 같은 굴곡에서 같은 레벨이 나오게 */ need: function (lv) { return Math.max(2, Math.round((3 + lv * 2 + lv * lv * 0.12) * this.xpk)); }   /* 다음 레벨까지: 뒤로 갈수록 가파르게 (2026-11-19 사용자 요청 "레벨 올리기 조금 더 어렵게"). xpk = 곡선 배수 — 285번 공격력 너프(×0.47) 뒤 "경험치 곡선 완화"로 0.5 (레벨 10 에 18, 20 에 46, 30 에 86) */ };
   SurvivalGame.greenSheet = greenSheet; SurvivalGame.isPas = isPas; SurvivalGame.skArt = skArt; SurvivalGame.artOf = artOf; SurvivalGame.SK = SK; SurvivalGame.CLS = CLS; SurvivalGame.GROW = GROW; SurvivalGame.ULT = ULT;
 
-  P._palStart = function () {   /* 성전사: 처음부터 그 모습·그 스킬 (전직 없음). 궁극기는 45초 뒤부터 */
-    var D = this.D; palType(D); this._need([PAL_ID]); this.sk = { mace: 1, blink: 1, guard: 1 }; this.order = ['mace']; this.cls = 'paladin'; if (this._has(PAL_ID)) this._promote('paladin'); this.tm.ult = 45; this.banner = null;
-  };
   P._pickChar = function (k) { this.char = k; this._charChosen = true; this.reset(); };
   P._growReset = function () {
     var self = this, D = this.D;
     this.lv = 1; this.exp = 0; this.expNeed = GROW.need(1); this.pend = 0; this.cards = null; this.cardT = 0; this.cls = null;
     this.sk = { dagger: 1, blink: 1 }; this.mast = {}; this.order = ['dagger']; this.tm = {}; this.traps = []; this.zones = []; this.gems = []; this.queue = [];
     this.stealthUntil = 0; this.hasteUntil = 0; this.hasteV = 0; this.hide = null; this.hideT = 0; this.lastDir = [1, 0]; this.lastDown = null; this.fire = {}; this.press = null; this.info = null; this.infoT = 0; this.guide = !D._svGuideSeen && !/[?&](tut=0|ts=)/.test(root.location.search); this.guideT = 0; D._svGuideSeen = true;   // 시작 안내: 들어와서 처음 한 번 (다시 하기에는 안 뜬다, 봇·시험 주소는 건너뜀)
-    this.char = this.char || (CHARS.hero === 'archer' ? 'archer' : 'thief'); this.noCards = false; this.charPick = CHARS.on && !CHARS.hero && !this._charChosen ? { t: 0 } : null; this.pillars = []; this.regenAcc = 0;
+    this.char = this.char || (CHARS.hero === 'archer' ? 'archer' : 'thief'); this.noCards = false; this.charPick = CHARS.on && !CHARS.hero && !this._charChosen ? { t: 0 } : null; this.regenAcc = 0;
     this.ult = null;   // (281번의 "고급 스킬을 궁극기 칸에 올리기"는 뺐다 — 궁극기는 전직이 준다. this.ult 는 늘 null)
-    this.items = []; this.fans = []; this.lobs = []; this.lbombs = []; this.clones = []; this.cloneK = 0; this.ants = []; this.petals = []; this.waves = []; this.blades = []; this.stabs = []; this.dragon = null; this.dragLine = null; this.dragCast = null; this.dragSlash = null; this.aim2 = 0; this.fires = []; ULT2.shadow._D = this.D; this.zrun = null; this.A = null; this.rift = null; this.crazy = null; this.freezeUntil = 0; this.flashT = -9; this.awkSeen = {}; this.slashes = []; this.arcs = []; this.ghosts = []; this.puffs = []; this.bladeOn = false; this.pal1 = false;
+    this.items = []; this.fans = []; this.lobs = []; this.lbombs = []; this.clones = []; this.cloneK = 0; this.ants = []; this.petals = []; this.waves = []; this.blades = []; this.stabs = []; this.dragon = null; this.dragLine = null; this.dragCast = null; this.dragSlash = null; this.aim2 = 0; this.fires = []; ULT2.shadow._D = this.D; this.zrun = null; this.A = null; this.rift = null; this.crazy = null; this.freezeUntil = 0; this.flashT = -9; this.awkSeen = {}; this.slashes = []; this.arcs = []; this.ghosts = []; this.puffs = []; this.bladeOn = false;
     Object.keys(SK).forEach(function (k) { var s = SK[k]; [s.arm, s.boom, s.fx].forEach(function (a) { var d = a != null && D.data.fx.arms[a]; (d && d.sheets || []).forEach(function (n) { D._loadFxSheet(n); }); }); });
     [3, 38, 80, 62].forEach(function (a) { var d = D.data.fx.arms[a]; (d && d.sheets || []).forEach(function (n) { D._loadFxSheet(n); }); });
     var pre = /[?&]sk=([a-z,]+)/.exec(root.location.search); if (pre) pre[1].split(',').forEach(function (k) { if (SK[k]) { if (!self.sk[k] && SK[k].slot) self.order.push(k); self.sk[k] = q('sklv', 3); } });   // ?sk=fever,explo&sklv=5 : 시험용
     var pc0 = /[?&]cls=([a-z]+)/.exec(root.location.search); if (pc0 && CLS[pc0[1]] && !CLS[pc0[1]].of) { if (this._has(CLS[pc0[1]].unit || GROW.clsUnit)) this._promote(pc0[1]); else { this.cls = pc0[1]; if (this.cls === 'shadow') { this._toBlade(); } } }
     if (this.char !== 'archer' && this.D.rsMin) { this.D.rsMin = 0; this.D._resize(); }   /* 463번: 마법궁수가 아니면 캔버스 크기를 되돌린다 */
-    if (this.char === 'paladin') this._palStart();   /* 성전사로 시작 */ else if (this.char === 'archer') this._arcStart();   /* 마법궁수로 시작 (462번) */
+    if (this.char === 'archer') this._arcStart();   /* 마법궁수로 시작 (462번) */
   };
   /* 전직: 갈래를 정하고 도둑 → 대도로 모습이 바뀐다 (2026-11-19 사용자 요청). 공격력·방어력·걷는 속도·기본 공격(단도 던지기)은 원작 대도의 것, 최대 체력은 GROW.clsHp 만큼만 더한다(원작 차이 +130 을 다 주면 너무 단단하다) */
   P._promote = function (cls) {
     var D = this.D, h = this.hero, T2 = D.types[CLS[cls].unit || GROW.clsUnit]; this.cls = cls; if (CLS[cls].drop) { var selfP = this, back = 0; CLS[cls].drop.forEach(function (k) { if (!selfP.sk[k]) return; back += selfP.sk[k]; delete selfP.sk[k]; selfP.order = selfP.order.filter(function (o) { return o !== k; }); }); if (back) { this.pend += back; this._text(h.x, h.y - h.headY - 40, '안 쓰는 스킬 → 카드 +' + back, '#9cc0ff'); } if (cls === 'venom') this.zones = []; }   // CLS[].drop = 그 갈래가 못 쓰는 스킬 — 전직하면 사라지고 그 단계만큼 카드로 돌려받는다, 카드에도 안 나온다. 트래퍼: 다팅 피버·암살 스킬(기습·암살) 대신 함정을 3개씩 더 둔다 (2026-11-20 사용자 "트래퍼에게 암살 스킬 빼 줘, 대신 기본 함정이 3개씩 추가")   // 2026-11-19 사용자 "전직 후에 다팅 피버는 제거" (어쌔신은 검술로 바뀐다)
     if (CLS[cls].of === 'archer') this._arcPromoted(cls);
     if (cls === 'shadow') { this._toBlade(); if (!this.sk.shadow) { this.sk.shadow = 1; this.tm.shadow = 5; } if (this.order.indexOf('shadow') < 0) this.order.push('shadow');   /* 382번: 비켜 피하기를 전직 때 그냥 주던 것(2026-11-23)을 뺐다 — 피의 칼날과 둘 중 하나를 카드로 고르게 됐으므로(그냥 주면 피의 칼날이 영영 안 나온다) */ }   // 그림자 숨기는 어쌔신만 — 전직하면 생긴다 (2026-11-20 사용자)
-    if (cls === 'paladin' && this.pal1) return; if (cls === 'paladin') this.pal1 = true;   /* 성전사는 한 번만 */
     if (cls === 'trapper') { if (!this.sk.toxdag) this.sk.toxdag = 1; if (!this.sk.darkdag) this.sk.darkdag = 1; } if (!T2 || h.t === T2) return;
     if (this.tm.ult == null) this.tm.ult = 4;
     var sp0 = this.speed, mh = h.maxHp + (CLS[cls].hp != null ? CLS[cls].hp : GROW.clsHp), hp = h.hp + (CLS[cls].hp != null ? CLS[cls].hp : GROW.clsHp); var BT = CLS[cls].stat != null ? D.types[CLS[cls].stat] : null, bact, batk, bsp; if (BT) { h.setType(BT); D._applyType(h); bact = h.act; batk = h.t.atk; bsp = h.speedPx; }   // stat: 능력치·기본 공격은 이 유닛 것, 그림·동작만 unit 것
     h.setType(T2); D._applyType(h); if (BT) { h.act = Object.assign({}, bact); h.atkOv = batk; h.speedPx = bsp; h.imgKey = null; } h.maxHp = mh; h.hp = GROW.clsFull ? mh : Math.min(mh, hp);   /* 390번(2026-11-26 사용자 "전직하면 체력은 100%로 채워 줘") */ this.speed = h.speedPx * CFG.SPEED;
     // (트래퍼의 녹색 대도 그림 `recolor` 는 쓰지 않는다 — 환술사 그림을 그대로 쓴다)
-    if (cls === 'paladin') { this.speed = sp0 * CLS.paladin.spd; h.act = Object.assign({}, h.act, { k1: 8, arm: -5 }); }   /* 성전사: 걸음은 도둑의 0.9배(기사의 원래 걸음은 너무 느리다), 공격값의 레벨 계수는 다른 갈래와 같은 8 */
     if (cls === 'shadow') { this.speed = Math.max(this.speed, sp0); h.act = Object.assign({}, h.act, { k1: 8, arm: -5 }); }   // 마법전사: 걸음은 느리므로 전직 전 속도를 지키고, 공격값의 레벨 계수(원작 16)는 다른 갈래와 같은 8 로(아니면 후반에 두 배로 세진다). arm −5 = 베기 타격 표시용 (−1 은 폭발·출혈과 겹친다)
     this._fx(h.x, h.y - 8, 3); this.ringT = D.time; this.ringN = 12; this.ringA = 0;
     this.tm.ult = 4; this.banner = { s: '궁극기 「' + ULT[cls].name + '」 — 오른쪽 아래 칸', t0: D.time + 0.8, col: CLS[cls].col };
@@ -1180,7 +1157,7 @@
   P._pv = function (k) { var l = this.sk[k]; return (l ? SK[k].v(l) : 0) + (k === 'haste' ? this._mv('spd') : 0); };   // 패시브 값 (없으면 0) — 전문 도구에는 숙련 '손놀림'이 더해진다
   P._mv = function (k) { return ((this.mast && this.mast[k]) || 0) * MAST[k].v; };   // 숙련 카드 값 (쌓인 수 × v)
   P._awk = function (k) { var a = SK[k].awk; return !!(a && this.sk[k] >= 5 && !(a.not && a.not.indexOf(this.cls) >= 0)); };   /* awk.not = 그 갈래에는 각성이 없다 (448번 함정 포탑 — 무사의 검기 확장에는 없음) */   /* 404번(2026-11-26 사용자 "스킬 각성의 필요조건이 왜 필요한 패시브가 있는 조건이지? 그런 조건 없애 줘"): 5단계 + 짝 패시브 → **5단계면 각성**. awk.pas 는 이제 쓰지 않는다(정의에는 남아 있다) */
-  P._base = function () { return this.D.rules.attackValue(this.hero) * (1 + this._pv('power') + this._mv('dmg')) * (this.cls === 'shadow' ? CFG.BLADE.atk : this.cls === 'paladin' ? CFG.MACE.atk : 1); };
+  P._base = function () { return this.D.rules.attackValue(this.hero) * (1 + this._pv('power') + this._mv('dmg')) * (this.cls === 'shadow' ? CFG.BLADE.atk : 1); };
   P._text = function (x, y, s, col) { this.texts.push({ x: x, y: y, s: s, t0: this.D.time, col: col }); };
   /* 체력 회복 (446번, 2026-12-01 사용자 "체력 회복(먹거나, 피흡) 시 체력 회복했다는 연출(+숫자)"): 모든 회복이 여기를 지난다. 실제로 오른 양만 세고, 숫자는 모아 두었다가 0.45초에 한 번 '+N'(연두) — 흡혈처럼 때릴 때마다 조금씩 오르는 것이 화면을 덮지 않게. quiet = 숫자를 띄우지 않는다(해독처럼 늘 조금씩 오르는 것) */
   P._heal = function (v, quiet) { var h = this.hero; if (!(v > 0) || this.over || h.state === 'dead' || h.hp <= 0) return 0; var g = Math.min(v, h.maxHp - h.hp); if (g <= 0) return 0; h.hp += g; if (!quiet) this.healAcc = (this.healAcc || 0) + g; return g; };
@@ -1205,9 +1182,9 @@
     Object.keys(SK).forEach(function (k) { var s = SK[k], l = self._lvOf(k); if (l >= 5 || s.off) return;
       if (self.char === 'archer' ? !(s.ch || k === 'blink' || k === 'power' || k === 'regen' || k === 'sense') : s.ch) return;   /* 궁수 계열은 제 스킬과 축지법·공용 패시브 셋만, 다른 캐릭터에게는 궁수 스킬이 안 나온다 (464번) */
       if (s.only && self.cls !== s.only) return; if (k === 'fever' && self.cls && self.cls !== 'venom') return; if (self.cls && CLS[self.cls].drop && CLS[self.cls].drop.indexOf(k) >= 0) return;   // 갈래가 못 쓰는 스킬 (CLS[].drop)   // 다팅 피버는 전직 전에만   // 갈래 전용 (트래퍼의 독 묻힌 단도·폭발 단도)
-      if (s.tree === 'blade' ? self.cls !== 'shadow' : (self.cls === 'shadow' && s.tree !== 'pas' && k !== 'blink' && k !== 'shadow')) return; if (s.tree === 'holy' ? self.cls !== 'paladin' : (self.cls === 'paladin' && s.tree !== 'pas' && k !== 'blink')) return; if (self.cls === 'paladin' && (k === 'sense' || k === 'regen')) return;   /* 446번: 해독은 리제네레이션과 같은 효과라 성전사에게서 뺀다 */   /* 성전사: 신성·패시브·축지법만 (회피 패시브 '감지'는 막기와 겹쳐 뺀다) */   // 그림자 검술은 섀도우만, 섀도우는 칼 스킬이 검술뿐
+      if (s.tree === 'blade' ? self.cls !== 'shadow' : (self.cls === 'shadow' && s.tree !== 'pas' && k !== 'blink' && k !== 'shadow')) return;   // 그림자 검술은 섀도우만, 섀도우는 칼 스킬이 검술뿐
       if (!l && s.slot && used >= CFG.SLOTS) return; if (!l && s.need === 'trap' && !hasTrap) return; if (!l && s.tree === 'pas' && npas >= (self.char === 'archer' ? AR.pas : GROW.pasMax)) return; if (!l && NOSK.indexOf(k) >= 0) return;   /* ?nosk=mimic,… : 그 스킬을 카드에서 뺀다 (봇 전후 비교용) */ if (!l && s.not && self.sk[s.not]) return;   /* 둘 중 하나만 (피의 칼날 ↔ 비켜 피하기) */
-      var clsTree = self.cls === 'venom' ? 'throw' : self.cls === 'trapper' ? 'trap' : self.cls === 'shadow' ? 'blade' : self.cls === 'paladin' ? 'holy' : self.cls === 'marcher' ? 'marc' : self.cls === 'lancer' ? 'lance' : null;
+      var clsTree = self.cls === 'venom' ? 'throw' : self.cls === 'trapper' ? 'trap' : self.cls === 'shadow' ? 'blade' : self.cls === 'marcher' ? 'marc' : self.cls === 'lancer' ? 'lance' : null;
       pool.push({ k: k, w: (s.tree === clsTree ? 2 : 1) * (l ? 1.3 : 1) }); });
     if (pool.length < 3) Object.keys(MAST).forEach(function (k) { if ((self.mast[k] || 0) < MAST[k].max) pool.push({ m: k, w: 1 }); });   // 스킬이 거의 다 찼으면 숙련 카드(되풀이해 쌓는 능력치)로 채운다 (343번)
     while (out.length < 3 && pool.length) { var tw = pool.reduce(function (a, b) { return a + b.w; }, 0), r = rng.next() * tw, i = 0; while (i < pool.length - 1 && r >= pool[i].w) { r -= pool[i].w; i++; } out.push(pool[i].m ? { m: pool[i].m } : { k: pool[i].k }); pool.splice(i, 1); }
@@ -1260,7 +1237,7 @@
   };
   P._drawChars = function () {   /* 캐릭터 고르는 화면 (주소에 ?chars=1 이 있을 때만) — 칸마다 서 있는 모습·이름·한두 줄 */
     var D = this.D, ctx = D.ctx, W = D.W, H = D.H, L = CHARS.list, bw = Math.min(160, Math.floor((W - 40) / L.length)), bh = 230, x0 = Math.round((W - bw * L.length - 12 * (L.length - 1)) / 2), y0 = Math.round(H * 0.3), i;
-    palType(D); arc0Type(D); this._need([PAL_ID, ARC0_ID]); ctx.fillStyle = 'rgba(4,6,10,.8)'; ctx.fillRect(0, 0, W, H); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = 'bold 20px sans-serif'; ctx.fillStyle = '#ffe9b0'; ctx.fillText('캐릭터 선택', W / 2, y0 - 34);
+    arc0Type(D); this._need([ARC0_ID]); ctx.fillStyle = 'rgba(4,6,10,.8)'; ctx.fillRect(0, 0, W, H); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = 'bold 20px sans-serif'; ctx.fillStyle = '#ffe9b0'; ctx.fillText('캐릭터 선택', W / 2, y0 - 34);
     this.charBtns = [];
     for (i = 0; i < L.length; i++) { var c = L[i], bx = x0 + i * (bw + 12), t = D.types[c.unit], im = D.assets.img['u' + c.unit], f = t && t.frames[t.anim.idle[3]]; this.charBtns.push({ x: bx, y: y0, w: bw, h: bh, k: c.k }); D._plate(bx, y0, bw, bh, 7, false);
       if (f && im && im.complete && im.naturalWidth) { var sm = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false; ctx.save(); ctx.translate(bx + bw / 2, y0 + 112); ctx.scale(1.5, 1.5); ctx.drawImage(im, f[0], f[1], f[2], f[3], -f[4], -f[5], f[2], f[3]); ctx.restore(); ctx.imageSmoothingEnabled = sm; }
@@ -1383,15 +1360,6 @@
   };
   /* ───────── 그림자 검술 (섀도우 인필트레이터) ───────── */
   /* 기본 공격: 베기가 닿는 거리 안에 적이 있으면 그쪽 반원을 벤다 (간격은 단도 던지기와 같은 식) */
-  P._maceAtk = function () {   /* 성전사의 후려치기: 가장 가까운 적 쪽으로 도리깨를 휘둘러, 그 앞 부채꼴의 적 n 명까지(가까운 순) — 휘두르고 swing 초 뒤에 맞는다 */
-    var D = this.D, h = this.hero, T = D.time, M = CFG.MACE, l = this.sk.mace || 1, self = this; if (this.atkCd > 0) return;
-    var near = this._nearest(1, M.melee, null)[0]; if (!near) return;
-    this.atkCd = Math.max(CFG.ATK.min, CFG.ATK.sec - CFG.ATK.lv * (this.lv - 1)) * SK.mace.sec(l) * (1 - this._pv('haste')) * M.spd;
-    var tx = near.x - h.x, ty = near.y - h.y, ang = Math.atan2(ty, tx); D._faceVec(h, tx, ty, true); this.aimUntil = T + h.t.anim.atk.n / (D.rules.tps * CFG.ATK.anim) + 0.05; h.state = 'attack'; h.at = 0; D._play(h.act.snd, 0.3);
-    this.queue.push({ at: T + M.swing, fn: function () { if (self.over) return; var F = self.foes, L = [], i, b = self._base() * SK.mace.dmg(l);
-      for (i = 0; i < F.length; i++) { var u = F[i]; if (u.state === 'dead') continue; var dx = u.x - h.x, dy = u.y - h.y, d = Math.hypot(dx, dy); if (d > M.melee + 10) continue; if (d > 16) { var da = Math.abs(Math.atan2(dy, dx) - ang); if (da > Math.PI) da = 2 * Math.PI - da; if (da > M.arc) continue; } L.push([d, u]); }
-      L.sort(function (p, q2) { return p[0] - q2[0]; }); if (L.length) self._pickDrop(L[0][1].x, L[0][1].y); L.slice(0, SK.mace.n(l)).forEach(function (e) { var u = e[1], kx = u.x - h.x, ky = u.y - h.y, kl = Math.hypot(kx, ky) || 1; if (!u.boss) { u.x += kx / kl * M.push; u.y += ky / kl * M.push; } self._hitFoe(u, b, -5, 1.3); self.bursts.push({ x: u.x, y: u.y - u.headY * 0.5, t0: self.D.time, a: Math.atan2(ky, kx), k: 'n', life: 0.2, sc: 1.3 }); }); } });
-  };
   P._bladeAtk = function () {
     var D = this.D, h = this.hero, T = D.time, l = this.sk.slash || 1; if (this.atkCd > 0 || this._casting()) return;   /* 궁극기 시전 중에는 베지 않는다 (378번) */
     var near = this._nearest(1, CFG.BLADE.melee, null)[0]; if (!near) return;
@@ -1478,9 +1446,6 @@
     var DGd = this.dragon; if (DGd) { var du2 = DGd.u, df2 = du2.t.frames[du2.frameIndex(D.rules.tps)], dim = D.assets.get('u' + du2.t.id), dk2 = Math.min(1, DGd.go / 60, (ULT2.shadow.range - DGd.go) / 90 + 0.1), dsc = ULT2.shadow.scale;   /* 붉은 용 (거울전쟁 드래곤 그림) + 뒤따르는 불빛 */
       ctx.save(); ctx.globalCompositeOperation = 'lighter'; var dgl = ctx.createRadialGradient(DGd.x, DGd.y - 40, 6, DGd.x, DGd.y - 40, 100); dgl.addColorStop(0, 'rgba(255,120,40,' + (0.45 * dk2).toFixed(3) + ')'); dgl.addColorStop(1, 'rgba(255,60,10,0)'); ctx.fillStyle = dgl; ctx.beginPath(); ctx.arc(DGd.x, DGd.y - 40, 100, 0, 6.3); ctx.fill(); ctx.restore();
       if (df2 && dim && dim.naturalWidth) { ctx.save(); ctx.translate(DGd.x, DGd.y + 30); ctx.scale(du2.mir ? -dsc : dsc, dsc); ctx.globalAlpha = Math.max(0, dk2); ctx.drawImage(dim, df2[0], df2[1], df2[2], df2[3], -df2[4], -df2[5], df2[2], df2[3]); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.35 * Math.max(0, dk2); ctx.drawImage(dim, df2[0], df2[1], df2[2], df2[3], -df2[4], -df2[5], df2[2], df2[3]); ctx.restore(); } }
-    for (i = 0; i < this.pillars.length; i++) { var pl2 = this.pillars[i], pq = (T - pl2.t0) / 0.5, pa = Math.max(0, 1 - pq), pw2 = 20 * (1 - 0.5 * pq); ctx.save(); ctx.globalCompositeOperation = 'lighter';   /* 심판의 날: 하늘에서 내리꽂히는 빛 기둥 + 바닥의 빛 */
-      var pg2 = ctx.createLinearGradient(pl2.x - pw2, 0, pl2.x + pw2, 0); pg2.addColorStop(0, 'rgba(255,220,120,0)'); pg2.addColorStop(0.5, 'rgba(255,250,220,' + (0.9 * pa).toFixed(3) + ')'); pg2.addColorStop(1, 'rgba(255,220,120,0)'); ctx.fillStyle = pg2; ctx.fillRect(pl2.x - pw2, pl2.y - 420, pw2 * 2, 420);
-      var pg3 = ctx.createRadialGradient(pl2.x, pl2.y, 2, pl2.x, pl2.y, 70); pg3.addColorStop(0, 'rgba(255,245,200,' + (0.8 * pa).toFixed(3) + ')'); pg3.addColorStop(1, 'rgba(255,200,80,0)'); ctx.translate(pl2.x, pl2.y); ctx.scale(1, 0.55); ctx.translate(-pl2.x, -pl2.y); ctx.fillStyle = pg3; ctx.beginPath(); ctx.arc(pl2.x, pl2.y, 70, 0, 6.3); ctx.fill(); ctx.restore(); }
     for (i = this.stabs.length - 1; i >= 0; i--) { var sb = this.stabs[i], sq = 1 - (D.time - sb.t0) / 0.18; if (sq <= 0) { this.stabs.splice(i, 1); continue; }   /* 환영검이 꿰뚫는 순간: 적을 지나 뒤로 길게 빠지는 빛줄기 (푸른 빛 + 흰 속) */
       var sx0 = sb.x - sb.vx * (sb.len || 22), sy0 = sb.y - sb.vy * (sb.len || 22), sfw = sb.rgb ? 6 : 30 + 26 * (1 - sq), sx1 = sb.x + sb.vx * sfw, sy1 = sb.y + sb.vy * sfw; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
       var sgd = ctx.createLinearGradient(sx0, sy0, sx1, sy1); var srg = sb.rgb || '150,205,255'; sgd.addColorStop(0, 'rgba(' + srg + ',0)'); sgd.addColorStop(sb.rgb ? 0.7 : 0.45, 'rgba(' + srg + ',' + ((sb.rgb ? 0.6 : 0.85) * sq).toFixed(3) + ')'); sgd.addColorStop(1, 'rgba(' + srg + ',0)'); ctx.strokeStyle = sgd; ctx.lineWidth = (sb.rgb ? 4 : 8) * sq + 1; ctx.beginPath(); ctx.moveTo(sx0, sy0); ctx.lineTo(sx1, sy1); ctx.stroke();
@@ -1516,8 +1481,8 @@
       if (self.ult === key) { if (!self.fire[key]) { tm[key] = 0; return false; } self.fire[key] = false; }   // 궁극기 칸에 올린 스킬: 준비된 채로 누르기를 기다린다
       return true; };
     if (tm.blink > 0) tm.blink -= dt; if (tm.ult > 0) tm.ult -= dt; if (tm.ult2 > 0) tm.ult2 -= dt; this._dragonStep(dt);
-    var rgv0 = this.cls === 'paladin' ? (this._lvOf('pregen') ? SK.pregen.v(this._lvOf('pregen')) : 0) : this._pv('regen'); if (rgv0 && h.hp > 0 && h.hp < h.maxHp) this._heal(h.maxHp * rgv0 * dt, true);   /* 해독(모두)·리제네레이션(성전사): 초당 최대 체력의 v — 446번(사용자 "대도의 유지력", 안 B): 해독은 초당 0.5~2.5 고정이라 후반(체력 400대)에는 초당 0.6% 쯤으로 거의 의미가 없었다 → 성전사의 리제네레이션과 같은 0.4~1.2%. 숫자는 띄우지 않는다(늘 조금씩 오른다) */
-    if (this.pillars.length) this.pillars = this.pillars.filter(function (pl) { return T - pl.t0 < 0.5; });
+    var rgv0 = this._pv('regen'); if (rgv0 && h.hp > 0 && h.hp < h.maxHp) this._heal(h.maxHp * rgv0 * dt, true);   /* 해독: 초당 최대 체력의 v — 446번(사용자 "대도의 유지력", 안 B): 해독은 초당 0.5~2.5 고정이라 후반(체력 400대)에는 초당 0.6% 쯤으로 거의 의미가 없었다 → 성전사의 리제네레이션과 같은 0.4~1.2%. 숫자는 띄우지 않는다(늘 조금씩 오른다) */
+    
     var HS = 1 - this._pv('haste'), RC = 1 + this._pv('reach'), LS = 1 + this._pv('last');   // 패시브: 대기 배수 · 범위 배수 · 지속 배수
     var CD = function (key, lv) { return SK[key].cd(lv) * HS * (self.ult === key ? GROW.ultCd : 1); }, UP = function (key) { return self.ult === key ? GROW.ultPow : 1; };   // 궁극기 칸: 대기 −25%, 위력 ×1.5
     if (this.char === 'archer') this._arcStep(dt, due, HS);   /* 궁수 계열의 스킬 (464번) */
@@ -1723,12 +1688,6 @@
     var self = this, D = this.D, T = D.time, h = this.hero, F = this.foes, U = ULT[this.cls], k; if (!U || this.tm.ult > 0 || this.over || this.cards || this.info || this._casting()) return;   /* 투룡의 기를 모으는 중에 첫째 궁극기를 겹쳐 쓰지 못한다 (378번) */
     this.tm.ult = ULT.cd * (1 - this._pv('haste')); if (this.bossF) this._bossClear();   /* 보스전: 궁극기는 화면의 탄을 지운다 */ this._text(h.x, h.y - h.headY - 24, U.name, CLS[this.cls].col); this.flashT = T - 0.18; D._play(5064, 0.7);
     if (CLS[this.cls].of === 'archer') { this._arcUlt(); return; }   /* 화염 폭우 · 가디언 포스트 (464번) */
-    if (this.cls === 'paladin') {   /* 심판의 날: 화면의 적을 하나씩 골라(안 맞은 적부터, 없으면 아무나) gap 초마다 빛 기둥 — 둘레 r 안의 적에게 피해 */
-      var struck = {}, kfp = D.types[U.floorUnit]; for (k = 0; k < U.n; k++) (function (k) { self.queue.push({ at: T + 0.25 + k * U.gap, fn: function () { if (self.over) return; var T4 = self.D.time, hh = self.hero, C = self.foes.filter(function (u) { return u.state !== 'dead' && Math.hypot(u.x - hh.x, u.y - hh.y) < 420; }), N = C.filter(function (u) { return !struck[u.uid]; }), P4 = N.length ? N : C, tg = P4[Math.floor(self.D.rng.next() * P4.length)], px, py;
-        if (tg) { px = tg.x; py = tg.y; struck[tg.uid] = 1; } else { var ra = self.D.rng.next() * 6.2832, rr = 60 + self.D.rng.next() * 200; px = hh.x + Math.cos(ra) * rr; py = hh.y + Math.sin(ra) * rr * 0.7; }
-        self.pillars.push({ x: px, y: py, t0: T4 }); self._fx(px, py - 8, SK.explo.boom); var pe = self.effects[self.effects.length - 1]; if (pe) { pe.sc = 0.6; pe.al = 0.8; } if (k % 3 === 0) self.D._play(5012, 0.4);
-        var dmgp = Math.max(self._base() * U.mul, kfp ? kfp.hp * CFG.FOE.hp * self._hpK() * U.floor : 0); self.foes.forEach(function (u) { if (u.state === 'dead' || Math.hypot(u.x - px, (u.y - py) / 0.62) > U.r) return; self._hitFoe(u, dmgp, -1); }); } }); })(k);
-      return; }
     if (this.cls === 'venom') {   // 크레이지 샷: 도둑이 몸이 흐려질 만큼 빠르게 던진다 — 화면의 적을 섞은 차례대로, 적이 없으면 아무 쪽으로나 (끝날 때까지 쉬지 않는다)
       var sec = U.secOf(this.lv), G0 = T + U.charge, CZ = this.crazy = { t0: T, go: G0, until: G0 + sec, bag: [], imgs: [], a: 0, hits: [] }; this.invUntil = Math.max(this.invUntil, G0 + sec + U.tail + 0.3);   // 쓰는 동안 무적 (343번, 사용자 "궁극기 쓸 때는 무적" — 천지파열무와 같은 방식)
       /* 445번(2026-12-01 사용자 "대도의 궁극기: 적들이 멈추는데 멈추지 말고 그대로 진행, 대신 회피율 100%"): 343번의 '모든 적 정지'(freezeUntil)를 뺐다 — 적은 그대로 움직이고, 도둑은 쓰는 동안(invUntil) 모든 공격을 회피한다(_hitHero 가 '회피'를 띄운다). 피해는 여전히 끝난 뒤 한꺼번에 */
