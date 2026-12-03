@@ -1324,7 +1324,7 @@
   /* ───────────────────────── 5. update ───────────────────────── */
   /* 게임 버전 — 화면 왼쪽 위 구석에 작고 흐리게 (처음엔 오른쪽 아래였는데 사용자 "버튼이랑 겹침, 좌측 상단에" — 2026-11-20) (2026-11-20 사용자: "게임 우측하단에 작게 버전을, 게임플레이 방해 안 되게. 현재는 0.2.0"). 모든 화면(로딩·모드 선택·디펜스·서바이벌)에 같은 자리.
      배포할 때 올린다. 순위용 VER(defense-rank.js, README 번호)과는 별개 */
-  var GAME_VER = '1.2.29'; DefenseGame.GAME_VER = GAME_VER;   /* 순위에 올릴 때 그 판의 버전으로 함께 보낸다 (defense-rank.js) */
+  var GAME_VER = '1.2.30'; DefenseGame.GAME_VER = GAME_VER;   /* 순위에 올릴 때 그 판의 버전으로 함께 보낸다 (defense-rank.js) */
   var BGM_VOL = (function () { var m = /[?&]bgmvol=([0-9.]+)/.exec(root.location.search); return m ? Math.min(1, +m[1]) : 0.22; })();   /* 배경음 크기: 효과음(전체 0.6 × 소리마다 0.3~0.9 = 0.18~0.54)보다 살짝 낮게. 전에는 0.5 */
   P._drawVer = function () { var ctx = this.ctx; ctx.save(); ctx.setTransform(this.rs, 0, 0, this.rs, 0, 0); ctx.globalAlpha = 0.4; ctx.font = '8px sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillStyle = '#000'; ctx.fillText('v' + GAME_VER, 3.5, 2.5); ctx.fillStyle = '#fff'; ctx.fillText('v' + GAME_VER, 3, 2); ctx.restore(); };
   P._frame = function (ts) { this._musicBtnSync();
@@ -3706,7 +3706,8 @@
   P._musicBtnSync = function () { var b = this.musicBtn; if (!b) return; var show = this.screen === 'title' && this.titleSeen && (!this.sub || !!this.sub.charPick) && !this.rankOpen;
     if (!show) { if (this._musicShown) { b.style.display = 'none'; this._musicShown = false; } return; }
     var r = this.cv.getBoundingClientRect(), k = Math.round(r.right) + ',' + Math.round(r.top); if (k !== this._musicAt || !this._musicShown) { this._musicAt = k; b.style.left = Math.round(r.right - 28) + 'px'; b.style.top = Math.round(r.top + 6) + 'px'; b.style.display = 'block'; this._musicShown = true; } };
-  P.toggleSound = function () { this.soundOn = !this.soundOn; this.sfx.on = this.soundOn; if (this.bgm.on !== this.soundOn && (this.screen !== 'title' || this.sub)) this.bgm.toggle(); };   // this.sub = 서바이벌 중 (screen 은 'title' 그대로라 배경음이 안 꺼졌다 — 2026-11-19 사용자 지적)
+  P.toggleSound = function () { this.soundOn = !this.soundOn; this.sfx.on = this.soundOn;
+    if (this.soundOn && this.musicOff) { this.musicOff = false; this.bgm.setMuted(false); try { root.localStorage.setItem('mwdef.music', '1'); } catch (e) {} this._musicBtnPaint(); }   /* 527번(2026-12-03 사용자 "게임 들어가기 전 음악을 끄면, 인게임 메뉴에서 켜도 배경음 안 나오는 버그"): 판 안에는 음악 단추가 없어 소리를 켜도 음악만 끈 상태(bgm.muted)가 풀리지 않았다 → 소리를 켜면 음악 끄기도 푼다 */ if (this.bgm.on !== this.soundOn && (this.screen !== 'title' || this.sub)) this.bgm.toggle(); };   // this.sub = 서바이벌 중 (screen 은 'title' 그대로라 배경음이 안 꺼졌다 — 2026-11-19 사용자 지적)
 
   /* 단축키 (PC): 1~7 소환, Q·W·E·R 탭, A·S·D 보이는 스킬 칸, Z·X 스킬 칸 넘기기, ←·→ 카메라, M 소리, 스페이스·엔터 시작/다시 하기 */
   P._bind = function () {
