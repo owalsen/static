@@ -427,13 +427,14 @@
         if (wd > 6) { var ws = Math.min(wd, u.speedPx * 0.7 * dt * (u.slowUntil > T ? SK.mouse.slow : 1)); u.x += wx / wd * ws; u.y += wy / wd * ws; u.state = 'move'; u.walkT += dt; D._faceVec(u, wx, wy); }
         else { var wa = rng.next() * 6.2832; u.hx = this.hideX + Math.cos(wa) * (20 + rng.next() * 50); u.hy = this.hideY + Math.sin(wa) * (20 + rng.next() * 50); u.state = 'idle'; }
         continue; }
-      if (u.boom) { if (d <= CFG.BOOM.touch) { this._fx(u.x, u.y - 10, u.boom.arm); D._play(u.boom.snd, 0.5); u.act = u.boom; if (d <= CFG.BOOM.radius) this._hitHero(R.attackValue(u)); u.state = 'dead'; u.deadT = 9; u.fade = 1; this.kills++; this._drop(u); continue; } }
+      var DQ = null, onD = false; if (this.decoys.length && !u.boss) { for (j = 0; j < this.decoys.length; j++) { var dq = this.decoys[j], dqd = Math.hypot(dq.x - u.x, (dq.y - u.y) / 0.62); if (dqd <= dq.lure && (!DQ || dqd < DQ.dd)) { DQ = dq; dq.dd = dqd; } } onD = !!DQ; } if (onD) { dx = DQ.x - u.x; dy = DQ.y - u.y; d = Math.hypot(dx, dy) || 1; }   /* 디코이(486번): 미끼 둘레의 적은 미끼를 쫓고 미끼를 때린다 */
+      if (u.boom) { if (d <= CFG.BOOM.touch) { this._fx(u.x, u.y - 10, u.boom.arm); D._play(u.boom.snd, 0.5); u.act = u.boom; if (d <= CFG.BOOM.radius) { if (onD) DQ.hp -= R.attackValue(u); else this._hitHero(R.attackValue(u)); } u.state = 'dead'; u.deadT = 9; u.fade = 1; this.kills++; this._drop(u); continue; } }
       if (u.state === 'attack') {
         var A = u.t.anim.atk, n = A ? A.n : 6, hitAt = A && A.hit != null ? A.hit : Math.floor(n * 0.6); var BK = u.mini ? CFG.BOSS.mini : CFG.BOSS; u.at += dt * R.tps * (u.boss ? BK.swing : 1) * RG;
         if (u.boss && BK.lunge && !u.ranged && !u.hitDone && d > 20) { var lg2 = Math.min(d - 18, u.speedPx * BK.lunge * dt); u.x += dx / d * lg2; u.y += dy / d * lg2; }   /* 우두머리는 휘두르며 파고든다 — 걸어서 벗어나기 어렵게 */
         if (!u.hitDone && u.at >= hitAt) { u.hitDone = true;
           if (u.ranged) { var def = D.data.fx.arms[u.act.arm]; var sv = CFG.FOE.shot * (CFG.SHOT.v[this.wave] || 1); this.shots.push({ x: u.x, y: u.y - u.headY * 0.6, vx: dx / d * sv, vy: (dy + h.headY * 0.5 - u.headY * 0.6) / d * sv, dmg: this._foeDmg(u) * (CFG.SHOT.k[this.wave] || 1), arm: u.act.arm, def: def, foe: true, t0: T, life: (u.reach + 60) / sv }); }
-          else if (d <= u.reach * (u.boss ? BK.hitReach : 1.5)) this._hitHero(this._foeDmg(u) * (u.mini ? CFG.MINI.dmg : u.boss ? CFG.BOSS.dmg : 1)); }   // 휘두르는 사이에 벗어나면 빗나간다
+          else if (d <= u.reach * (u.boss ? BK.hitReach : 1.5)) { if (onD) { DQ.hp -= this._foeDmg(u); DQ.hitT = T; } else this._hitHero(this._foeDmg(u) * (u.mini ? CFG.MINI.dmg : u.boss ? CFG.BOSS.dmg : 1)); } }   // 휘두르는 사이에 벗어나면 빗나간다
         if (u.at >= n) { u.state = 'idle'; u.cd = R.cooldown(u, rng) * (u.boss ? BK.cdK : 1) / RG; }
         continue; }
       if (u.cd > 0) u.cd -= dt;
@@ -442,7 +443,7 @@
       if (u.sup && d <= u.keep) { D._faceVec(u, dx, dy); u.state = 'idle'; }   // 치유형·소환형: 단도 사거리 밖에 서 있는다
       else if (d <= u.reach * (u.boss && !u.ranged ? (u.mini ? CFG.BOSS.mini.reach : CFG.BOSS.reach) : 1) && u.act) { D._faceVec(u, dx, dy); if (u.cd <= 0 && !resting) { u.state = 'attack'; u.at = 0; u.hitDone = false; } else u.state = 'idle'; }
       else { var sp = u.speedPx * RG * dt * (u.slowUntil > T ? SK.mouse.slow : 1) * (resting ? BP.restSpd : 1); u.x += dx / d * sp; u.y += dy / d * sp; u.state = 'move'; u.walkT += dt; D._faceVec(u, dx, dy); }
-      if (d < CFG.FOE.body) { u.x = h.x - dx / d * CFG.FOE.body; u.y = h.y - dy / d * CFG.FOE.body; }   // 도둑 몸 위로 겹쳐 올라서지 않는다 (밀려 들어온 적은 둘레로)
+      if (d < CFG.FOE.body) { u.x = (onD ? DQ.x : h.x) - dx / d * CFG.FOE.body; u.y = (onD ? DQ.y : h.y) - dy / d * CFG.FOE.body; }   // 도둑 몸 위로 겹쳐 올라서지 않는다 (밀려 들어온 적은 둘레로)
       // 밀어내기: 둘레 9칸의 적과 SEP 보다 가까우면 반씩 벌린다
       var cx = Math.floor(u.x / CS), cy = Math.floor(u.y / CS), a, b;
       for (a = cx - 1; a <= cx + 1; a++) for (b = cy - 1; b <= cy + 1; b++) { var L = G[a + ',' + b]; if (!L) continue;
@@ -717,7 +718,7 @@
   P._revive = function () {
     if (!this._canRevive()) return; var D = this.D, T = D.time, h = this.hero, RG = CFG.RAGE, st = this._rageSt(), boss = !!this.bossF;
     this.revived = true; this.over = null; this.overT = 0; this.overBtns = null; h.hp = h.maxHp; h.state = 'idle'; h.at = 0; h.deadT = 0; h.fade = 0; this.invUntil = T + 2; this.atkCd = 0.4; this.stick = null; this.keys = {};
-    this.foes = []; this.shots = this.shots.filter(function (s) { return !s.foe; }); this.marks = []; this.barr = null; this.storm = null; this.rushWarn = null; this.siegeWarn = null;
+    this.foes = []; this.shots = this.shots.filter(function (s) { return !s.foe; }); this.marks = []; this.barr = null; this.storm = null; this.rushWarn = null; this.siegeWarn = null; this.decoys = [];
     if (boss) { this.bossF = null; this._bossEnter(); return; }
     this.t = st >= 0 ? RG.at + st * RG.stageSec : (this._shown() - 1) * (CFG.WAVE.list.length * CFG.WAVE.sec / CFG.SHOWN); this.waveOn = false; this.shownWave = 0;
     if (st >= 0) this.banner = { s: '부활 — ' + RG.names[st], t0: T, col: '#9fe08a' };
@@ -1142,7 +1143,7 @@
     this.stealthUntil = 0; this.hasteUntil = 0; this.hasteV = 0; this.hide = null; this.hideT = 0; this.lastDir = [1, 0]; this.lastDown = null; this.fire = {}; this.press = null; this.info = null; this.infoT = 0; this.guide = !D._svGuideSeen && !/[?&](tut=0|ts=)/.test(root.location.search); this.guideT = 0; D._svGuideSeen = true;   // 시작 안내: 들어와서 처음 한 번 (다시 하기에는 안 뜬다, 봇·시험 주소는 건너뜀)
     this.char = this.char || (CHARS.hero === 'archer' ? 'archer' : 'thief'); this.noCards = false; this.charPick = CHARS.on && !CHARS.hero && !this._charChosen ? { t: 0 } : null; this.regenAcc = 0;
     this.ult = null;   // (281번의 "고급 스킬을 궁극기 칸에 올리기"는 뺐다 — 궁극기는 전직이 준다. this.ult 는 늘 null)
-    this.items = []; this.fans = []; this.lobs = []; this.lbombs = []; this.clones = []; this.cloneK = 0; this.ants = []; this.petals = []; this.waves = []; this.blades = []; this.stabs = []; this.dragon = null; this.dragLine = null; this.dragCast = null; this.dragSlash = null; this.aim2 = 0; this.fires = []; ULT2.shadow._D = this.D; this.zrun = null; this.A = null; this.rift = null; this.crazy = null; this.freezeUntil = 0; this.flashT = -9; this.awkSeen = {}; this.slashes = []; this.arcs = []; this.ghosts = []; this.puffs = []; this.bladeOn = false;
+    this.items = []; this.fans = []; this.lobs = []; this.lbombs = []; this.clones = []; this.cloneK = 0; this.decoys = []; this.ants = []; this.petals = []; this.waves = []; this.blades = []; this.stabs = []; this.dragon = null; this.dragLine = null; this.dragCast = null; this.dragSlash = null; this.aim2 = 0; this.fires = []; ULT2.shadow._D = this.D; this.zrun = null; this.A = null; this.rift = null; this.crazy = null; this.freezeUntil = 0; this.flashT = -9; this.awkSeen = {}; this.slashes = []; this.arcs = []; this.ghosts = []; this.puffs = []; this.bladeOn = false;
     Object.keys(SK).forEach(function (k) { var s = SK[k]; [s.arm, s.boom, s.fx].forEach(function (a) { var d = a != null && D.data.fx.arms[a]; (d && d.sheets || []).forEach(function (n) { D._loadFxSheet(n); }); }); });
     [3, 38, 80, 62].forEach(function (a) { var d = D.data.fx.arms[a]; (d && d.sheets || []).forEach(function (n) { D._loadFxSheet(n); }); });
     var pre = /[?&]sk=([a-z,]+)/.exec(root.location.search); if (pre) pre[1].split(',').forEach(function (k) { if (SK[k]) { if (!self.sk[k] && SK[k].slot) self.order.push(k); self.sk[k] = q('sklv', 3); } });   // ?sk=fever,explo&sklv=5 : 시험용
@@ -2206,7 +2207,7 @@
      이름과 동작만 붉은보석의 궁수·창병에서 빌렸다. 화살·불·얼음·번개는 전부 이 게임에서 캔버스로 그린 것(캐릭터 그림은 Meshy 모델을 구운 것). 수치는 봇으로 재기 전의 잠정값 */
   var AR = { range: q('arange', 230), mrange: q('amrange', 275), far: 140, shot: 760, thrustR: 105, sweepR: 90, lanAtk: q('lanatk', 1.15), pas: 6, newAtk: q('arcatk', 1.6), newDef: q('arcdef', 0.55) };   /* 479번: 1.15·0.87 → 1.6·0.55 (사용자 "신규 캐릭터니까 다른 캐릭터보다 쉬워야 함. 봇으로 측정도" — 봇 4판 평균이 무사 458초에 닿도록) */   /* 473번(2026-12-03 사용자 "밸런스는 타 캐릭터보다 공격·방어 계수를 조금 더 높여서 신규 캐릭터 버프를 제공하자(추후 조정)"): 궁수 계열(궁수·마법궁수·마법창병) 전부 — 주는 피해 × newAtk, 받는 피해 × newDef */
   /* 이펙트는 되도록 거울전쟁 원작 것을 쓴다 (2026-12-03 사용자 "투박하거나 어울리지 않으면 거울전쟁 에셋에서 한 번 더 찾아보고"): 화살 0(금빛)·36(붉은)·38(푸른) · 창 80(던지는 창, 맞은 그림 = 땅에 꽂힌 창) · 폭발 1 · 불기둥 6 · 불 고리 77 · 얼음 왕관 7 · 낙뢰 84·22 · 번개 문양 55 · 푸른 베기 74·81 · 땅 가시 83 · 육망성 50 */
-  var AFX = { arrow: 0, red: 36, blue: 38, spear: 80, boom: 1, pillar: 6, fring: 77, ice: 12, fog: 37, flame: 26, bolt: 84, bolt2: 22, sigil: 55, cut: 74, swirl: 81, spike: 83, hex: 50 };
+  var AFX = { arrow: 0, red: 36, blue: 38, spear: 80, boom: 1, pillar: 6, fring: 77, ice: 12, fog: 37, flame: 26, bolt: 84, bolt2: 22, sigil: 55, cut: 74, swirl: 81, spike: 83, hex: 50, holy: 15 };   /* holy = 사제의 디스트로이 언홀리(15) — 디코이가 터질 때의 성스러운 빛 */
   var drawDir = function (D, arm, x, y, vx, vy, add, sc) {   /* 방향별 그림이 있는 원작 탄(서쪽을 보는 그림 — 동쪽이면 뒤집는다. draw 의 작살과 같은 셈) */
     var d = D.data.fx.arms[arm]; if (!d || !d.fly.length) return; var ha = Math.atan2(vx, -vy) * 57.2958; if (ha < 0) ha += 360; var east = ha < 180, tt = east ? ha : 360 - ha, ctx = D.ctx;
     ctx.save(); ctx.translate(Math.round(x), Math.round(y)); if (east) ctx.scale(-1, 1); if (sc) ctx.scale(sc, sc); D._fxFrame(d.fly[Math.min(d.fly.length - 1, Math.round(tt / 180 * (d.fly.length - 1)))], 0, 0, add); ctx.restore(); };
@@ -2232,6 +2233,11 @@
     desc: function (l) { return '고드름을 흩뿌리며 날아가 터지는 얼음 화살. 피해 ' + pc(this.dmg(l)) + '(고드름 40%), 맞은 적과 둘레의 적은 ' + this.frz(l) + '초 얼어붙습니다. 대기 ' + this.cd(l) + '초'; } });
   AS('glide', { awk: { name: '불길', text: '지나간 자리에 불길이 2.5초 남습니다' }, only: 'marcher', name: '글라이딩 파이어', tree: 'marc', icon: 8, slot: 1, cd: L5([8, 7.5, 7, 6.5, 6]), dmg: L5([1, 1.2, 1.4, 1.6, 1.8]), burn: L5([0.2, 0.25, 0.3, 0.35, 0.4]),
     desc: function (l) { return '터지면서 날아가는 불화살. 한 줄을 따라 폭발 피해 ' + pc(this.dmg(l)) + ', 맞은 적은 3초 동안 불탑니다(초당 ' + pc(this.burn(l)) + '). 대기 ' + this.cd(l) + '초'; } });
+  /* 디코이 (486번, 2026-12-03 사용자 "마법궁수에 디코이 추가. 몬스터는 디코이부터 무조건 공격. 디코이는 없어지면서 폭발" · "일정 범위 내의 적이 디코이에게 영향을 받아야 함"):
+     선 자리에 미끼를 세운다. 미끼 둘레 lure 안의 적(우두머리·보스·돌진 떼 제외)은 마법궁수 대신 미끼로 가서 미끼를 때린다. 미끼는 체력(내 최대 체력 × hp)이 다하거나 dur 초가 지나면 터진다(둘레 r, 피해 × dmg).
+     새로 세우면 옛 미끼는 그 자리에서 터진다. 각성(사용자 "다로 — 지속시간과 체력을 최대치의 70%로 하고 두 개로") = 미끼 둘(양옆 ±twin), 각각 지속·체력 70%, 적은 가까운 쪽으로. 그림 = 마법궁수 그림을 푸른 반투명으로(캔버스로 그리지 않는다) */
+  AS('decoy', { awk: { name: '쌍둥이 미끼', text: '미끼가 둘 섭니다 (각각 지속·체력 70%)' }, only: 'marcher', name: '디코이', tree: 'marc', icon: 15, slot: 1, cd: L5([16, 15, 14, 13, 12]), dur: L5([3, 3.5, 4, 4.5, 5]), hp: L5([0.6, 0.8, 1, 1.2, 1.5]), dmg: L5([2.5, 3, 3.5, 4, 4.5]), r: L5([70, 75, 80, 85, 90]), lure: L5([150, 160, 170, 180, 190]), twin: 46, twinK: 0.7,
+    desc: function (l) { return this.cd(l) + '초마다 선 자리에 미끼를 세웁니다. 둘레 ' + this.lure(l) + ' 안의 적은 ' + this.dur(l) + '초 동안 미끼를 공격하고, 미끼는 사라질 때 폭발 (피해 ' + pc(this.dmg(l)) + ')'; } });
   AS('sharvest', { awk: { name: '영혼의 보호막', text: '체력이 가득일 때 받은 혼은 보호막으로 쌓입니다(최대 체력의 15%까지)' }, only: 'marcher', name: '소울 하베스트', tree: 'pas', icon: 88, v: L5([2, 2.75, 3.5, 4.25, 5]), cap: 0.04, shield: 0.15,   /* 477번(2026-12-03 사용자가 세 안 가운데 2안 + 각성 '가'를 고름): 마법궁수의 생존 스킬(흡혈) — 멀리서(AR.far 밖) 쓰러뜨린 적의 혼이 날아와 체력 +v(1초에 최대 체력의 cap 까지). 각성 = 넘치는 회복이 보호막(soulSh, 최대 체력의 shield 까지, 체력보다 먼저 깎임)으로 */
     desc: function (l) { return '멀리 있는 적(거리 ' + AR.far + ' 밖)을 쓰러뜨리면 혼이 날아와 체력 +' + this.v(l) + ' (1초에 최대 체력의 ' + pc(this.cap) + '까지)'; } });
   AS('heye', { only: 'marcher', name: '헌터즈 아이', tree: 'pas', icon: 47, v: L5([0.1, 0.2, 0.3, 0.4, 0.5]), desc: function (l) { return '멀리 있는 적(거리 ' + AR.far + ' 밖)에게 주는 피해 +' + pc(this.v(l)); } });
@@ -2279,6 +2285,11 @@
   P._arcPromoted = function (cls) {   /* 전직하는 순간 한 번: 마법창병은 활(화살 쏘기)을 내려놓고 찌르기(그 단계 그대로)·휘두르기를 받는다 */
     var A = this.A, h = this.hero; if (!A || A.promoted === cls) return; A.promoted = cls;
     if (cls === 'lancer') { var bl = this.sk.bow || 1; delete this.sk.bow; this.order = this.order.filter(function (k) { return k !== 'bow'; }); if (!this.sk.thrust) this.sk.thrust = bl; this.order = ['thrust'].concat(this.order.filter(function (k) { return k !== 'thrust'; })); }
+  };
+  P._decoyBoom = function (Q) {   /* 미끼가 사라지며 터진다 — 둘레 r 안의 적에게 피해 */
+    var D = this.D, T = D.time, F = this.foes, i = this.decoys.indexOf(Q); if (i < 0) return; this.decoys.splice(i, 1);
+    for (i = 0; i < F.length; i++) { var u = F[i]; if (u.state === 'dead' || u.rush || Math.hypot(u.x - Q.x, (u.y - Q.y) / 0.62) > Q.r + (u.bf ? CFG.BOSSF.bodyR : 0)) continue; this._aHit(u, Q.mul); }
+    this._afx(Q.x, Q.y - 8, AFX.holy, 1.1, 0.95); this.bursts.push({ x: Q.x, y: Q.y - 4, t0: T, k: 'b', nr: 1, life: 0.45, r: Q.r + 10, c: ['255,255,240', '255,240,170', '255,215,90'] }); this.A.fx.push({ k: 'ring', x: Q.x, y: Q.y, r: Q.r, t0: T, life: 0.4, col: '255,245,200' });   /* 사용자 "화염 폭발이 아닌 성스러운 빛이 터지는 듯한 폭발 연출": 원작 디스트로이 언홀리 + 흰금빛 빛무리 */ D._play(5064, 0.45); this.shakeUntil = T + 0.2; this.shakeLen = 0.2; this.shakeAmp = 3;
   };
   P._aHit = function (u, mul, big, cb) {   /* 궁수 계열의 모든 피해가 여기를 지난다: 마법창병의 공격 배수·라이트닝 인챈트, 마법궁수의 헌터즈 아이 */
     var h = this.hero, k = AR.newAtk * (this.cls === 'lancer' ? AR.lanAtk * (1 + this._pv('lench')) : 1); if (this.cls === 'marcher' && this.sk.heye && Math.hypot(u.x - h.x, u.y - h.y) > AR.far) k *= 1 + this._pv('heye');
@@ -2345,6 +2356,9 @@
     if (due('glacial')) { l = this.sk.glacial; var gn = this._nearest(1, rng, null)[0];
       if (gn) { cast('glacial'); this._shootPose(gn); var ga = Math.atan2(gn.y - h.y, gn.x - h.x), frz = this._awk('glacial'), gz = SK.glacial.frz(l), gm = SK.glacial.dmg(l), chill = function (s, u) { var T3 = self.D.time; if (T3 - (self.A.iceT || -9) > 0.07) { self.A.iceT = T3; self._afx(u.x, u.y - 6, AFX.ice, 0.8, 0.9);   /* 467번: 파운틴 베리어(7) → 눈꽃의 환상(12) — 물의 장벽이 얼음 화살에 어색하다는 사용자 의견 */ } if (u.boss || u.state === 'dead') return; u.stunUntil = Math.max(u.stunUntil || 0, T3 + gz); u.iceUntil = Math.max(u.iceUntil || 0, T3 + gz); };
         this._ashot({ kind: 'ice', vx: Math.cos(ga), vy: Math.sin(ga), spd: 250, max: 370, mul: gm, r: 24, on: chill, acc: 0, end: function (s) { var G = SK.glacial, FF = self.foes, bi; for (bi = 0; bi < FF.length; bi++) { var bu = FF[bi]; if (bu.state === 'dead' || bu.rush || s.hit[bu.uid] || Math.hypot(bu.x - s.x, (bu.y - s.y) / 0.62) > G.burstR + (bu.bf ? CFG.BOSSF.bodyR : 0)) continue; self._aHit(bu, gm * G.burst); chill(s, bu); } self._afx(s.x, s.y - 6, AFX.ice, 1.5, 0.95); self.A.fx.push({ k: 'ring', x: s.x, y: s.y, r: G.burstR, t0: self.D.time, life: 0.3, col: '170,225,255' }); if (frz) self._firePatch(s.x, s.y, G.coldR, G.coldSec, G.cold, true); }, tick: function (s, dt2) { s.acc += dt2; if (s.acc < 0.16) return; s.acc = 0; for (var q2 = -1; q2 <= 1; q2 += 2) { var a2 = Math.atan2(s.vy, s.vx) + q2 * (1.2 + self.D.rng.next() * 0.5); self._ashot({ kind: 'shard', x: s.x, y: s.y, vx: Math.cos(a2), vy: Math.sin(a2), spd: 330, max: 75, mul: gm * 0.4, r: 12, on: chill }); } } }); D._play(5012, 0.3); } else tm.glacial = 0.3; }
+    if (due('decoy')) { l = this.sk.decoy; if (this._nearest(1, rng * 1.3, null).length) { cast('decoy'); while (this.decoys.length) this._decoyBoom(this.decoys[0]); var DK = SK.decoy, tw = this._awk('decoy'), tk = tw ? DK.twinK : 1, dh = h.maxHp * DK.hp(l) * tk;
+        for (k = 0; k < (tw ? 2 : 1); k++) this.decoys.push({ x: h.x + (tw ? (k ? 1 : -1) * DK.twin : 0), y: h.y, dir: h.dir, mir: h.mir, t0: T, until: T + DK.dur(l) * tk, hp: dh, hp0: dh, lure: DK.lure(l), r: DK.r(l), mul: DK.dmg(l) }); D._play(5012, 0.4); } }
+    for (k = this.decoys.length - 1; k >= 0; k--) if (T >= this.decoys[k].until || this.decoys[k].hp <= 0) this._decoyBoom(this.decoys[k]);
     if (due('glide')) { l = this.sk.glide; var fn2 = this._nearest(1, rng, null)[0];
       if (fn2) { cast('glide'); this._shootPose(fn2); var fa = Math.atan2(fn2.y - h.y, fn2.x - h.x), gaw = this._awk('glide'), fm = SK.glide.dmg(l), fb = SK.glide.burn(l);
         this._ashot({ kind: 'fire', vx: Math.cos(fa), vy: Math.sin(fa), spd: 420, max: 390, mul: 0, nohit: true, next: 50, tick: function (s) { if (s.go < s.next) return; s.next += 62; self._fireBlast(s.x, s.y, 38, fm, fb); if (gaw) self._firePatch(s.x, s.y, 34, 2.5, fb); } }); D._play(5064, 0.25); } else tm.glide = 0.3; }
@@ -2404,6 +2418,7 @@
   /* 그리기 — 바닥에 깔리는 것(불바다·번개 기둥의 바닥 고리): 유닛보다 먼저 */
   P._arcDrawGround = function () {
     var A = this.A, D = this.D, ctx = D.ctx, T = D.time, i, k; if (!A) return;
+    var Q, qi; for (qi = 0; qi < this.decoys.length; qi++) { Q = this.decoys[qi]; var qa = Math.min(1, (T - Q.t0) / 0.2) * Math.min(1, (Q.until - T) / 0.4); ctx.save(); ctx.globalAlpha = 0.5 * qa; ctx.strokeStyle = '#7fb8ff'; ctx.lineWidth = 1.5; ctx.setLineDash([6, 6]); ctx.beginPath(); ctx.ellipse(Q.x, Q.y, Q.lure, Q.lure * 0.62, 0, 0, 6.2832); ctx.stroke(); ctx.restore(); }   /* 디코이가 끄는 범위 */
     var PD = D.data.fx.arms[AFX.flame], PF = PD && (PD.fly.length ? PD.fly : PD.hit);   /* 467번: 불바다의 불길 = 투룡이 지나간 자리와 같은 그림(플레임 윈드 26) — 사용자 "불타는 이펙트를 투룡의 그것으로" */
        /* 474번(2026-12-03 사용자 "글레이셜 샤드에 아이스 웨폰 효과 같이 쓰지 마"): 아이스 웨폰(10)을 모두 뺐다 — 얼어붙은 적 발밑의 서리는 없애고(몸이 파랗게 굳는 것으로 충분), 서리 지대에서 솟는 것은 눈꽃의 환상(12)의 얼음 결정으로 */
     for (i = 0; i < A.fires.length; i++) { var f = A.fires[i], al = Math.min(1, (T - f.t0) / 0.2) * Math.min(1, (f.until - T) / 0.5), fs = f.r / 46 * 0.8;
@@ -2425,6 +2440,9 @@
   /* 그리기 — 유닛 위: 불길의 불꽃, 탄, 번개, 연출, 번개 기둥, 곁에 뜬 마법 활 */
   P._arcDraw = function () {
     var A = this.A, D = this.D, ctx = D.ctx, T = D.time, h = this.hero, i, k; if (!A) return;
+    var Q, qi; for (qi = 0; h.state !== 'dead' && qi < this.decoys.length; qi++) { Q = this.decoys[qi]; var S0 = { x: h.x, y: h.y, hp: h.hp, tint: h.tint, hitT: h.hitT, state: h.state, at: h.at, dir: h.dir, mir: h.mir }; h.x = Q.x; h.y = Q.y; h.hp = h.maxHp; h.hitT = Q.hitT && T - Q.hitT < 0.15 ? Q.hitT : null; h.tint = 'rgba(70,130,255,.5)'; h.state = 'idle'; h.at = 0; h.dir = Q.dir; h.mir = Q.mir; h.ghostA = 0.7 * Math.min(1, (T - Q.t0) / 0.2);
+      D._drawUnit(h); h.ghostA = null; Object.keys(S0).forEach(function (k2) { h[k2] = S0[k2]; }); ctx.globalAlpha = 1;
+      var qw = 30, qx = Math.round(Q.x) - 15, qy = Math.round(Q.y) - h.headY - 8; ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(qx - 1, qy - 1, qw + 2, 5); ctx.fillStyle = '#7fb8ff'; ctx.fillRect(qx, qy, Math.max(0, Math.round(qw * Q.hp / Q.hp0)), 3); }   /* 디코이: 마법궁수 그림을 푸른 반투명으로 + 체력 줄 */
     if (this.soulSh > 0.5 && h.state !== 'dead') { var HBs = root.MW && root.MW.hpbar, hbs = HBs && (HBs.units[h.t.id] || HBs.units[0]), sbw = hbs ? hbs[1] : 30, sbx = Math.round(h.x) - (sbw >> 1), sby = Math.round(h.y) - h.headY - 10, sbf = Math.max(1, Math.round(sbw * this.soulSh / (h.maxHp * SK.sharvest.shield))); ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(sbx - 1, sby - 1, sbw + 3, 4); ctx.fillStyle = '#ff9fc0'; ctx.fillRect(sbx, sby, sbf + 1, 2); }   /* 영혼의 보호막: 체력 줄 바로 위의 얇은 분홍 줄 (가득 = 최대 체력의 15%) */
     for (i = 0; i < A.shots.length; i++) { var s = A.shots[i], sx = s.x, sy = s.y - s.z, sa = Math.atan2(s.vy, s.vx);
       if (s.kind === 'arrow') { trail(ctx, sx, sy, s, 30, 'rgba(255,240,200,.35)', 1.5); drawDir(D, AFX.arrow, sx, sy, s.vx, s.vy, false, 1.25); }
