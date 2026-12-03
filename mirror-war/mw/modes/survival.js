@@ -2228,7 +2228,7 @@
      이름과 동작만 붉은보석의 궁수·창병에서 빌렸다. 화살·불·얼음·번개는 전부 이 게임에서 캔버스로 그린 것(캐릭터 그림은 Meshy 모델을 구운 것). 수치는 봇으로 재기 전의 잠정값 */
   var AR = { range: q('arange', 230), mrange: q('amrange', 275), far: 140, shot: 760, thrustR: 105, sweepR: 90, lanAtk: q('lanatk', 1.15), pas: 6 };
   /* 이펙트는 되도록 거울전쟁 원작 것을 쓴다 (2026-12-03 사용자 "투박하거나 어울리지 않으면 거울전쟁 에셋에서 한 번 더 찾아보고"): 화살 0(금빛)·36(붉은)·38(푸른) · 창 80(던지는 창, 맞은 그림 = 땅에 꽂힌 창) · 폭발 1 · 불기둥 6 · 불 고리 77 · 얼음 왕관 7 · 낙뢰 84·22 · 번개 문양 55 · 푸른 베기 74·81 · 땅 가시 83 · 육망성 50 */
-  var AFX = { arrow: 0, red: 36, blue: 38, spear: 80, boom: 1, pillar: 6, fring: 77, ice: 7, bolt: 84, bolt2: 22, sigil: 55, cut: 74, swirl: 81, spike: 83, hex: 50 };
+  var AFX = { arrow: 0, red: 36, blue: 38, spear: 80, boom: 1, pillar: 6, fring: 77, ice: 12, flame: 26, bolt: 84, bolt2: 22, sigil: 55, cut: 74, swirl: 81, spike: 83, hex: 50 };
   var drawDir = function (D, arm, x, y, vx, vy, add, sc) {   /* 방향별 그림이 있는 원작 탄(서쪽을 보는 그림 — 동쪽이면 뒤집는다. draw 의 작살과 같은 셈) */
     var d = D.data.fx.arms[arm]; if (!d || !d.fly.length) return; var ha = Math.atan2(vx, -vy) * 57.2958; if (ha < 0) ha += 360; var east = ha < 180, tt = east ? ha : 360 - ha, ctx = D.ctx;
     ctx.save(); ctx.translate(Math.round(x), Math.round(y)); if (east) ctx.scale(-1, 1); if (sc) ctx.scale(sc, sc); D._fxFrame(d.fly[Math.min(d.fly.length - 1, Math.round(tt / 180 * (d.fly.length - 1)))], 0, 0, add); ctx.restore(); };
@@ -2359,7 +2359,7 @@
         for (k = 0; k < n2; k++) { var tg = sc[k % sc.length], a0 = Math.atan2(tg.y - h.y, tg.x - h.x) + (k - (n2 - 1) / 2) * 0.6 + 0.3;
           this._ashot({ kind: 'seek', tgt: tg, only: tg, turn: 8, vx: Math.cos(a0), vy: Math.sin(a0), spd: 440, max: 1100, mul: sm, r: 16, big: 1.3, on: function (s, u) { if (!again || u.state === 'dead') return; self.queue.push({ at: self.D.time + 0.3, fn: function () { if (u.state === 'dead' || self.over) return; self.A.fx.push({ k: 'beam', x: u.x - 26, y: u.y - u.headY - 30, x1: u.x, y1: u.y - u.headY * 0.5, t0: self.D.time, life: 0.2, col: '190,140,255' }); self._aHit(u, sm * 0.7, 1.3); } }); } }); } D._play(h.act.snd, 0.4); } else tm.seeker = 0.3; }
     if (due('glacial')) { l = this.sk.glacial; var gn = this._nearest(1, rng, null)[0];
-      if (gn) { cast('glacial'); this._shootPose(gn); var ga = Math.atan2(gn.y - h.y, gn.x - h.x), frz = this._awk('glacial'), gm = SK.glacial.dmg(l), chill = function (s, u) { var T3 = self.D.time; if (T3 - (self.A.iceT || -9) > 0.07) { self.A.iceT = T3; self._afx(u.x, u.y - 4, AFX.ice, 0.45, 0.9); } if (u.boss || u.state === 'dead') return; if (frz) u.stunUntil = Math.max(u.stunUntil || 0, T3 + 0.8); u.slowUntil = Math.max(u.slowUntil || 0, T3 + 2.5); };
+      if (gn) { cast('glacial'); this._shootPose(gn); var ga = Math.atan2(gn.y - h.y, gn.x - h.x), frz = this._awk('glacial'), gm = SK.glacial.dmg(l), chill = function (s, u) { var T3 = self.D.time; if (T3 - (self.A.iceT || -9) > 0.07) { self.A.iceT = T3; self._afx(u.x, u.y - 6, AFX.ice, 0.8, 0.9);   /* 467번: 파운틴 베리어(7) → 눈꽃의 환상(12) — 물의 장벽이 얼음 화살에 어색하다는 사용자 의견 */ } if (u.boss || u.state === 'dead') return; if (frz) u.stunUntil = Math.max(u.stunUntil || 0, T3 + 0.8); u.slowUntil = Math.max(u.slowUntil || 0, T3 + 2.5); };
         this._ashot({ kind: 'ice', vx: Math.cos(ga), vy: Math.sin(ga), spd: 250, max: 370, mul: gm, pierce: 1e9, r: 24, on: chill, acc: 0, tick: function (s, dt2) { s.acc += dt2; if (s.acc < 0.16) return; s.acc = 0; for (var q2 = -1; q2 <= 1; q2 += 2) { var a2 = Math.atan2(s.vy, s.vx) + q2 * (1.2 + self.D.rng.next() * 0.5); self._ashot({ kind: 'shard', x: s.x, y: s.y, vx: Math.cos(a2), vy: Math.sin(a2), spd: 330, max: 75, mul: gm * 0.4, r: 12, on: chill }); } } }); D._play(5012, 0.3); } else tm.glacial = 0.3; }
     if (due('glide')) { l = this.sk.glide; var fn2 = this._nearest(1, rng, null)[0];
       if (fn2) { cast('glide'); this._shootPose(fn2); var fa = Math.atan2(fn2.y - h.y, fn2.x - h.x), gaw = this._awk('glide'), fm = SK.glide.dmg(l), fb = SK.glide.burn(l);
@@ -2420,15 +2420,15 @@
   /* 그리기 — 바닥에 깔리는 것(불바다·번개 기둥의 바닥 고리): 유닛보다 먼저 */
   P._arcDrawGround = function () {
     var A = this.A, D = this.D, ctx = D.ctx, T = D.time, i, k; if (!A) return;
-    var PD = D.data.fx.arms[AFX.pillar], PF = PD && (PD.fly.length ? PD.fly : PD.hit);
+    var PD = D.data.fx.arms[AFX.flame], PF = PD && (PD.fly.length ? PD.fly : PD.hit);   /* 467번: 불바다의 불길 = 투룡이 지나간 자리와 같은 그림(플레임 윈드 26) — 사용자 "불타는 이펙트를 투룡의 그것으로" */
     for (i = 0; i < A.fires.length; i++) { var f = A.fires[i], al = Math.min(1, (T - f.t0) / 0.2) * Math.min(1, (f.until - T) / 0.5), fs = f.r / 46 * 0.8; ctx.save(); ctx.translate(f.x, f.y); ctx.scale(1, 0.62); ctx.globalCompositeOperation = 'lighter';
       var g = ctx.createRadialGradient(0, 0, 2, 0, 0, f.r); g.addColorStop(0, 'rgba(255,150,50,' + (0.3 * al).toFixed(3) + ')'); g.addColorStop(1, 'rgba(255,40,10,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, f.r, 0, 6.2832); ctx.fill(); ctx.restore();
-      if (PF && PF.length) { ctx.save(); ctx.translate(Math.round(f.x), Math.round(f.y + 6)); ctx.scale(fs, fs); ctx.globalAlpha = 0.85 * al; D._fxFrame(PF[Math.floor(T * 14 + f.ph * 3) % PF.length], 0, 0, true); ctx.restore(); ctx.globalAlpha = 1; } }
+      if (PF && PF.length) { for (var fj = 0; fj < 2; fj++) { ctx.save(); ctx.translate(Math.round(f.x + (fj ? 0.42 : -0.42) * f.r), Math.round(f.y + (fj ? 0.16 : -0.1) * f.r)); ctx.scale(fs * 0.55, fs * 0.55); ctx.globalAlpha = 0.72 * al; D._fxFrame(PF[Math.floor((T + f.ph + fj * 0.2) * 14) % PF.length], 0, 0, true); ctx.restore(); } ctx.globalAlpha = 1; } }
     var SD = D.data.fx.arms[AFX.sigil], SF = SD && (SD.fly.length ? SD.fly : SD.hit);
     var PO = A.post; if (PO && T >= PO.t0) { var pa = Math.min(1, (PO.until - T) / 1.2), U = ULT.lancer; ctx.save(); ctx.translate(PO.x, PO.y); ctx.scale(1, 0.62); ctx.globalCompositeOperation = 'lighter';
       ctx.strokeStyle = 'rgba(120,180,255,' + (0.22 * pa).toFixed(3) + ')'; ctx.lineWidth = 2; ctx.setLineDash([8, 10]); ctx.lineDashOffset = -T * 30; ctx.beginPath(); ctx.arc(0, 0, U.r, 0, 6.2832); ctx.stroke(); ctx.setLineDash([]);
       var pg = ctx.createRadialGradient(0, 0, 2, 0, 0, 34); pg.addColorStop(0, 'rgba(190,225,255,' + (0.6 * pa).toFixed(3) + ')'); pg.addColorStop(1, 'rgba(60,120,255,0)'); ctx.fillStyle = pg; ctx.beginPath(); ctx.arc(0, 0, 34, 0, 6.2832); ctx.fill(); ctx.restore();
-      if (SF && SF.length) { ctx.globalAlpha = pa; D._fxFrame(SF[Math.floor((T - PO.t0) * 14) % SF.length], PO.x, PO.y + 2, true); ctx.globalAlpha = 1; } }
+      if (SF && SF.length) { ctx.save(); ctx.translate(Math.round(PO.x), Math.round(PO.y + 2)); ctx.scale(0.45, 0.45); ctx.globalAlpha = 0.75 * pa; D._fxFrame(SF[9 + Math.floor((T - PO.t0) * 14) % (SF.length - 11)], 0, 0, true); ctx.restore(); ctx.globalAlpha = 1; } }   /* 467번: 문양(12 리플렉터스 소환)을 0.45배로 — 사용자 "너무 커서 맵을 너무 가림". 다 펼쳐진 그림만 돈다 */
   };
   var trail = function (ctx, x, y, s, len, col, w) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round'; ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(x - s.vx * Math.min(len, s.go), y - s.vy * Math.min(len, s.go)); ctx.lineTo(x, y); ctx.stroke(); ctx.restore(); };   /* 탄 뒤의 빛 꼬리 */
   /* 그리기 — 유닛 위: 불길의 불꽃, 탄, 번개, 연출, 번개 기둥, 곁에 뜬 마법 활 */
