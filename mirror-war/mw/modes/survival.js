@@ -2262,7 +2262,9 @@
   AS('sharvest', { awk: { name: '영혼의 보호막', text: '체력이 가득일 때 받은 혼은 보호막으로 쌓입니다(최대 체력의 15%까지)' }, only: 'marcher', name: '소울 하베스트', tree: 'pas', icon: 88, v: L5([2, 2.75, 3.5, 4.25, 5]), cap: 0.04, shield: 0.15,   /* 477번(2026-12-03 사용자가 세 안 가운데 2안 + 각성 '가'를 고름): 마법궁수의 생존 스킬(흡혈) — 멀리서(AR.far 밖) 쓰러뜨린 적의 혼이 날아와 체력 +v(1초에 최대 체력의 cap 까지). 각성 = 넘치는 회복이 보호막(soulSh, 최대 체력의 shield 까지, 체력보다 먼저 깎임)으로 */
     desc: function (l) { return '멀리 있는 적(거리 ' + AR.far + ' 밖)을 쓰러뜨리면 혼이 날아와 체력 +' + this.v(l) + ' (1초에 최대 체력의 ' + pc(this.cap) + '까지)'; } });
   AS('heye', { only: 'marcher', name: '헌터즈 아이', tree: 'pas', icon: 47, v: L5([0.1, 0.2, 0.3, 0.4, 0.5]), desc: function (l) { return '멀리 있는 적(거리 ' + AR.far + ' 밖)에게 주는 피해 +' + pc(this.v(l)); } });
-  AS('tail', { only: 'marcher', name: '테일 체이서', tree: 'pas', icon: 96, v: L5([0.4, 0.45, 0.5, 0.55, 0.6]), n: L5([2, 2, 3, 3, 4]), desc: function (l) { return '스나이프·피어싱 애로우를 쏘면 같은 길로 화살 ' + this.n(l) + '발이 뒤따릅니다(한 발 ' + pc(this.v(l)) + ')'; } });
+  AS('mweapon', { awk: { name: '과충전', text: '켜져 있는 동안 기본 공격 간격 −30%' }, only: 'marcher', name: '매직 웨폰', tree: 'marc', icon: 21, slot: 1, cd: L5([20, 19, 18, 17, 16]), dur: L5([4, 4.5, 5, 5.5, 6]), mul: 2, fast: 0.7, fx: 9, snd: 5021,   /* 502번(2026-12-03 사용자 "액티브로 매직 웨폰을 추가 — 일정 시간 동안 모든 공격력 2배" · "매직 웨폰은 마법궁수 전용"): 적이 사거리 안에 있으면 저절로 켜진다. dur 초 동안 _aHit 을 지나는 모든 피해 × mul(화상·불길의 지속 피해는 걸 때의 값이라 제외). 아이콘·이펙트·소리는 원작 연금술사의 매직 웨폰(아이콘 21·이펙트 9·소리 5021) */
+    desc: function (l) { return this.dur(l) + '초 동안 모든 공격의 피해가 ' + this.mul + '배가 됩니다. 대기 ' + this.cd(l) + '초'; } });
+  AS('tail', { only: 'marcher', name: '테일 체이서', tree: 'pas', icon: 96, v: L5([0.4, 0.45, 0.5, 0.55, 0.6]), n: L5([2, 2, 3, 3, 4]), desc: function (l) { return '스나이프를 쏘면 같은 길로 화살 ' + this.n(l) + '발이 뒤따릅니다(한 발 ' + pc(this.v(l)) + ')'; } });
   AS('interval', { only: 'marcher', name: '인터벌 슈터', tree: 'pas', icon: 107, v: L5([0.6, 0.8, 1, 1.2, 1.4]), desc: function (l) { return '곁에 뜬 마법 활이 스킬을 쓸 때마다 한 발 더 쏩니다. 피해 ' + pc(this.v(l)); } });
   /* 마법창병: 기본 공격 둘(찌르기 = 단일 · 휘두르기 = 범위)이 늘 함께 돈다 */
   AS('thrust', { only: 'lancer', name: '창 찌르기', tree: 'lance', icon: 63, slot: 1, dmg: L5([1.6, 1.9, 2.2, 2.6, 3]), sec: L5([1, 0.93, 0.86, 0.8, 0.72]),
@@ -2295,7 +2297,7 @@
   P._arcStart = function () {
     var self = this, D = this.D, S = root.location.search; arc0Type(D); arcType(D); lanType(D); this._need([ARC0_ID, ARC_ID, LAN_ID]); Object.keys(AFX).forEach(function (k) { var d = D.data.fx.arms[AFX[k]]; (d && d.sheets || []).forEach(function (n) { D._loadFxSheet(n); }); });
     this.sk = { bow: 1, blink: 1 }; this.order = ['bow']; this.cls = null;
-    this.A = { shots: [], fires: [], fx: [], bolts: [], post: null, lock: 0, pose: null, sweepAt: 0, fangUntil: 0, autoAt: 0, bowT: -9, promoted: null, sndT: -9 };
+    this.A = { shots: [], fires: [], fx: [], bolts: [], post: null, lock: 0, pose: null, sweepAt: 0, fangUntil: 0, mwUntil: 0, autoAt: 0, bowT: -9, promoted: null, sndT: -9 };
     if (this._has(ARC0_ID)) this._arcSkin();
     if (D.rsMin !== 2) { D.rsMin = 2; D._resize(); }   /* 463번: 2배 그림이 보이도록 캔버스를 2배로(화면이 그만큼 촘촘할 때만) */
     var pre = /[?&]sk=([a-z,]+)/.exec(S), pc0 = /[?&]cls=([a-z]+)/.exec(S);   /* 시험용: ?hero=archer&cls=lancer&sk=lunge,radial&sklv=5 */
@@ -2314,7 +2316,7 @@
     this.bursts.push({ x: Q.x, y: Q.y, t0: T, k: 'h', a: D.rng.next() * 6.28, life: 0.5, r: 54 }); this.bursts.push({ x: Q.x, y: Q.y - 14, t0: T, k: 'e', a: D.rng.next() * 6.28, life: 0.6, r: 64, c: '255,240,170' });   /* 491번(사용자 "디코이 폭발 연출을 좀 더 확장해도 좋을 듯"): 34 → 54 */   /* 489번(사용자 "폭발 이펙트가 너무 넓어 — 몸 밖으로 크게 퍼지지 않게" · "폭발이라는 느낌이 안 들긴 해"): 넓게 퍼지는 고리(디스트로이 언홀리) 대신 몸 크기의 빛 폭발 — 피해 범위는 그대로 */ D._play(5064, 0.45); this.shakeUntil = T + 0.2; this.shakeLen = 0.2; this.shakeAmp = 3;
   };
   P._aHit = function (u, mul, big, cb) {   /* 궁수 계열의 모든 피해가 여기를 지난다: 마법창병의 공격 배수·라이트닝 인챈트, 마법궁수의 헌터즈 아이 */
-    var h = this.hero, k = AR.newAtk * (this.cls === 'lancer' ? AR.lanAtk * (1 + this._pv('lench')) : 1); if (this.cls === 'marcher' && this.sk.heye && Math.hypot(u.x - h.x, u.y - h.y) > AR.far) k *= 1 + this._pv('heye');
+    var h = this.hero, k = AR.newAtk * (this.cls === 'lancer' ? AR.lanAtk * (1 + this._pv('lench')) : 1); if (this.cls === 'marcher' && this.sk.heye && Math.hypot(u.x - h.x, u.y - h.y) > AR.far) k *= 1 + this._pv('heye'); if (this.A && this.D.time < this.A.mwUntil) k *= SK.mweapon.mul;
     this._hitFoe(u, this._base() * mul * k, h.act.arm, big || 0, cb);
     if (this.cls === 'marcher' && this.sk.sharvest && u.state === 'dead' && !u.souled) { u.souled = 1; if (Math.hypot(u.x - h.x, u.y - h.y) > AR.far) { var selfS = this, TS = this.D.time, sl2 = this.sk.sharvest; this.A.fx.push({ k: 'soul', x: u.x, y: u.y - (u.headY || 30) * 0.5, t0: TS, life: 0.5 });
       this.queue.push({ at: TS + 0.5, fn: function () { var hh = selfS.hero, G = SK.sharvest; if (selfS.over || hh.state === 'dead') return; var sc2 = Math.floor(selfS.D.time); if (selfS.soulSec !== sc2) { selfS.soulSec = sc2; selfS.soulGot = 0; } var sv = Math.min(G.v(sl2), hh.maxHp * G.cap - selfS.soulGot); if (!(sv > 0)) return; selfS.soulGot += sv; var got = selfS._heal(sv); if (selfS._awk('sharvest') && sv - got > 0.01) selfS.soulSh = Math.min(hh.maxHp * G.shield, (selfS.soulSh || 0) + sv - got); } }); } }
@@ -2351,7 +2353,7 @@
       if (this.sk.sweep && T >= A.sweepAt && this._nearest(1, AR.sweepR, null).length) { var sl = this.sk.sweep; A.sweepAt = T + SK.sweep.cd(sl) * spd; this._lanSpin(AR.sweepR, SK.sweep.dmg(sl), 0, 0); }
       return; }
     var near = this._nearest(1, this.cls === 'marcher' ? AR.mrange : AR.range, null)[0];
-    if (this.atkCd <= 0 && near) { var bl = this.sk.bow || 1; this.atkCd = lvk * SK.bow.sec(bl) * spd; this._shootPose(near); var dsl = this.sk.dshot, dc = dsl ? SK.dshot.n(dsl) + (this._awk('dshot') ? 1 : 0) : 1, ddx = near.x - h.x, ddy = near.y - h.y, ddd = Math.hypot(ddx, ddy) || 1, di; for (di = 0; di < dc; di++) { var ao = this.cls === 'marcher' ? { tgt: null, pierce: AR.mpierce } : {}, dof = (di - (dc - 1) / 2) * SK.dshot.gap; ao.x = h.x - ddy / ddd * dof; ao.y = h.y + ddx / ddd * dof; this._arrow(near, SK.bow.dmg(bl) * (di ? SK.dshot.dmg(dsl) : 1), ao); }   /* 더블 샷: 나란히 n발 */   /* 497번(2026-12-03 사용자 "마법궁수로 전직하면 기본 공격을 관통으로"): 곧게 날아 적 mpierce 명을 더 꿰뚫는다(쫓아가지 않음) */ D._play(h.act.snd, 0.3); }
+    if (this.atkCd <= 0 && near) { var bl = this.sk.bow || 1; this.atkCd = lvk * SK.bow.sec(bl) * spd * (T < A.mwUntil && this._awk('mweapon') ? SK.mweapon.fast : 1); this._shootPose(near); var dsl = this.sk.dshot, dc = dsl ? SK.dshot.n(dsl) + (this._awk('dshot') ? 1 : 0) : 1, ddx = near.x - h.x, ddy = near.y - h.y, ddd = Math.hypot(ddx, ddy) || 1, di; for (di = 0; di < dc; di++) { var ao = this.cls === 'marcher' ? { tgt: null, pierce: AR.mpierce } : {}, dof = (di - (dc - 1) / 2) * SK.dshot.gap; ao.x = h.x - ddy / ddd * dof; ao.y = h.y + ddx / ddd * dof; this._arrow(near, SK.bow.dmg(bl) * (di ? SK.dshot.dmg(dsl) : 1), ao); }   /* 더블 샷: 나란히 n발 */   /* 497번(2026-12-03 사용자 "마법궁수로 전직하면 기본 공격을 관통으로"): 곧게 날아 적 mpierce 명을 더 꿰뚫는다(쫓아가지 않음) */ D._play(h.act.snd, 0.3); }
   };
   /* 스킬 (_growStep 이 부른다) */
   P._arcStep = function (dt, due, HS) {
@@ -2378,6 +2380,7 @@
     if (due('decoy')) { l = this.sk.decoy; if (this._nearest(1, rng * 1.3, null).length) { cast('decoy'); while (this.decoys.length) this._decoyBoom(this.decoys[0]); var DK = SK.decoy, tw = this._awk('decoy'), tk = tw ? DK.twinK : 1, dh = h.maxHp * DK.hp(l) * tk;
         for (k = 0; k < (tw ? 2 : 1); k++) this.decoys.push({ x: h.x + (tw ? (k ? 1 : -1) * DK.twin : 0), y: h.y, dir: h.dir, mir: h.mir, t0: T, until: T + DK.dur(l) * tk, hp: dh, hp0: dh, lure: DK.lure(l), r: DK.r(l), mul: DK.dmg(l), stone: DK.stone }); D._play(5012, 0.4); } }
     for (k = this.decoys.length - 1; k >= 0; k--) if (T >= this.decoys[k].until || this.decoys[k].hp <= 0) this._decoyBoom(this.decoys[k]);
+    if (due('mweapon')) { l = this.sk.mweapon; if (this._nearest(1, rng, null).length) { cast('mweapon'); A.mwUntil = T + SK.mweapon.dur(l); this._afx(h.x, h.y - h.headY * 0.5, SK.mweapon.fx, 1); D._play(SK.mweapon.snd, 0.4); } else tm.mweapon = 0.3; }
     if (due('glide')) { l = this.sk.glide; var fn2 = this._nearest(1, rng, null)[0];
       if (fn2) { cast('glide'); this._shootPose(fn2); var fa = Math.atan2(fn2.y - h.y, fn2.x - h.x), gaw = this._awk('glide'), fm = SK.glide.dmg(l), fb = SK.glide.burn(l);
         this._ashot({ kind: 'fire', vx: Math.cos(fa), vy: Math.sin(fa), spd: 420, max: 390, mul: 0, nohit: true, next: 50, tick: function (s) { if (s.go < s.next) return; s.next += 62; self._fireBlast(s.x, s.y, 38, fm, fb, false, SK.glide.burnSec); if (gaw) self._firePatch(s.x, s.y, 34, SK.glide.patchSec, fb); } }); D._play(5064, 0.25); } else tm.glide = 0.3; }
@@ -2459,6 +2462,7 @@
   /* 그리기 — 유닛 위: 불길의 불꽃, 탄, 번개, 연출, 번개 기둥, 곁에 뜬 마법 활 */
   P._arcDraw = function () {
     var A = this.A, D = this.D, ctx = D.ctx, T = D.time, h = this.hero, i, k; if (!A) return;
+    if (T < A.mwUntil && h.state !== 'dead') { var md = D.data.fx.arms[SK.mweapon.fx], mf = md && (md.fly.length ? md.fly : md.hit); if (mf && mf.length) D._fxFrame(mf[Math.floor(T * 15) % mf.length], h.x, h.y - h.headY, !md.dir); }   /* 매직 웨폰: 켜져 있는 동안 머리 위에 원작 이펙트 (헤이스트와 같은 틀) */
     var Q, qi; for (qi = 0; h.state !== 'dead' && qi < this.decoys.length; qi++) { Q = this.decoys[qi]; var S0 = { x: h.x, y: h.y, hp: h.hp, tint: h.tint, hitT: h.hitT, state: h.state, at: h.at, dir: h.dir, mir: h.mir }; h.x = Q.x; h.y = Q.y; h.hp = h.maxHp; h.hitT = Q.hitT && T - Q.hitT < 0.15 ? Q.hitT : null; h.tint = 'rgba(70,130,255,.5)'; h.state = 'idle'; h.at = 0; h.dir = Q.dir; h.mir = Q.mir; h.ghostA = 0.7 * Math.min(1, (T - Q.t0) / 0.2);
       D._drawUnit(h); h.ghostA = null; Object.keys(S0).forEach(function (k2) { h[k2] = S0[k2]; }); ctx.globalAlpha = 1;
       var qw = 30, qx = Math.round(Q.x) - 15, qy = Math.round(Q.y) - h.headY - 8; ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(qx - 1, qy - 1, qw + 2, 5); ctx.fillStyle = '#7fb8ff'; ctx.fillRect(qx, qy, Math.max(0, Math.round(qw * Q.hp / Q.hp0)), 3); }   /* 디코이: 마법궁수 그림을 푸른 반투명으로 + 체력 줄 */
