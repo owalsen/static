@@ -28,7 +28,7 @@
     /* 웨이브 10단계 (4단계, 2026-11-19 사용자 안: 처음엔 쉬운 적, 10단계로 갈수록 모든 유닛). 1분에 한 단계.
        add = 그 단계에 새로 나오는 유닛(세 진영 모두 — 기본 공격이 있는 유닛만). 뽑힐 비중: 새로 나온 단계 3 · 한 단계 전 2 · 두 단계 전 1 · 그보다 옛것 0.4 — 10단계는 전부 같은 비중(모든 유닛이 다 나온다).
        rate = 초당 마릿수, cap = 살아 있는 적 상한, hp = 체력 배수. boss = 그 단계가 시작될 때 나오는 우두머리 [유닛, 체력 배수] */
-    WAVE: { sec: q('wavesec', 42), margin: 50, list: [
+    WAVE: { sec: q('wavesec', 42), margin: 50, capK: q('capk', 0.6),   /* 492번(2026-12-03 사용자 "몬스터가 계속 쌓이고 기기도 느려짐 — 최대 수의 일정 비율을 넘으면 젠이 안 되게"): 화면에 동시에 있는 적의 상한 = 아래 표의 cap × capK. 마법궁수 봇 4판: 3·4·5분 적 수 215·235·295 → 130·175·175 */ list: [
       { add: [28, 31], rate: 1.1, cap: 60, hp: 1, dmg: 0.7 },                         // 1 해골전사 좀비 (2026-11-19 사용자 "초반이 너무 어려워": rate 1.4·cap 80 → 1.1·60, 적 피해 ×0.7 — 체력은 그대로라 첫 무리는 여전히 세 방)
       { add: [43, 46], rate: 1.5, cap: 95, hp: 1, dmg: 0.8, mini: [43, 14] },   // (1.8·110 → 1.5·95, 피해 ×0.8, 중간 우두머리 늑대 체력 25 → 14배)
                                         // 2 늑대 박쥐
@@ -192,7 +192,7 @@
   P._shown = function () { return Math.min(CFG.SHOWN, Math.floor(this.t / (CFG.WAVE.list.length * CFG.WAVE.sec / CFG.SHOWN)) + 1); };   // 화면에 보이는 웨이브 번호 (1~7)
   /* 웨이브 완급 (README 412, 2026-11-27 사용자 "어떤 판은 쉽고 어렵고 굴곡이 있어야" → 웨이브마다 값이 다르되 모든 게임에서 같은 순서): PACE.rate·dmg = 보이는 웨이브 1~7 + 최후의 3분에 곱하는 물량(초당 나오는 수)·적 피해 배수. 3·5·7 을 조이고 4·6 을 푼다.
      적 레벨 비율로는 굴곡이 안 생겼다(봇 — 레벨이 1분에 8~10씩 올라 비율을 낮춰도 적 체력이 안 내려간다). 시험 주소 ?pacer=1,1,1,1,1,1,1,1 · ?paced=… (전부 1 = 완급 끔) */
-  var PACE = (function () { var f = function (k) { var m = new RegExp('[?&]' + k + '=([0-9.,]+)').exec(root.location.search); return m ? m[1].split(',').map(Number) : null; }; return { rate: f('pacer') || [1, 1, 1.25, 0.55, 1.15, 0.6, 1.15, 1], dmg: f('paced') || [1, 1, 1.2, 0.6, 1.1, 0.6, 1.1, 1] }; })();
+  var PACE = (function () { var f = function (k) { var m = new RegExp('[?&]' + k + '=([0-9.,]+)').exec(root.location.search); return m ? m[1].split(',').map(Number) : null; }; return { rate: f('pacer') || [1, 1, 1, 0.55, 0.9, 0.6, 1.15, 1]   /* 492번: 3·5웨이브 물량 1.25·1.15 → 1·0.9 (사용자 "3·4·5에서 엄청 쌓임 — 상한으로 안 되면 웨이브 몹 수 조정") */, dmg: f('paced') || [1, 1, 1.2, 0.6, 1.1, 0.6, 1.1, 1] }; })();
   P._pace = function (k) { var B = PACE[k]; if (!B) return 1; var v = this._rage() ? B[B.length - 1] : B[Math.min(B.length - 1, this._shown() - 1)]; return v > 0 ? v : 1; };
   /* 웨이브 넘어가는 연출 (README 414, 2026-11-27 사용자 "웨이브 넘어갈 때 표시나 느낌이 없어서 좀 더 임팩트 있게"): 보이는 웨이브가 바뀌면 sec 초 동안 큰 글자 "웨이브 n"(쾅 하고 들어와 줄어든다) + 화면 가장자리 빛 + 소리. 게임은 멈추지 않는다.
      종류는 완급(PACE)에서: hot = 조이는 웨이브(붉은 빛, 비스트 버서커의 포효 5047) · cool = 숨 고르기(푸른 빛, 힐링 5002) · plain = 그 밖(금빛, 천리안 5009). 끄기 ?wavefx=0 */
@@ -368,7 +368,7 @@
     if (BA && BA.ph === 'fire') { if (T >= BA.until) { F.forEach(function (x) { x.barr = false; }); this.barr = null; }
       else if (T >= BA.fanAt) { BA.fanAt = T + BA.c.fan; var cst = F.filter(function (x) { return x.barr && x.state !== 'dead'; }); for (i = 0; i < BA.c.fanFrom && cst.length; i++) { var cu = cst.splice(Math.floor(rng.next() * cst.length), 1)[0]; this._fireball(cu, BA.c.fanN); } } }
     this.spawnAcc += dt * WL[wv].rate * this._pace('rate') * (this.barr && this.barr.ph === 'fire' ? BG.spawnK : 1);
-    while (this.spawnAcc >= 1) { this.spawnAcc -= 1; if (F.length < WL[wv].cap) this._spawn(); }
+    while (this.spawnAcc >= 1) { this.spawnAcc -= 1; if (F.length < WL[wv].cap * CFG.WAVE.capK) this._spawn(); }
     // 돌진: 예고(길과 화살표) → warn 초 뒤 떼가 나타나 달려 지나간다
     var RU = CFG.RUSH; if (wv >= RU.from) { var rk = (wv - RU.from) / Math.max(1, WL.length - 1 - RU.from);
       if (this.rushIn == null) this.rushIn = RU.every[0] * 0.5; this.rushIn -= dt;
@@ -569,7 +569,8 @@
     this._drawNums();
     ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     for (i = 0; i < this.texts.length; i++) { var tx = this.texts[i], tk = (D.time - tx.t0) / (tx.life || 0.7); ctx.globalAlpha = 1 - tk * tk; ctx.lineWidth = 3; ctx.strokeStyle = '#000'; ctx.strokeText(tx.s, tx.x, tx.y - tk * 20); ctx.fillStyle = tx.col || '#ffd23e'; ctx.fillText(tx.s, tx.x, tx.y - tk * 20); }
-    ctx.textAlign = 'left';
+    ctx.textAlign = 'left'; ctx.globalAlpha = 1;
+    if (h.state !== 'dead') D._drawHpBar(h, Math.round(h.x), Math.round(h.y));   /* 492번(사용자 "투사체들이 많으면 내 체력이 안 보임 — 체력이 제일 우선으로 보이게"): 주인공 체력 줄을 탄·이펙트·숫자를 다 그린 뒤 맨 위에 한 번 더 */
     ctx.restore(); ctx.globalAlpha = 1;
     ctx.imageSmoothingEnabled = !!D.look;
     // 맞으면 화면 가장자리가 붉어진다. 체력 30% 이하면 옅게 남는다
@@ -1205,6 +1206,7 @@
       var clsTree = self.cls === 'venom' ? 'throw' : self.cls === 'trapper' ? 'trap' : self.cls === 'shadow' ? 'blade' : self.cls === 'marcher' ? 'marc' : self.cls === 'lancer' ? 'lance' : null;
       pool.push({ k: k, w: (s.tree === clsTree ? 2 : 1) * (l ? 1.3 : 1) }); });
     if (pool.length < 3) Object.keys(MAST).forEach(function (k) { if ((self.mast[k] || 0) < MAST[k].max) pool.push({ m: k, w: 1 }); });   // 스킬이 거의 다 찼으면 숙련 카드(되풀이해 쌓는 능력치)로 채운다 (343번)
+    if (this.char === 'archer' && !this.cls && !this.sk.machine && !this.sk.astorm) { var ms = pool.filter(function (p) { return p.k === 'machine' || p.k === 'astorm'; }); if (ms.length) { var m0 = ms[Math.floor(rng.next() * ms.length)]; out.push({ k: m0.k }); pool.splice(pool.indexOf(m0), 1); } }   /* 492번(사용자 "초반에 머신 애로우 또는 애로우 스톰 둘 중 하나는 빠르게 나오도록 — 몹 쌓이는 걸 방지"): 둘 다 없는 동안(전직 전)은 카드 석 장 가운데 한 장이 반드시 둘 중 하나 */
     while (out.length < 3 && pool.length) { var tw = pool.reduce(function (a, b) { return a + b.w; }, 0), r = rng.next() * tw, i = 0; while (i < pool.length - 1 && r >= pool[i].w) { r -= pool[i].w; i++; } out.push(pool[i].m ? { m: pool[i].m } : { k: pool[i].k }); pool.splice(i, 1); }
     if (!out.length) out.push({ heal: 1 });
     return out;
@@ -1612,7 +1614,7 @@
     if (due('shadow') && !this._nearest(1, 260, null).length) tm.shadow = 0.5;   // 둘레에 누를 적이 없으면 미룬다 (숨으면 적을 눌러야 풀린다)
     else if (tm.shadow <= 0 && this.sk.shadow && !this._casting()) { l = this.sk.shadow; tm.shadow = CD('shadow', l); this.hideK = (this.hideK || 0) + 1; this.hideX = h.x; this.hideY = h.y; this.stealthUntil = T + SK.shadow.dur(l) * LS; this.hide = { t0: T }; this._text(h.x, h.y - h.headY - 22, this._name('shadow'), '#c9a8ff'); D._play(5011, 0.5); }
     // 치명타 확률: 기본 + 그림자 숨기(숨은 동안) + 더블 드로잉(대도의 길)
-    this.crit = Math.min(GROW.critMax, CFG.CRIT.p + this._mv('crit') +(T < this.stealthUntil ? SK.shadow.crit(this.sk.shadow || 1) : 0) + (this.sk.double && this._evo('double') ? SK.double.evo.crit(this.sk.double) : 0) + (this.cls === 'shadow' ? SK.slash.crit(this.sk.slash || 1) : 0)); this.crit2 = CFG.CRIT.p2 + (this.sk.double && this._evo('double') ? SK.double.evo.crit2(this.sk.double) : 0);
+    this.crit = Math.min(GROW.critMax, CFG.CRIT.p + (this.char === 'archer' ? AR.crit : 0) + this._mv('crit') +(T < this.stealthUntil ? SK.shadow.crit(this.sk.shadow || 1) : 0) + (this.sk.double && this._evo('double') ? SK.double.evo.crit(this.sk.double) : 0) + (this.cls === 'shadow' ? SK.slash.crit(this.sk.slash || 1) : 0)); this.crit2 = CFG.CRIT.p2 + (this.char === 'archer' ? AR.crit2 : 0) + (this.sk.double && this._evo('double') ? SK.double.evo.crit2(this.sk.double) : 0);
     // 경험치 보석: 범위 안이면 끌려온다
     var pr = GROW.pickup * ((l = this._lvOf('pick')) ? SK.pick.v(l) : 1);
     this.gems = this.gems.filter(function (g) { var dx = h.x - g.x, dy = h.y - 12 - g.y, d = Math.hypot(dx, dy) || 1; if (g.pull || d <= pr) { g.pull = true; var st = GROW.gemSpeed * dt; if (d <= st + 8) { self._gain(g.v); return false; } g.x += dx / d * st; g.y += dy / d * st; } return true; });
@@ -2210,7 +2212,7 @@
      도둑 쪽 코드와 섞이지 않게 따로 둔다: 스킬 정의는 SK 에 ch: 'archer' 로 더하고(카드·스킬 칸·설명은 도둑과 같은 틀), 탄·불바다·번개·연출은 this.A 가 따로 갖는다.
      걸리는 곳은 다섯: _growReset(_arcStart) · update 의 기본 공격(_arcAtk) · _growStep(_arcStep) · draw(_arcDrawGround · _arcDraw) · _ultFire(_arcUlt) · _hitHero(_lanGuard).
      이름과 동작만 붉은보석의 궁수·창병에서 빌렸다. 화살·불·얼음·번개는 전부 이 게임에서 캔버스로 그린 것(캐릭터 그림은 Meshy 모델을 구운 것). 수치는 봇으로 재기 전의 잠정값 */
-  var AR = { range: q('arange', 230), mrange: q('amrange', 275), far: 140, shot: 760, thrustR: 105, sweepR: 90, lanAtk: q('lanatk', 1.15), pas: 6, newAtk: q('arcatk', 1.6), newDef: q('arcdef', 0.55) };   /* 479번: 1.15·0.87 → 1.6·0.55 (사용자 "신규 캐릭터니까 다른 캐릭터보다 쉬워야 함. 봇으로 측정도" — 봇 4판 평균이 무사 458초에 닿도록) */   /* 473번(2026-12-03 사용자 "밸런스는 타 캐릭터보다 공격·방어 계수를 조금 더 높여서 신규 캐릭터 버프를 제공하자(추후 조정)"): 궁수 계열(궁수·마법궁수·마법창병) 전부 — 주는 피해 × newAtk, 받는 피해 × newDef */
+  var AR = { range: q('arange', 230), mrange: q('amrange', 275), far: 140, shot: 760, thrustR: 105, sweepR: 90, lanAtk: q('lanatk', 1.15), pas: 6, newAtk: q('arcatk', 1.6), newDef: q('arcdef', 0.55), crit: q('arccrit', 0.08), crit2: q('arccrit2', 0.1) };   /* 492번(사용자 "크리티컬과 더블 크리티컬 확률도 다른 캐릭터들보다 높여 줘"): 궁수 계열 치명타 10 → 18%, 더블 크리티컬 15 → 25% (내가 고른 값) */   /* 479번: 1.15·0.87 → 1.6·0.55 (사용자 "신규 캐릭터니까 다른 캐릭터보다 쉬워야 함. 봇으로 측정도" — 봇 4판 평균이 무사 458초에 닿도록) */   /* 473번(2026-12-03 사용자 "밸런스는 타 캐릭터보다 공격·방어 계수를 조금 더 높여서 신규 캐릭터 버프를 제공하자(추후 조정)"): 궁수 계열(궁수·마법궁수·마법창병) 전부 — 주는 피해 × newAtk, 받는 피해 × newDef */
   /* 이펙트는 되도록 거울전쟁 원작 것을 쓴다 (2026-12-03 사용자 "투박하거나 어울리지 않으면 거울전쟁 에셋에서 한 번 더 찾아보고"): 화살 0(금빛)·36(붉은)·38(푸른) · 창 80(던지는 창, 맞은 그림 = 땅에 꽂힌 창) · 폭발 1 · 불기둥 6 · 불 고리 77 · 얼음 왕관 7 · 낙뢰 84·22 · 번개 문양 55 · 푸른 베기 74·81 · 땅 가시 83 · 육망성 50 */
   var AFX = { arrow: 0, red: 36, blue: 38, spear: 80, boom: 1, pillar: 6, fring: 77, ice: 12, fog: 37, flame: 26, bolt: 84, bolt2: 22, sigil: 55, cut: 74, swirl: 81, spike: 83, hex: 50, holy: 15 };   /* holy = 사제의 디스트로이 언홀리(15) — 디코이가 터질 때의 성스러운 빛 */
   var drawDir = function (D, arm, x, y, vx, vy, add, sc) {   /* 방향별 그림이 있는 원작 탄(서쪽을 보는 그림 — 동쪽이면 뒤집는다. draw 의 작살과 같은 셈) */
@@ -2227,13 +2229,13 @@
     desc: function (l) { return '한 줄의 적을 모두 꿰뚫는 화살. 피해 ' + pc(this.dmg(l)) + ', 맞은 적은 3초 동안 피를 흘립니다(초당 ' + pc(this.bleed(l)) + '). 대기 ' + this.cd(l) + '초'; } });
   AS('machine', { awk: { name: '베라징 샷', text: '더 빠르게, 2발 더 쏩니다' }, name: '머신 애로우', tree: 'bow', icon: 5, slot: 1, cd: L5([6, 5.6, 5.2, 4.8, 4.4]), n: L5([4, 5, 6, 7, 8]), dmg: L5([0.45, 0.5, 0.55, 0.6, 0.65]),
     desc: function (l) { return '한 적에게 화살 ' + this.n(l) + '발을 연달아 쏩니다. 한 발 피해 ' + pc(this.dmg(l)) + ', 대기 ' + this.cd(l) + '초'; } });
+  AS('astorm', { awk: { name: '화살 폭풍', text: '대상 +6명, 사거리 1.3배' }, name: '애로우 스톰', tree: 'bow', icon: 102, slot: 1, cd: L5([6, 5.6, 5.2, 4.8, 4.4]), n: L5([8, 10, 12, 14, 16]), w: L5([1, 1, 2, 2, 3]), dmg: L5([0.9, 1, 1, 1.1, 1.2]), awkN: 6, awkR: 1.3,   /* 492번(2026-12-03 사용자 "초반에 여럿을 상대하기 힘들어서 시커 애로우를 없애고, 도적의 다팅 피버처럼 동시 타격하는 스킬" · "제자리에서 즉시 치는 연출" · "일반 궁수도 배울 수 있도록"): 날아가는 화살 없이 둘레의 가까운 적 n명이 한꺼번에 맞는다, w번 */
+    desc: function (l) { return '둘레의 가까운 적 ' + this.n(l) + '명을 한꺼번에 쏩니다' + (this.w(l) > 1 ? ' (' + this.w(l) + '번)' : '') + '. 한 발 피해 ' + pc(this.dmg(l)) + ', 대기 ' + this.cd(l) + '초'; } });
   AS('bowstr', { name: '보우 스트라이킹', tree: 'pas', icon: 73, v: L5([0.06, 0.12, 0.18, 0.24, 0.3]), desc: function (l) { return '기본 공격 간격 −' + pc(this.v(l)); } });
   AS('focus', { name: '집중', tree: 'pas', icon: 9, v: L5([0.05, 0.1, 0.15, 0.2, 0.25]), desc: function (l) { return '스킬 대기 시간 −' + pc(this.v(l)); } });
   /* 마법궁수 */
   AS('snipe', { awk: { name: '연속 저격', text: '맞은 적이 쓰러지면 바로 다시 쏩니다' }, only: 'marcher', name: '스나이프', tree: 'marc', icon: 13, slot: 1, cd: L5([6, 5.5, 5, 4.5, 4]), dmg: L5([4, 5, 6, 7, 8]),
     desc: function (l) { return '우두머리나 체력이 가장 많은 적 하나를 저격합니다. 피해 ' + pc(this.dmg(l)) + ', 치명타 확률 +20%, 대기 ' + this.cd(l) + '초'; } });
-  AS('seeker', { awk: { name: '스토크 애로우', text: '맞고도 버틴 적을 한 번 더 쫓아가 맞힙니다' }, only: 'marcher', name: '시커 애로우', tree: 'marc', icon: 102, slot: 1, cd: L5([5, 4.7, 4.4, 4.1, 3.8]), n: L5([1, 1, 2, 2, 3]), dmg: L5([1.5, 1.8, 2.1, 2.4, 2.7]),
-    desc: function (l) { return '유도 화살 ' + this.n(l) + '발이 멀리 있는 적(포격·치유 부대 먼저)을 쫓아갑니다. 피해 ' + pc(this.dmg(l)) + ', 대기 ' + this.cd(l) + '초'; } });
   AS('glacial', { awk: { name: '서리 지대', text: '터진 자리에 서리 구름이 4초 머물며 범위 피해를 줍니다' }, only: 'marcher', name: '글레이셜 샤드', tree: 'marc', icon: 55, slot: 1, cd: L5([7, 6.6, 6.2, 5.8, 5.4]), dmg: L5([0.8, 0.95, 1.1, 1.25, 1.4]), frz: L5([1, 1.1, 1.2, 1.35, 1.5]), cold: 0.5, coldSec: 4, coldR: 80, burstR: 48, burst: 0.6,   /* 471번(2026-12-03 사용자 "서리 지대 이펙트가 단촐해. 서리가 뭉게구름처럼, 지금보다 좀 더 크게 영역을. 굳이 관통 효과를 주지 않아도 됨"): 관통을 빼고 첫 적에게 맞아(또는 사거리 끝에서) 터진다 — 둘레 burstR 안의 적도 얼고 피해 × burst. 각성 = 터진 자리에 서리 구름 하나(둘레 40 → 80, 3 → 4초, 원작 멀티 슬로우 82 의 푸른 구름) */   /* 469번(2026-12-03 사용자 "느려지는 것 대신 빙결로. 각성하면 냉기가 일정 기간 지속적으로 머물러서 해당 지역에 범위 피해"): 감속 2.5초 → 빙결 frz 초(파랗게 굳음, 우두머리 제외). 각성 = 지나간 자리의 냉기(초당 cold, coldSec 초, 둘레 coldR) */
     desc: function (l) { return '고드름을 흩뿌리며 날아가 터지는 얼음 화살. 피해 ' + pc(this.dmg(l)) + '(고드름 40%), 맞은 적과 둘레의 적은 ' + this.frz(l) + '초 얼어붙습니다. 대기 ' + this.cd(l) + '초'; } });
   AS('glide', { awk: { name: '불길', text: '지나간 자리에 불길이 2.5초 남습니다' }, only: 'marcher', name: '글라이딩 파이어', tree: 'marc', icon: 8, slot: 1, cd: L5([8, 7.5, 7, 6.5, 6]), dmg: L5([1, 1.2, 1.4, 1.6, 1.8]), burn: L5([0.2, 0.25, 0.3, 0.35, 0.4]),
@@ -2275,7 +2277,7 @@
   AS('bpoint', { only: 'lancer', name: '브레이킹 포인트', tree: 'pas', icon: 1, v: L5([0.06, 0.1, 0.14, 0.18, 0.22]), desc: function (l) { return pc(this.v(l)) + ' 확률로 공격을 창으로 막습니다'; } });
   AS('sstep', { only: 'lancer', name: '사이드 스텝', tree: 'pas', icon: 19, v: L5([0.05, 0.08, 0.11, 0.14, 0.17]), desc: function (l) { return pc(this.v(l)) + ' 확률로 공격을 피합니다'; } });
   CLS.marcher = { name: '마법궁수', of: 'archer', icon: 5, col: '#ff9db0', unit: ARC_ID, hp: 50, hpLv: 6, armor: 0.9,   /* 479번: 전직 체력 +30 → +50, 레벨마다 +5 → +6, 받는 피해 ×1.05 → ×0.9 — 버프를 올려도 마법궁수만 무사에 못 미쳐서 */ lines: ['활에 마법을 실어 더 멀리, 더 세게 쏩니다', '저격·유도 화살·얼음과 불의 화살', '궁극기 「화염 폭우」: 화면 전체에 불화살이 쏟아집니다'] };
-  CLS.lancer = { name: '마법창병', of: 'archer', icon: 95, col: '#8fd0ff', unit: LAN_ID, hp: 90, hpLv: 8, armor: 0.85, drop: ['spread', 'pierce', 'machine', 'bowstr'],   /* 475번(2026-12-03 사용자 "보우 스트라이킹은 마법창병에서 사라지는 게 낫고 신규 스킬을 줘야 할 듯"): 활 패시브도 전직 때 사라지고 그 단계만큼 카드로 — 대신 마법창병 전용 패시브 블러드 스피어(ldrain) */ lines: ['활을 내려놓고 긴 창으로 가까이서 찌릅니다', '적을 밀어내고 기절시키며 버팁니다', '궁극기 「가디언 포스트」: 번개 기둥이 둘레를 지킵니다'] };   /* 487번(2026-12-03 사용자 "전직 설명을 윤문, 너무 길어 — '활 스킬은~'부터 빼 줘") */
+  CLS.lancer = { name: '마법창병', of: 'archer', icon: 95, col: '#8fd0ff', unit: LAN_ID, hp: 90, hpLv: 8, armor: 0.85, drop: ['spread', 'pierce', 'machine', 'astorm', 'bowstr'],   /* 475번(2026-12-03 사용자 "보우 스트라이킹은 마법창병에서 사라지는 게 낫고 신규 스킬을 줘야 할 듯"): 활 패시브도 전직 때 사라지고 그 단계만큼 카드로 — 대신 마법창병 전용 패시브 블러드 스피어(ldrain) */ lines: ['활을 내려놓고 긴 창으로 가까이서 찌릅니다', '적을 밀어내고 기절시키며 버팁니다', '궁극기 「가디언 포스트」: 번개 기둥이 둘레를 지킵니다'] };   /* 487번(2026-12-03 사용자 "전직 설명을 윤문, 너무 길어 — '활 스킬은~'부터 빼 줘") */
   ULT.marcher = { name: '화염 폭우', icon: 97, cd: q('raincd', 45), cast: 1, n: q('rainn', 40), gap: 0.045, r: 46, mul: q('rainmul', 2.5), burn: 0.6, sea: 5,
     desc: function () { return '하늘로 화살 한 발을 쏘면 불화살 ' + this.n + '발이 화면 전체에 쏟아집니다. 착탄 피해 ' + pc(this.mul) + ', 떨어진 자리는 ' + this.sea + '초 동안 불바다(초당 ' + pc(this.burn) + '). 쏘는 ' + this.cast + '초 동안 무적이고 움직일 수 없습니다. 대기 ' + this.cd + '초'; } };
   ULT.lancer = { name: '가디언 포스트', icon: 18, cd: q('postcd', 45), dur: 20, r: 175, n: 6, tick: 0.5, mul: q('postmul', 1.2),
@@ -2354,16 +2356,16 @@
         for (k = 0; k < n; k++) { var a = sa - half + (n > 1 ? k / (n - 1) : 0.5) * 2 * half; this._ashot({ kind: 'arrow', vx: Math.cos(a), vy: Math.sin(a), spd: AR.shot, max: rng + 40, mul: SK.spread.dmg(l), pierce: pr }); } D._play(h.act.snd, 0.4); } else tm.spread = 0.3; }
     if (due('pierce')) { l = this.sk.pierce; var pn = this._nearest(1, rng + 40, null)[0];
       if (pn) { cast('pierce'); this._shootPose(pn); var pa = Math.atan2(pn.y - h.y, pn.x - h.x), pv = SK.pierce.bleed(l); this._ashot({ kind: 'pierce', vx: Math.cos(pa), vy: Math.sin(pa), spd: AR.shot * 1.15, max: 400, mul: SK.pierce.dmg(l), pierce: 1e9, r: 18, big: 1.3, on: function (s, u) { self._bleed(u, pv); } }); this._tail(pa); D._play(h.act.snd, 0.45); } else tm.pierce = 0.3; }
+    if (due('astorm')) { l = this.sk.astorm; var zA = this._awk('astorm'), zR = rng * (zA ? SK.astorm.awkR : 1), zF = this._nearest(1, zR, null)[0];
+      if (zF) { cast('astorm'); var zN = SK.astorm.n(l) + (zA ? SK.astorm.awkN : 0), zD = SK.astorm.dmg(l); this._shootPose(zF);
+        for (k = 0; k < SK.astorm.w(l); k++) (function (wi) { self.queue.push({ at: T + wi * 0.22, fn: function () { var hh = self.hero, T2 = self.D.time; if (self.over || hh.state === 'dead') return;
+          self._nearest(zN, zR, null).forEach(function (u) { self.A.fx.push({ k: 'beam', w: 3, x: hh.x, y: hh.y - hh.headY * 0.55, x1: u.x, y1: u.y - u.headY * 0.5, t0: T2, life: 0.16 }); self._aHit(u, zD, 1.3); }); self.D._play(hh.act.snd, 0.4); } }); })(k); } else tm.astorm = 0.3; }
     if (due('machine')) { l = this.sk.machine; var mn = this._nearest(1, rng, null)[0];
       if (mn) { cast('machine'); var aw = this._awk('machine'), cnt = SK.machine.n(l) + (aw ? 2 : 0), gap = aw ? 0.055 : 0.09, mm = SK.machine.dmg(l);
         for (k = 0; k < cnt; k++) (function (k) { self.queue.push({ at: T + k * gap, fn: function () { if (self.over || self.hero.state === 'dead') return; var u = mn.state !== 'dead' ? mn : self._nearest(1, rng, null)[0]; if (!u) return; self._shootPose(u); self.hero.at = 3; self._arrow(u, mm); if (k % 2 === 0) self.D._play(self.hero.act.snd, 0.22); } }); })(k); } else tm.machine = 0.3; }
     /* 마법궁수 */
     if (due('snipe')) { l = this.sk.snipe; var st = null; this._nearest(60, 430, null).forEach(function (u) { if (!st || (u.boss && !st.boss) || (!!u.boss === !!st.boss && u.life > st.life)) st = u; });
       if (st) { cast('snipe'); this._shootPose(st); A.fx.push({ k: 'beam', x: h.x, y: h.y - h.headY * 0.55, x1: st.x, y1: st.y - st.headY * 0.5, t0: T, life: 0.28 }); this._aHit(st, SK.snipe.dmg(l), 1.9, 0.2); this._afx(st.x, st.y - st.headY * 0.5, 28, 0.8); if (st.state === 'dead' && this._awk('snipe')) tm.snipe = 0.6; this._tail(Math.atan2(st.y - h.y, st.x - h.x)); D._play(5012, 0.4); } else tm.snipe = 0.3; }
-    if (due('seeker')) { l = this.sk.seeker; var sc = this._nearest(80, 520, null);
-      if (sc.length) { cast('seeker'); var far = function (u) { return ((u.barr || u.ranged || u.sup) ? 1e4 : 0) + Math.hypot(u.x - h.x, u.y - h.y); }; sc.sort(function (a2, b2) { return far(b2) - far(a2); }); var n2 = SK.seeker.n(l), again = this._awk('seeker'), sm = SK.seeker.dmg(l); this._shootPose(sc[0]);
-        for (k = 0; k < n2; k++) { var tg = sc[k % sc.length], a0 = Math.atan2(tg.y - h.y, tg.x - h.x) + (k - (n2 - 1) / 2) * 0.6 + 0.3;
-          this._ashot({ kind: 'seek', tgt: tg, only: tg, turn: 8, vx: Math.cos(a0), vy: Math.sin(a0), spd: 440, max: 1100, mul: sm, r: 16, big: 1.3, on: function (s, u) { if (!again || u.state === 'dead') return; self.queue.push({ at: self.D.time + 0.3, fn: function () { if (u.state === 'dead' || self.over) return; self.A.fx.push({ k: 'beam', x: u.x - 26, y: u.y - u.headY - 30, x1: u.x, y1: u.y - u.headY * 0.5, t0: self.D.time, life: 0.2, col: '190,140,255' }); self._aHit(u, sm * 0.7, 1.3); } }); } }); } D._play(h.act.snd, 0.4); } else tm.seeker = 0.3; }
     if (due('glacial')) { l = this.sk.glacial; var gn = this._nearest(1, rng, null)[0];
       if (gn) { cast('glacial'); this._shootPose(gn); var ga = Math.atan2(gn.y - h.y, gn.x - h.x), frz = this._awk('glacial'), gz = SK.glacial.frz(l), gm = SK.glacial.dmg(l), chill = function (s, u) { var T3 = self.D.time; if (T3 - (self.A.iceT || -9) > 0.07) { self.A.iceT = T3; self._afx(u.x, u.y - 6, AFX.ice, 0.8, 0.9);   /* 467번: 파운틴 베리어(7) → 눈꽃의 환상(12) — 물의 장벽이 얼음 화살에 어색하다는 사용자 의견 */ } if (u.boss || u.state === 'dead') return; u.stunUntil = Math.max(u.stunUntil || 0, T3 + gz); u.iceUntil = Math.max(u.iceUntil || 0, T3 + gz); };
         this._ashot({ kind: 'ice', vx: Math.cos(ga), vy: Math.sin(ga), spd: 250, max: 370, mul: gm, r: 24, on: chill, acc: 0, end: function (s) { var G = SK.glacial, FF = self.foes, bi; for (bi = 0; bi < FF.length; bi++) { var bu = FF[bi]; if (bu.state === 'dead' || bu.rush || s.hit[bu.uid] || Math.hypot(bu.x - s.x, (bu.y - s.y) / 0.62) > G.burstR + (bu.bf ? CFG.BOSSF.bodyR : 0)) continue; self._aHit(bu, gm * G.burst); chill(s, bu); } self._afx(s.x, s.y - 6, AFX.ice, 1.5, 0.95); self.A.fx.push({ k: 'ring', x: s.x, y: s.y, r: G.burstR, t0: self.D.time, life: 0.3, col: '170,225,255' }); if (frz) self._firePatch(s.x, s.y, G.coldR, G.coldSec, G.cold, true); }, tick: function (s, dt2) { s.acc += dt2; if (s.acc < 0.16) return; s.acc = 0; for (var q2 = -1; q2 <= 1; q2 += 2) { var a2 = Math.atan2(s.vy, s.vx) + q2 * (1.2 + self.D.rng.next() * 0.5); self._ashot({ kind: 'shard', x: s.x, y: s.y, vx: Math.cos(a2), vy: Math.sin(a2), spd: 330, max: 75, mul: gm * 0.4, r: 12, on: chill }); } } }); D._play(5012, 0.3); } else tm.glacial = 0.3; }
@@ -2395,10 +2397,9 @@
     /* 탄 */
     for (i = A.shots.length - 1; i >= 0; i--) { var s = A.shots[i], dead = false, j, sub = Math.max(1, Math.ceil(s.spd * dt / 10)), si, sdt = dt / sub;   /* 한 걸음이 10px 을 넘지 않게 잘게 나눠 옮긴다 — 배속을 올려도 적을 건너뛰지 않는다 */
       for (si = 0; si < sub && !dead && s.go < s.max; si++) {
-        if (s.only && s.only.state === 'dead') s.only = null;
-        if (s.tgt && s.tgt.state !== 'dead') { var qx = s.tgt.x - s.x, qy = s.tgt.y - s.y, qd = Math.hypot(qx, qy) || 1; if (s.turn) { var ca = Math.atan2(s.vy, s.vx), da = Math.atan2(qy, qx) - ca, mx = s.turn * sdt * (1 + s.go / 200); da = Math.atan2(Math.sin(da), Math.cos(da)); ca += Math.max(-mx, Math.min(mx, da)); s.vx = Math.cos(ca); s.vy = Math.sin(ca); } else { s.vx = qx / qd; s.vy = qy / qd; } }
+        if (s.tgt && s.tgt.state !== 'dead') { var qx = s.tgt.x - s.x, qy = s.tgt.y - s.y, qd = Math.hypot(qx, qy) || 1; s.vx = qx / qd; s.vy = qy / qd; }
         var sp = s.spd * sdt; s.x += s.vx * sp; s.y += s.vy * sp; s.go += sp; if (s.tick) s.tick(s, sdt);
-        if (!s.nohit) for (j = 0; j < F.length && !dead; j++) { var u = F[j]; if (u.state === 'dead' || u.rush || s.hit[u.uid] || (s.only && u !== s.only)) continue; if (Math.hypot(u.x - s.x, u.y - s.y) > (s.r || 15) + (u.boss ? 12 : 0) + (u.bf ? CFG.BOSSF.bodyR : 0)) continue;
+        if (!s.nohit) for (j = 0; j < F.length && !dead; j++) { var u = F[j]; if (u.state === 'dead' || u.rush || s.hit[u.uid]) continue; if (Math.hypot(u.x - s.x, u.y - s.y) > (s.r || 15) + (u.boss ? 12 : 0) + (u.bf ? CFG.BOSSF.bodyR : 0)) continue;
           s.hit[u.uid] = 1; this._aHit(u, s.mul, s.big, s.cb); if (s.on) s.on(s, u); if (s.pierce > 0) s.pierce--; else dead = true; } }
       if (dead || s.go >= s.max) { if (s.end) s.end(s); A.shots.splice(i, 1); } }
     /* 불바다 · 번개 기둥 */
@@ -2469,7 +2470,7 @@
     for (i = 0; i < A.fx.length; i++) { var e = A.fx[i], ek = (T - e.t0) / e.life; if (ek < 0) continue; ek = Math.min(1, ek); ctx.globalCompositeOperation = 'lighter';
       if (e.k === 'stab') { var sl2 = e.len * (0.55 + 0.45 * ek), ca = Math.cos(e.a), sn = Math.sin(e.a); ctx.strokeStyle = 'rgba(110,180,255,' + (0.8 * (1 - ek)).toFixed(3) + ')'; ctx.lineWidth = 6 * (1 - ek) + 1; ctx.beginPath(); ctx.moveTo(e.x + ca * 14, e.y + sn * 14); ctx.lineTo(e.x + ca * sl2, e.y + sn * sl2); ctx.stroke(); ctx.strokeStyle = 'rgba(240,250,255,' + (1 - ek).toFixed(3) + ')'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(e.x + ca * 14, e.y + sn * 14); ctx.lineTo(e.x + ca * sl2, e.y + sn * sl2); ctx.stroke(); }
       else if (e.k === 'ring') { ctx.save(); ctx.translate(e.x, e.y); ctx.scale(1, 0.62); var rr2 = e.r * (0.35 + 0.65 * Math.sqrt(ek)); ctx.strokeStyle = 'rgba(' + e.col + ',' + (0.75 * (1 - ek)).toFixed(3) + ')'; ctx.lineWidth = 7 * (1 - ek) + 1; ctx.beginPath(); ctx.arc(0, 0, rr2, 0, 6.2832); ctx.stroke(); ctx.strokeStyle = 'rgba(255,255,255,' + (0.8 * (1 - ek)).toFixed(3) + ')'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(0, 0, rr2, ek * 5, ek * 5 + 3.6); ctx.stroke(); ctx.restore(); }
-      else if (e.k === 'beam') { var bc = e.col || '255,225,150'; ctx.strokeStyle = 'rgba(' + bc + ',' + (0.7 * (1 - ek)).toFixed(3) + ')'; ctx.lineWidth = 7 * (1 - ek) + 1; ctx.beginPath(); ctx.moveTo(e.x, e.y); ctx.lineTo(e.x1, e.y1); ctx.stroke(); ctx.strokeStyle = 'rgba(255,255,255,' + (1 - ek).toFixed(3) + ')'; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(e.x, e.y); ctx.lineTo(e.x1, e.y1); ctx.stroke(); }
+      else if (e.k === 'beam') { var bc = e.col || '255,225,150'; ctx.strokeStyle = 'rgba(' + bc + ',' + (0.7 * (1 - ek)).toFixed(3) + ')'; ctx.lineWidth = (e.w || 7) * (1 - ek) + 1; ctx.beginPath(); ctx.moveTo(e.x, e.y); ctx.lineTo(e.x1, e.y1); ctx.stroke(); ctx.strokeStyle = 'rgba(255,255,255,' + (1 - ek).toFixed(3) + ')'; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(e.x, e.y); ctx.lineTo(e.x1, e.y1); ctx.stroke(); }
       else if (e.k === 'soul') { var sq = ek * ek, hx2 = h.x, hy2 = h.y - h.headY * 0.5, sx2 = e.x + (hx2 - e.x) * sq, sy2 = e.y + (hy2 - e.y) * sq - 26 * Math.sin(ek * 3.1416), sq0 = Math.max(0, ek - 0.07), sq1 = sq0 * sq0, tx2 = e.x + (hx2 - e.x) * sq1, ty2 = e.y + (hy2 - e.y) * sq1 - 26 * Math.sin(sq0 * 3.1416); ctx.strokeStyle = 'rgba(255,90,130,.55)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(tx2, ty2); ctx.lineTo(sx2, sy2); ctx.stroke(); var sg2 = ctx.createRadialGradient(sx2, sy2, 0, sx2, sy2, 7); sg2.addColorStop(0, 'rgba(255,235,240,.95)'); sg2.addColorStop(0.4, 'rgba(255,100,140,.7)'); sg2.addColorStop(1, 'rgba(255,40,90,0)'); ctx.fillStyle = sg2; ctx.beginPath(); ctx.arc(sx2, sy2, 7, 0, 6.2832); ctx.fill(); }   /* 소울 하베스트: 쓰러진 자리에서 붉은 혼이 포물선으로 날아든다 */
       else if (e.k === 'up') { var uy = e.y - 420 * ek; ctx.strokeStyle = 'rgba(255,150,50,' + (0.8 * (1 - ek * 0.5)).toFixed(3) + ')'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(e.x, uy + 60); ctx.lineTo(e.x, uy); ctx.stroke(); ctx.strokeStyle = '#fff6d0'; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(e.x, uy + 26); ctx.lineTo(e.x, uy); ctx.stroke(); }
       else if (e.k === 'fall') { var fx0 = e.x + 70 * (1 - ek), fy0 = e.y - 280 * (1 - ek); ctx.strokeStyle = 'rgba(255,130,40,.75)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(fx0 + 14, fy0 - 56); ctx.lineTo(fx0, fy0); ctx.stroke(); ctx.strokeStyle = '#fff3c8'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(fx0 + 6, fy0 - 24); ctx.lineTo(fx0, fy0); ctx.stroke(); } }
