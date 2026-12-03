@@ -100,7 +100,7 @@
   };
   /* 숫자 모양 (2026-11-19 붉은보석 도둑 영상을 보고 맞춤): 굵은 기울임 숫자에 오른쪽 아래로 떨어지는 검은 그림자. 보통 = 흰색, 치명타 = 노랑, 더블 크리티컬 = 붉은색 + "Double Critical!!" 글자 */
   var NUM = { n: { size: 14, top: '#ffffff', mid: '#ffffff', bot: '#e4e6ee', life: 0.75, rise: 10 },
-    c: { size: 17, top: '#fff66a', mid: '#ffe600', bot: '#ffc400', life: 0.9, rise: 12 },
+    c: { size: 17, top: '#fff66a', mid: '#ffe600', bot: '#ffc400', life: 0.9, rise: 12, label: 'Critical!', lsz: 7, lcol: '#fff3a0', lstk: 'rgba(70,40,0,.85)', lw: 2 },   /* 509번(2026-12-03 사용자 "크리티컬이 터졌다는 시인성이 부족 — 문자로도 표시, 단 더블 크리티컬보다 약하게"): 숫자 아래 작은 노란 글자(더블은 9px 분홍·굵은 테두리) */
     d: { size: 21, top: '#ff5a48', mid: '#ff2616', bot: '#d00000', life: 1.15, rise: 14, label: 'Double Critical!!' } };
   var GW = 448, GH = 192;        // 바닥 조각 크기 (defense.js 의 GW·GH)
   function inBox(b, x, y) { return b && x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h; }
@@ -235,7 +235,7 @@
     if (u.leechUntil > D.time && dmg < 1e5) { var lh = this.hero, lm = SK.zrun.mark; if (lh.hp > 0 && lh.state !== 'dead') this._heal(Math.min(dmg * lm.rate, lh.maxHp * lm.cap)); }   // 환영검에 꿰뚫린 적: 때리면 체력을 빨아들인다 (433번 — 한 방에 최대 체력의 cap 까지)
     if (dmg < 1e5 && this.buff && D.time < this.buff.war) dmg *= CFG.SHRINE.kinds.war.dmg;   /* 전투의 성소 */
     if (this.cls === 'shadow') { var lr = u.life / (u.maxHp * CFG.FOE.hp); if (lr <= 0.2) dmg *= 1.6; else if (lr <= 0.5) dmg *= 1.3; }   // 섀도우 인필트레이터: 마무리 일격
-    var kind = 'n', cp = cb ? Math.min(ULT.venom.critCap, this.crit + cb) : this.crit; if (dmg < 1e5 && D.rng.next() < cp) { if (D.rng.next() < (this.crit2 || CFG.CRIT.p2)) { kind = 'd'; dmg *= CFG.CRIT.mul2; } else { kind = 'c'; dmg *= CFG.CRIT.mul; } }
+    var kind = 'n', cp = cb >= 9 ? 1 /* 508번: 더블 샷 각성 = 반드시 치명타 */ : cb ? Math.min(ULT.venom.critCap, this.crit + cb) : this.crit; if (dmg < 1e5 && D.rng.next() < cp) { if (D.rng.next() < (this.crit2 || CFG.CRIT.p2)) { kind = 'd'; dmg *= CFG.CRIT.mul2; } else { kind = 'c'; dmg *= CFG.CRIT.mul; } }
     if (dmg < 1e5) { if (this.nums.length > 90) this.nums.shift(); for (var qi = 0; qi < this.nums.length; qi++) if (this.nums[qi].u === u) { this.nums[qi].lift += 12; this.nums[qi].old = true; }   // 새 숫자가 뜨면 그 적의 앞선 숫자는 위로 밀려 올라가며 작아진다 (붉은보석처럼 쌓인다)
       this.nums.push({ u: u, x: u.x + (D.rng.next() - 0.5) * 8, y: u.y - u.headY - 2, lift: 0, v: Math.max(1, Math.round(dmg)), k: kind, t0: D.time }); }
     if (arm === this.hero.act.arm) this.bursts.push({ x: u.x, y: u.y - u.headY * 0.5, t0: D.time, a: D.rng.next() * 6.28, k: kind, life: (kind === 'n' ? 0.16 : 0.26) * (big ? 1.25 : 1), sc: big || 0 }); else if (arm >= 0) this._fx(u.x, u.y - u.headY * 0.5, arm);   // 단검이 맞으면 흰 별 모양 섬광
@@ -787,7 +787,7 @@
       var pop = (t < 0.09 ? 1.9 - 10 * t : 1) * n.sc, adv = N.cw * 0.6 * pop, w = adv * (s.length - 1) + N.cw * pop;
       var y = n.y - n.ly - N.rise * k - N.ch * pop / 2, x = n.x - w / 2; ctx.globalAlpha = (k > 0.7 ? Math.max(0, (1 - k) / 0.3) : 1) * (n.old ? 0.85 : 1);
       for (j = 0; j < s.length; j++) { var dg = s.charCodeAt(j) - 48; ctx.drawImage(N.cv, dg * N.cw * N.K, 0, N.cw * N.K, N.ch * N.K, x + j * adv, y, N.cw * pop, N.ch * pop); }
-      if (N.label) { var lp = n.old ? 0.8 : 1; ctx.font = 'italic 900 ' + Math.round(9 * lp) + 'px "Arial Black", Impact, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineWidth = 2.5; ctx.strokeStyle = 'rgba(80,0,20,.9)'; ctx.strokeText(N.label, n.x, y + N.ch * pop + 4); ctx.fillStyle = '#ffd6e6'; ctx.fillText(N.label, n.x, y + N.ch * pop + 4); ctx.textAlign = 'left'; } }   // "Double Critical!!" 은 숫자 아래에 작게
+      if (N.label) { var lp = n.old ? 0.8 : 1; ctx.font = 'italic 900 ' + Math.round((N.lsz || 9) * lp) + 'px "Arial Black", Impact, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineWidth = N.lw || 2.5; ctx.strokeStyle = N.lstk || 'rgba(80,0,20,.9)'; ctx.strokeText(N.label, n.x, y + N.ch * pop + 4); ctx.fillStyle = N.lcol || '#ffd6e6'; ctx.fillText(N.label, n.x, y + N.ch * pop + 4); ctx.textAlign = 'left'; } }   // "Double Critical!!" 은 숫자 아래에 작게
     ctx.globalAlpha = 1;
   };
   P._drawStick = function () {
@@ -2227,7 +2227,7 @@
     desc: function (l) { return '가장 가까운 적에게 화살을 쏩니다. 피해 ' + pc(this.dmg(l)) + ', 쏘는 간격 ' + pc(this.sec(l)); } });
   AS('spread', { awk: { name: '관통 화살', text: '화살이 적 하나를 꿰뚫고 한 번 더 맞습니다' }, name: '스프레드 애로우', tree: 'bow', icon: 3, slot: 1, cd: L5([3.2, 3, 2.7, 2.5, 2.2]), n: L5([3, 4, 5, 6, 7]), dmg: L5([0.8, 0.86, 0.92, 0.98, 1.05]),   /* 495번(사용자 "스프레드 애로우와 피어싱 애로우도 데미지 상향"): 0.6~0.8 → 0.8~1.05 */
     desc: function (l) { return '가까운 적 쪽으로 화살 ' + this.n(l) + '발을 부채꼴로 쏩니다. 한 발 피해 ' + pc(this.dmg(l)) + ', 대기 ' + this.cd(l) + '초'; } });
-  AS('dshot', { awk: { name: '멀티 샷', text: '화살을 1발 더 쏩니다' }, name: '더블 샷', tree: 'bow', icon: 95, slot: 1, n: L5([2, 2, 3, 3, 4]), dmg: L5([0.6, 0.7, 0.8, 0.9, 1]), gap: 10,   /* 500번(2026-12-03 사용자 "거대 화살을 없애고 더블 샷 — 원리는 도둑의 더블 드로잉과 유사하게. 주력 스킬로") → 501번(사용자 "동시에 두 개의 화살을 한곳에 날려 한 명 또는 여러 명을 맞추려는 의도"): 대기 시간 없는 스킬 — 기본 공격 때 화살 n발(2·2·3·3·4, 각성 +1 — 사용자 "업이 될수록 수량과 데미지 증가")을 나란히(간격 gap) 같은 곳으로 쏜다. 첫 발은 그대로, 나머지는 피해 × dmg. 앞 화살에 적이 쓰러지면 뒤 화살은 그대로 날아가 다른 적을 맞힌다 */
+  AS('dshot', { awk: { name: '필중', text: '두 화살이 반드시 치명타 또는 더블 크리티컬' }, name: '더블 샷', tree: 'bow', icon: 95, slot: 1, n: L5([2, 2, 2, 2, 2]) /* 508번(2026-12-03 사용자 "화살 갯수를 2개로 끝까지 제한하고 각성하면 둘 다 무조건 크리티컬 또는 더블 크리티컬"): 수량은 늘 2발, 단계는 추가 화살 피해만 올린다. 각성 = 두 발 모두 치명타 확정(cb 9 → _hitFoe), 더블 크리티컬은 평소 확률 */, dmg: L5([0.6, 0.7, 0.8, 0.9, 1]), gap: 10,   /* 500번(2026-12-03 사용자 "거대 화살을 없애고 더블 샷 — 원리는 도둑의 더블 드로잉과 유사하게. 주력 스킬로") → 501번(사용자 "동시에 두 개의 화살을 한곳에 날려 한 명 또는 여러 명을 맞추려는 의도"): 대기 시간 없는 스킬 — 기본 공격 때 화살 n발(2·2·3·3·4, 각성 +1 — 사용자 "업이 될수록 수량과 데미지 증가")을 나란히(간격 gap) 같은 곳으로 쏜다. 첫 발은 그대로, 나머지는 피해 × dmg. 앞 화살에 적이 쓰러지면 뒤 화살은 그대로 날아가 다른 적을 맞힌다 */
     desc: function (l) { return '기본 공격 때 화살 ' + this.n(l) + '발을 같은 곳으로 함께 쏩니다. 추가 화살 피해 ' + pc(this.dmg(l)); } });
   AS('machine', { awk: { name: '베라징 샷', text: '더 빠르게, 2발 더 쏩니다' }, name: '머신 애로우', tree: 'bow', icon: 5, slot: 1, cd: L5([4.8, 4.5, 4.2, 3.8, 3.5]), n: L5([4, 5, 6, 7, 8]), dmg: L5([0.6, 0.66, 0.72, 0.78, 0.85]),   /* 495번(사용자 "머신 애로우와 일대다 데미지 상향"): 0.45~0.65 → 0.6~0.85 */
     desc: function (l) { return '한 적에게 화살 ' + this.n(l) + '발을 연달아 쏩니다. 한 발 피해 ' + pc(this.dmg(l)) + ', 대기 ' + this.cd(l) + '초'; } });
@@ -2265,7 +2265,7 @@
   AS('heye', { only: 'marcher', name: '헌터즈 아이', tree: 'pas', icon: 47, v: L5([0.1, 0.2, 0.3, 0.4, 0.5]), desc: function (l) { return '멀리 있는 적(거리 ' + AR.far + ' 밖)에게 주는 피해 +' + pc(this.v(l)); } });
   AS('mweapon', { awk: { name: '과충전', text: '켜져 있는 동안 기본 공격 간격 −30%' }, only: 'marcher', name: '매직 웨폰', tree: 'marc', icon: 21, slot: 1, cd: L5([20, 19, 18, 17, 16]), dur: L5([4, 4.5, 5, 5.5, 6]), mul: 2, fast: 0.7, fx: 9, snd: 5021,   /* 502번(2026-12-03 사용자 "액티브로 매직 웨폰을 추가 — 일정 시간 동안 모든 공격력 2배" · "매직 웨폰은 마법궁수 전용"): 적이 사거리 안에 있으면 저절로 켜진다. dur 초 동안 _aHit 을 지나는 모든 피해 × mul(화상·불길의 지속 피해는 걸 때의 값이라 제외). 아이콘·이펙트·소리는 원작 연금술사의 매직 웨폰(아이콘 21·이펙트 9·소리 5021) */
     desc: function (l) { return this.dur(l) + '초 동안 모든 공격의 피해가 ' + this.mul + '배가 됩니다. 대기 ' + this.cd(l) + '초'; } });
-  AS('interval', { awk: { name: '쌍둥이 활', text: '마법 활이 둘 뜹니다' }, only: 'marcher', name: '인터벌 슈터', tree: 'marc', icon: 107, slot: 1, cd: L5([20, 19, 18, 17, 16]), dur: L5([8, 9, 10, 11, 12]), sec: 0.5, v: L5([0.6, 0.8, 1, 1.2, 1.4]),   /* 504번(2026-12-03 사용자 "인터벌 슈터도 액티브로 옮겨서 매직 웨폰과 비교해서 선택(강제는 아님)하도록"): 패시브(스킬을 쓸 때마다 한 발) → 액티브. dur 초 동안 곁에 마법 활이 떠서 sec 초마다 가장 가까운 적에게 한 발(피해 v). 매직 웨폰 = 짧고 센 폭발, 인터벌 슈터 = 길게 이어지는 화력. 각성 = 활 둘. 수치는 내가 고른 값 */
+  AS('interval', { awk: { name: '쌍둥이 활', text: '마법 활이 둘 뜹니다' }, only: 'marcher', name: '인터벌 슈터', tree: 'marc', icon: 107, slot: 1, cd: L5([20, 19, 18, 17, 16]), dur: L5([8, 9, 10, 11, 12]), sec: 0.5, v: L5([1, 1.2, 1.4, 1.6, 1.8]) /* 510번(2026-12-03 사용자 "인터벌 슈터는 처음부터 100%였다 계속 올려 줘"): 60~140% → 100~180% */,   /* 504번(2026-12-03 사용자 "인터벌 슈터도 액티브로 옮겨서 매직 웨폰과 비교해서 선택(강제는 아님)하도록"): 패시브(스킬을 쓸 때마다 한 발) → 액티브. dur 초 동안 곁에 마법 활이 떠서 sec 초마다 가장 가까운 적에게 한 발(피해 v). 매직 웨폰 = 짧고 센 폭발, 인터벌 슈터 = 길게 이어지는 화력. 각성 = 활 둘. 수치는 내가 고른 값 */
     desc: function (l) { return this.dur(l) + '초 동안 곁에 마법 활이 떠서 ' + this.sec + '초마다 한 발 쏩니다. 피해 ' + pc(this.v(l)) + ', 대기 ' + this.cd(l) + '초'; } });
   /* 마법창병: 기본 공격 둘(찌르기 = 단일 · 휘두르기 = 범위)이 늘 함께 돈다 */
   AS('thrust', { only: 'lancer', name: '창 찌르기', tree: 'lance', icon: 63, slot: 1, dmg: L5([1.6, 1.9, 2.2, 2.6, 3]), sec: L5([1, 0.93, 0.86, 0.8, 0.72]),
@@ -2351,7 +2351,7 @@
       if (this.sk.sweep && T >= A.sweepAt && this._nearest(1, AR.sweepR, null).length) { var sl = this.sk.sweep; A.sweepAt = T + SK.sweep.cd(sl) * spd; this._lanSpin(AR.sweepR, SK.sweep.dmg(sl), 0, 0); }
       return; }
     var near = this._nearest(1, this.cls === 'marcher' ? AR.mrange : AR.range, null)[0];
-    if (this.atkCd <= 0 && near) { var bl = this.sk.bow || 1; this.atkCd = lvk * SK.bow.sec(bl) * spd * (T < A.mwUntil && this._awk('mweapon') ? SK.mweapon.fast : 1); this._shootPose(near); var dsl = this.sk.dshot, dc = dsl ? SK.dshot.n(dsl) + (this._awk('dshot') ? 1 : 0) : 1, ddx = near.x - h.x, ddy = near.y - h.y, ddd = Math.hypot(ddx, ddy) || 1, di; for (di = 0; di < dc; di++) { var ao = this.cls === 'marcher' ? { tgt: null, pierce: AR.mpierce } : {}, dof = (di - (dc - 1) / 2) * SK.dshot.gap; ao.x = h.x - ddy / ddd * dof; ao.y = h.y + ddx / ddd * dof; this._arrow(near, SK.bow.dmg(bl) * (di ? SK.dshot.dmg(dsl) : 1), ao); }   /* 더블 샷: 나란히 n발 */   /* 497번(2026-12-03 사용자 "마법궁수로 전직하면 기본 공격을 관통으로"): 곧게 날아 적 mpierce 명을 더 꿰뚫는다(쫓아가지 않음) */ D._play(h.act.snd, 0.3); }
+    if (this.atkCd <= 0 && near) { var bl = this.sk.bow || 1; this.atkCd = lvk * SK.bow.sec(bl) * spd * (T < A.mwUntil && this._awk('mweapon') ? SK.mweapon.fast : 1); this._shootPose(near); var dsl = this.sk.dshot, dc = dsl ? SK.dshot.n(dsl) : 1, dcb = dsl && this._awk('dshot') ? 9 : 0, ddx = near.x - h.x, ddy = near.y - h.y, ddd = Math.hypot(ddx, ddy) || 1, di; for (di = 0; di < dc; di++) { var ao = this.cls === 'marcher' ? { tgt: null, pierce: AR.mpierce } : {}, dof = (di - (dc - 1) / 2) * SK.dshot.gap; if (dcb) ao.cb = dcb; ao.x = h.x - ddy / ddd * dof; ao.y = h.y + ddx / ddd * dof; this._arrow(near, SK.bow.dmg(bl) * (di ? SK.dshot.dmg(dsl) : 1), ao); }   /* 더블 샷: 나란히 n발 */   /* 497번(2026-12-03 사용자 "마법궁수로 전직하면 기본 공격을 관통으로"): 곧게 날아 적 mpierce 명을 더 꿰뚫는다(쫓아가지 않음) */ D._play(h.act.snd, 0.3); }
   };
   /* 스킬 (_growStep 이 부른다) */
   P._arcStep = function (dt, due, HS) {
