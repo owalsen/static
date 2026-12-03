@@ -2213,7 +2213,7 @@
      도둑 쪽 코드와 섞이지 않게 따로 둔다: 스킬 정의는 SK 에 ch: 'archer' 로 더하고(카드·스킬 칸·설명은 도둑과 같은 틀), 탄·불바다·번개·연출은 this.A 가 따로 갖는다.
      걸리는 곳은 다섯: _growReset(_arcStart) · update 의 기본 공격(_arcAtk) · _growStep(_arcStep) · draw(_arcDrawGround · _arcDraw) · _ultFire(_arcUlt) · _hitHero(_lanGuard).
      이름과 동작만 붉은보석의 궁수·창병에서 빌렸다. 화살·불·얼음·번개는 전부 이 게임에서 캔버스로 그린 것(캐릭터 그림은 Meshy 모델을 구운 것). 수치는 봇으로 재기 전의 잠정값 */
-  var AR = { range: q('arange', 230), mrange: q('amrange', 275), far: 140, shot: 760, thrustR: 105, sweepR: 90, lanAtk: q('lanatk', 1.15), pas: 6, newAtk: q('arcatk', 1.6), newDef: q('arcdef', 0.55), crit: q('arccrit', 0.08), crit2: q('arccrit2', 0.1) };   /* 492번(사용자 "크리티컬과 더블 크리티컬 확률도 다른 캐릭터들보다 높여 줘"): 궁수 계열 치명타 10 → 18%, 더블 크리티컬 15 → 25% (내가 고른 값) */   /* 479번: 1.15·0.87 → 1.6·0.55 (사용자 "신규 캐릭터니까 다른 캐릭터보다 쉬워야 함. 봇으로 측정도" — 봇 4판 평균이 무사 458초에 닿도록) */   /* 473번(2026-12-03 사용자 "밸런스는 타 캐릭터보다 공격·방어 계수를 조금 더 높여서 신규 캐릭터 버프를 제공하자(추후 조정)"): 궁수 계열(궁수·마법궁수·마법창병) 전부 — 주는 피해 × newAtk, 받는 피해 × newDef */
+  var AR = { range: q('arange', 230), mrange: q('amrange', 275), far: 140, shot: 760, thrustR: 105, sweepR: 90, lanAtk: q('lanatk', 1.15), pas: 6, newAtk: q('arcatk', 1.6), newDef: q('arcdef', 0.55), mpierce: q('mpierce', 2), crit: q('arccrit', 0.08), crit2: q('arccrit2', 0.1) };   /* 492번(사용자 "크리티컬과 더블 크리티컬 확률도 다른 캐릭터들보다 높여 줘"): 궁수 계열 치명타 10 → 18%, 더블 크리티컬 15 → 25% (내가 고른 값) */   /* 479번: 1.15·0.87 → 1.6·0.55 (사용자 "신규 캐릭터니까 다른 캐릭터보다 쉬워야 함. 봇으로 측정도" — 봇 4판 평균이 무사 458초에 닿도록) */   /* 473번(2026-12-03 사용자 "밸런스는 타 캐릭터보다 공격·방어 계수를 조금 더 높여서 신규 캐릭터 버프를 제공하자(추후 조정)"): 궁수 계열(궁수·마법궁수·마법창병) 전부 — 주는 피해 × newAtk, 받는 피해 × newDef */
   /* 이펙트는 되도록 거울전쟁 원작 것을 쓴다 (2026-12-03 사용자 "투박하거나 어울리지 않으면 거울전쟁 에셋에서 한 번 더 찾아보고"): 화살 0(금빛)·36(붉은)·38(푸른) · 창 80(던지는 창, 맞은 그림 = 땅에 꽂힌 창) · 폭발 1 · 불기둥 6 · 불 고리 77 · 얼음 왕관 7 · 낙뢰 84·22 · 번개 문양 55 · 푸른 베기 74·81 · 땅 가시 83 · 육망성 50 */
   var AFX = { arrow: 0, red: 36, blue: 38, spear: 80, boom: 1, pillar: 6, fring: 77, ice: 12, fog: 37, flame: 26, bolt: 84, bolt2: 22, sigil: 55, cut: 74, swirl: 81, spike: 83, hex: 50, holy: 15 };   /* holy = 사제의 디스트로이 언홀리(15) — 디코이가 터질 때의 성스러운 빛 */
   var drawDir = function (D, arm, x, y, vx, vy, add, sc) {   /* 방향별 그림이 있는 원작 탄(서쪽을 보는 그림 — 동쪽이면 뒤집는다. draw 의 작살과 같은 셈) */
@@ -2285,7 +2285,7 @@
   AS('lench', { only: 'lancer', name: '라이트닝 인챈트', tree: 'pas', icon: 42, v: L5([0.06, 0.12, 0.18, 0.24, 0.3]), desc: function (l) { return '준 피해의 ' + pc(this.v(l)) + '만큼 번개 추가 피해'; } });
   AS('bpoint', { only: 'lancer', name: '브레이킹 포인트', tree: 'pas', icon: 1, v: L5([0.06, 0.1, 0.14, 0.18, 0.22]), desc: function (l) { return pc(this.v(l)) + ' 확률로 공격을 창으로 막습니다'; } });
   AS('sstep', { only: 'lancer', name: '사이드 스텝', tree: 'pas', icon: 19, v: L5([0.05, 0.08, 0.11, 0.14, 0.17]), desc: function (l) { return pc(this.v(l)) + ' 확률로 공격을 피합니다'; } });
-  CLS.marcher = { name: '마법궁수', of: 'archer', icon: 5, col: '#ff9db0', unit: ARC_ID, hp: 50, hpLv: 6, armor: 0.9,   /* 479번: 전직 체력 +30 → +50, 레벨마다 +5 → +6, 받는 피해 ×1.05 → ×0.9 — 버프를 올려도 마법궁수만 무사에 못 미쳐서 */ lines: ['활에 마법을 실어 더 멀리, 더 세게 쏩니다', '저격·유도 화살·얼음과 불의 화살', '궁극기 「화염 폭우」: 화면 전체에 불화살이 쏟아집니다'] };
+  CLS.marcher = { name: '마법궁수', of: 'archer', icon: 5, col: '#ff9db0', unit: ARC_ID, hp: 50, hpLv: 6, armor: 0.9,   /* 479번: 전직 체력 +30 → +50, 레벨마다 +5 → +6, 받는 피해 ×1.05 → ×0.9 — 버프를 올려도 마법궁수만 무사에 못 미쳐서 */ lines: ['활에 마법을 실어 더 멀리, 더 세게 쏩니다', '기본 공격이 적을 꿰뚫고, 저격·얼음 화살·미끼를 씁니다', '궁극기 「화염 폭우」: 화면 전체에 불화살이 쏟아집니다'] };
   CLS.lancer = { name: '마법창병', of: 'archer', icon: 95, col: '#8fd0ff', unit: LAN_ID, hp: 90, hpLv: 8, armor: 0.85, drop: ['spread', 'pierce', 'machine', 'astorm', 'bowstr', 'bstep'],   /* 475번(2026-12-03 사용자 "보우 스트라이킹은 마법창병에서 사라지는 게 낫고 신규 스킬을 줘야 할 듯"): 활 패시브도 전직 때 사라지고 그 단계만큼 카드로 — 대신 마법창병 전용 패시브 블러드 스피어(ldrain) */ lines: ['활을 내려놓고 긴 창으로 가까이서 찌릅니다', '적을 밀어내고 기절시키며 버팁니다', '궁극기 「가디언 포스트」: 번개 기둥이 둘레를 지킵니다'] };   /* 487번(2026-12-03 사용자 "전직 설명을 윤문, 너무 길어 — '활 스킬은~'부터 빼 줘") */
   ULT.marcher = { name: '화염 폭우', icon: 97, cd: q('raincd', 45), cast: 1, n: q('rainn', 40), gap: 0.045, r: 46, mul: q('rainmul', 2.5), burn: 0.6, sea: 5,
     desc: function () { return '하늘로 화살 한 발을 쏘면 불화살 ' + this.n + '발이 화면 전체에 쏟아집니다. 착탄 피해 ' + pc(this.mul) + ', 떨어진 자리는 ' + this.sea + '초 동안 불바다(초당 ' + pc(this.burn) + '). 쏘는 ' + this.cast + '초 동안 무적이고 움직일 수 없습니다. 대기 ' + this.cd + '초'; } };
@@ -2352,7 +2352,7 @@
       if (this.sk.sweep && T >= A.sweepAt && this._nearest(1, AR.sweepR, null).length) { var sl = this.sk.sweep; A.sweepAt = T + SK.sweep.cd(sl) * spd; this._lanSpin(AR.sweepR, SK.sweep.dmg(sl), 0, 0); }
       return; }
     var near = this._nearest(1, this.cls === 'marcher' ? AR.mrange : AR.range, null)[0];
-    if (this.atkCd <= 0 && near) { var bl = this.sk.bow || 1; this.atkCd = lvk * SK.bow.sec(bl) * spd; this._shootPose(near); this._arrow(near, SK.bow.dmg(bl)); D._play(h.act.snd, 0.3); }
+    if (this.atkCd <= 0 && near) { var bl = this.sk.bow || 1; this.atkCd = lvk * SK.bow.sec(bl) * spd; this._shootPose(near); this._arrow(near, SK.bow.dmg(bl), this.cls === 'marcher' ? { tgt: null, pierce: AR.mpierce } : null);   /* 497번(2026-12-03 사용자 "마법궁수로 전직하면 기본 공격을 관통으로"): 곧게 날아 적 mpierce 명을 더 꿰뚫는다(쫓아가지 않음) */ D._play(h.act.snd, 0.3); }
   };
   /* 스킬 (_growStep 이 부른다) */
   P._arcStep = function (dt, due, HS) {
