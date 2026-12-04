@@ -111,7 +111,7 @@
   /* 603번(2026-12-04 사용자 "갑자기 화면이 검게 깜빡이더니 스킬 그림 일부와 메뉴 버튼이 검게 변함. 바닥은 정상"): 아이폰이 보조 캔버스를 비우면(593·601번) 한 번만 그려 두는 그림
      (굳힌 스킬 그림 pixArt · 흰 패시브 시트 · MENU 글자 · 피해 숫자 · 경험치 막대 · 상태 아이콘 …)은 끝까지 빈 채로 남는다 — 전부 버리고 다음에 그릴 때 새로 만들게 한다.
      비워졌는지는 불투명한 점 하나를 찍어 둔 작은 캔버스(지킴이)를 0.5초마다 읽어 알아내고, 못 알아채는 경우에 대비해 8초마다 한 번은 그냥 버린다. 탭으로 돌아왔을 때도 */
-  var CVG = { cv: null, chk: 0, all: 0, hid: false };
+  var CVG = { cv: null, chk: 0, all: 0, hid: false }, NODROP = /[?&]nodrop=1/.test(root.location.search);   /* ?nodrop=1 : 607번의 그림 내리기를 끈다 (비교용) */
   function cvFlush(self) {
     var D = self.D, k, im = D.assets && D.assets.img;
     var z = function (c) { try { if (c && c.getContext && c.width) c.width = c.height = 0; } catch (e) {} };   /* 버리는 캔버스는 크기를 0 으로 — 아이폰은 버린 캔버스의 메모리를 바로 돌려주지 않는다 */
@@ -154,7 +154,8 @@
   SurvivalGame.CFG = CFG;
 
   P._unit = function (id, side, x, y) {
-    var D = this.D, u = new MWE.Unit(D.types[id], D.types[id].fac, x, y);
+    var D = this.D; if (!D.assets.img['u' + id]) this._need([id]);   /* 607번: 내려 둔 그림의 유닛이 나오면 다시 받는다 */
+    var u = new MWE.Unit(D.types[id], D.types[id].fac, x, y);
     u.side = side; u.rangeK = 1; u.fade = 0; u.stunUntil = 0; D._applyType(u); D._look(u, 1);
     return u;
   };
@@ -173,7 +174,7 @@
   /* ───────── 매 프레임 (D._frame 이 부른다) ───────── */
   P.frame = function (dt) {
     var D = this.D; if (this.over && this.padH) { this.padH = 0; this.padV = null; this.padPt = null; }   /* 결과 화면에는 방향키 판이 없다 */
-    cvGuard(this); if (D.time - (D._groundAt || 0) > 0.5 && D.terrain) D._makeGround();   // 아이폰이 보조 캔버스를 비우는 문제의 복구 (defense.js _frame 과 같은 이유)
+    cvGuard(this); if (!this._dropped && this.t > 1 && !NODROP) { this._dropped = 1; this._dropUnused(); } if (D.time - (D._groundAt || 0) > 0.5 && D.terrain) D._makeGround();   // 아이폰이 보조 캔버스를 비우는 문제의 복구 (defense.js _frame 과 같은 이유)
     var TSv = this.devSpeed != null ? this.devSpeed : CFG.TS, steps = TSv > 0 ? Math.max(1, Math.round(TSv)) : 0, dt0 = dt; dt = steps ? dt0 * TSv / steps : 0;   /* 빠르기: ?ts= 또는 개발 모드의 버튼(devSpeed) — 1 보다 느리면 한 걸음을 짧게, 빠르면 여러 걸음. 0 = 멈춤 */
     for (var k = 0; k < steps; k++) {
       if (!this.menu && !D.paused && this.ready()) { if (this.charPick) this.charPick.t += dt; else if (this.invite) { this.invite.t += dt; if (this.invite.t >= INVITE.sec) this.invite = null; } else if (this.guide) this.guideT += dt; else if (this.cards) this.cardT += dt; else if (this.info) this.infoT += dt; else if (this.bossAsk) this.bossAsk.t += dt;   /* 10:00 의 보스전 선택: 고를 때까지 게임이 멈춘다 */ else if (this.over) { this.overT += dt; if (this.hero.state === 'dead') this.hero.deadT += dt; } else if (this.aim2) { /* 투룡 조준 중: 방향을 찍을 때까지 게임이 멈춘다 (371번) */ } else this.update(dt); }
@@ -184,8 +185,20 @@
   };
   P.ready = function () { return this.started || (this.started = this.D.assets.ready() && !!this.D.ground); };   // 처음 한 번만 기다린다 (뒤 단계 유닛 그림은 하면서 받는다)
   /* 유닛 그림과 그 유닛의 이펙트 시트를 받는다 (이미 받은 것은 건너뛴다) */
-  P._need = function (ids) { var D = this.D, A = D.assets; ids.forEach(function (id) { var t = D.types[id]; if (!t) return; if (!A.img['u' + id]) A.load('u' + id, t.img); if (t.img2 && !A.img['u' + id + 'x2']) A.load('u' + id + 'x2', t.img2);
+  P._need = function (ids) { var D = this.D, A = D.assets, NI = this.needIds || (this.needIds = {}); ids.forEach(function (id) { var t = D.types[id]; if (!t) return; NI[id] = 1; if (!A.img['u' + id]) A.load('u' + id, t.img); if (t.img2 && !A.img['u' + id + 'x2']) A.load('u' + id + 'x2', t.img2);
     t.acts.forEach(function (a) { var d = a && a.arm >= 0 && D.data.fx.arms[a.arm]; (d && d.sheets || []).forEach(function (n) { D._loadFxSheet(n); }); }); }); };
+  /* 607번(2026-12-04 사용자 "불러 두는 그림 용량 최적화 — 1, 3번 해 줘"): 디펜스는 부팅 때 제 유닛 그림 48종과 초상화·건물·얼굴 그림을 전부 받아 둔다(약 110MB, 서바이벌만 해도).
+     서바이벌이 시작되면 지금까지 쓰겠다고 한 것(_need)·화면에 있는 것만 남기고 내린다 — 뒤 웨이브의 유닛은 원래대로 한 단계 앞서 다시 받는다(_need, 브라우저 캐시에서 온다).
+     나갈 때(exit) 내린 것을 되받는다. 다 받은 그림만 내린다(받는 중인 것은 받기 셈 got/need 이 어긋나므로 목록에서만 뺀다) */
+  var DROP_KEYS = { portraits: 'portraits.png', defense: 'defense.png', figs: 'figs.png' }, BLANK = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+  P._dropUnused = function () {
+    var D = this.D, A = D.assets, keep = {}, k, m, self = this, list = D._survDropped || (D._survDropped = []), n = 0;
+    for (k in (this.needIds || {})) keep[k] = 1; keep[16] = 1; CHARS.list.forEach(function (c) { if (c.unit != null) keep[c.unit] = 1; });
+    (this.foes || []).forEach(function (u) { keep[u.t.id] = 1; }); if (this.hero) keep[this.hero.t.id] = 1; (this.pets || []).forEach(function (u) { if (u && u.t) keep[u.t.id] = 1; });
+    for (k in A.img) { m = /^u(\d+)(x2)?$/.exec(k); var src = m ? (keep[m[1]] ? null : D.types[m[1]] && (m[2] ? D.types[m[1]].img2 : D.types[m[1]].img)) : DROP_KEYS[k]; if (!src) continue;
+      var im = A.img[k]; delete A.img[k]; list.push([k, src]); n++; try { if (im && im.complete && im.naturalWidth) { im.onload = im.onerror = null; im.src = BLANK; } } catch (e) {} }
+    return n;
+  };
   P._has = function (id) { var im = this.D.assets.img['u' + id]; return !!(im && im.complete && im.naturalWidth); };
 
   P._moveVec = function () {
@@ -234,7 +247,9 @@
     ctx.font = 'bold 30px MWFont,sans-serif'; ctx.lineWidth = 4; ctx.strokeStyle = '#000'; var ttl = '웨이브 ' + F.n + (F.name ? ' · ' + F.name : ''); ctx.font = 'bold ' + (F.name ? 24 : 30) + 'px MWFont,sans-serif'; ctx.strokeText(ttl, 0, 0); ctx.fillStyle = K.col; ctx.fillText(ttl, 0, 0);
     if (F.tip) { ctx.font = 'bold 14px MWFont,sans-serif'; ctx.lineWidth = 3; ctx.strokeText(F.tip, 0, 27); ctx.fillStyle = '#fff'; ctx.fillText(F.tip, 0, 27); }
     ctx.restore(); };
-  P._paceName = function () { var v = this._pace('rate'); return this._rage() ? '' : v >= 1.1 ? '적의 맹공' : v <= 0.8 ? '숨 고르기' : ''; };
+  /* 608번(2026-12-04 사용자 "웨이브에 숨고르기라는 표현 없애 주고 특징 있는 문구로 대체 — 쉽다고 느낄 듯"): 물량이 적은 웨이브(3·4·6)에 붙던 '숨 고르기'를 그 웨이브에 일어나는 일의 이름으로. 602번에서 3웨이브 물량을 줄이면서 화살 세례·우두머리가 나오는 3웨이브까지 '숨 고르기'가 됐었다 */
+  var WAVE_NAME = { 3: '빗발치는 화살', 4: '조여드는 포위', 6: '폭풍 전야' };
+  P._paceName = function () { var v = this._pace('rate'); return this._rage() ? '' : WAVE_NAME[this._shown()] || (v >= 1.1 ? '적의 맹공' : ''); };
   P._foeLv = function () { return 1 + (this.lv - 1) * this.scaleK; };   // 적 레벨 (레벨 스케일링)
   P._hpK = function (w) { var S = CFG.SCALE, W = CFG.WAVE.list[w == null ? this.wave : w]; return (this._rage() ? CFG.RAGE.hpS[this._rageSt()] : 1) * (this.scaleK > 0 ? (1 + S.hp * (this._foeLv() - 1)) * Math.pow(W.hp, S.wave) : W.hp); };   // 적 체력 배수
   P._atkK = function () { var S = CFG.SCALE; return this.scaleK > 0 ? 1 + S.atk * (this._foeLv() - 1) : 1; };   // 적 피해 배수
@@ -381,7 +396,7 @@
       F.forEach(function (x) { if (x.state === 'dead' || x.rush) return; x.life = Math.round(x.life * rk); x.life0 = Math.round(x.life0 * rk); if (x.boss) { x.maxHp = x.life0; x.hp = x.life; } }); this.flashT = T; D._play(5064, first ? 0.9 : 0.6); if (first) this.rageT = T; else this.banner = { s: RGC.names[rst], t0: T, col: '#ff6a5a' }; }
     this._rescue(T, v); this._shrine(T); if (this.rageOn) this._storm(T, v);
     if (!this.rageOn && !this.rageSoon && this.t >= CFG.RAGE.at - 10) { this.rageSoon = true; this.banner = { s: '경고 — 10초 뒤 최후의 3분', t0: T, col: '#ff6a5a' }; }
-    var sh = this._shown(); if (sh !== this.shownWave && !this._rage()) { this.shownWave = sh; var pv = this._pace('rate'), wk = pv >= 1.1 ? 'hot' : pv <= 0.8 ? 'cool' : 'plain'; this.waveFx = { t0: T, n: sh, name: this._paceName(), tip: WAVEFX.tips[sh - 1] || '', k: wk }; D._play(WAVEFX[wk].snd, WAVEFX[wk].vol); }   /* 412번: 보이는 웨이브가 바뀌는 그 순간에 알린다 — 전에는 안쪽 난이도 칸(42초)이 바뀔 때만 살펴 최대 36초 늦었다. 414번: 작은 알림 줄 대신 큰 글자 + 가장자리 빛 + 소리(_drawWaveFx) */
+    var sh = this._shown(); if (sh !== this.shownWave && !this._rage()) { this.shownWave = sh; var pv = this._pace('rate'), wk = pv >= 1.1 ? 'hot' : pv <= 0.8 && !WAVE_NAME[sh] ? 'cool' : 'plain';   /* 608번: 이름을 붙인 웨이브(3·4·6)는 쉬어 가는 연출(푸른 빛·힐링 소리)도 쓰지 않는다 */ this.waveFx = { t0: T, n: sh, name: this._paceName(), tip: WAVEFX.tips[sh - 1] || '', k: wk }; D._play(WAVEFX[wk].snd, WAVEFX[wk].vol); }   /* 412번: 보이는 웨이브가 바뀌는 그 순간에 알린다 — 전에는 안쪽 난이도 칸(42초)이 바뀔 때만 살펴 최대 36초 늦었다. 414번: 작은 알림 줄 대신 큰 글자 + 가장자리 빛 + 소리(_drawWaveFx) */
     if (wv !== this.wave || !this.waveOn) { this.wave = wv; this.waveOn = true; var WV = WL[wv]; if (WL[wv + 1]) { this._need(WL[wv + 1].add); if (WL[wv + 1].boss) this._need([WL[wv + 1].boss[0]]); }
       if (WV.boss) this.banner = { s: D.types[WV.boss[0]].name + ' 등장', t0: T, col: '#ff8a7a' };   /* 알림은 보이는 웨이브가 바뀔 때와 우두머리가 나올 때만 (안쪽 난이도 칸은 10개) */
       if (WV.boss) { this._need([WV.boss[0]]); this.bossWait = WV.boss; } if (WV.mini) this._need([WV.mini[0]]); }
@@ -1002,6 +1017,7 @@
   /* 모드 선택으로 돌아간다: 캔버스와 입력을 디펜스에 돌려준다 */
   P.exit = function () {
     var D = this.D; this.done = true; this.stick = null; this.keys = {};
+    if (D._survDropped) { D._survDropped.forEach(function (e) { if (!D.assets.img[e[0]]) D.assets.load(e[0], e[1]); }); D._survDropped = null; }   /* 607번: 내려 둔 디펜스 그림을 되받는다 */
     D.theme = this._theme; D.sub = null; D.modeOk = false; D.screen = 'title'; D.titleSeen = true;
     if (D._modeBgm) D._modeBgm();
   };
@@ -2356,7 +2372,7 @@
      도둑 쪽 코드와 섞이지 않게 따로 둔다: 스킬 정의는 SK 에 ch: 'archer' 로 더하고(카드·스킬 칸·설명은 도둑과 같은 틀), 탄·불바다·번개·연출은 this.A 가 따로 갖는다.
      걸리는 곳은 다섯: _growReset(_arcStart) · update 의 기본 공격(_arcAtk) · _growStep(_arcStep) · draw(_arcDrawGround · _arcDraw) · _ultFire(_arcUlt) · _hitHero(_lanGuard).
      이름과 동작만 붉은보석의 궁수·창병에서 빌렸다. 화살·불·얼음·번개는 전부 이 게임에서 캔버스로 그린 것(캐릭터 그림은 Meshy 모델을 구운 것). 수치는 봇으로 재기 전의 잠정값 */
-  var AR = { range: q('arange', 230), mrange: q('amrange', 275), far: 140, shot: 760, thrustR: 105, sweepR: 90, lanAtk: q('lanatk', 1.15), pas: 6, newAtk: q('arcatk', 1.6), newDef: q('arcdef', 0.55), mpierce: q('mpierce', 2), crit: q('arccrit', 0.08), crit2: q('arccrit2', 0.1) };   /* 492번(사용자 "크리티컬과 더블 크리티컬 확률도 다른 캐릭터들보다 높여 줘"): 궁수 계열 치명타 10 → 18%, 더블 크리티컬 15 → 25% (내가 고른 값) */   /* 479번: 1.15·0.87 → 1.6·0.55 (사용자 "신규 캐릭터니까 다른 캐릭터보다 쉬워야 함. 봇으로 측정도" — 봇 4판 평균이 무사 458초에 닿도록) */   /* 473번(2026-12-03 사용자 "밸런스는 타 캐릭터보다 공격·방어 계수를 조금 더 높여서 신규 캐릭터 버프를 제공하자(추후 조정)"): 궁수 계열(궁수·마법궁수·마법창병) 전부 — 주는 피해 × newAtk, 받는 피해 × newDef */
+  var AR = { range: q('arange', 230), mrange: q('amrange', 275), far: 140, shot: 760, thrustR: 105, sweepR: 90, lanAtk: q('lanatk', 1.15), pas: 4 /* 604번(2026-12-04 사용자 "패시브 스킬 슬롯이 지금 6개야, 4개여야 해"): 6 → 4 (도둑 계열과 같다) */, newAtk: q('arcatk', 1.6), newDef: q('arcdef', 0.55), mpierce: q('mpierce', 2), crit: q('arccrit', 0.08), crit2: q('arccrit2', 0.1) };   /* 492번(사용자 "크리티컬과 더블 크리티컬 확률도 다른 캐릭터들보다 높여 줘"): 궁수 계열 치명타 10 → 18%, 더블 크리티컬 15 → 25% (내가 고른 값) */   /* 479번: 1.15·0.87 → 1.6·0.55 (사용자 "신규 캐릭터니까 다른 캐릭터보다 쉬워야 함. 봇으로 측정도" — 봇 4판 평균이 무사 458초에 닿도록) */   /* 473번(2026-12-03 사용자 "밸런스는 타 캐릭터보다 공격·방어 계수를 조금 더 높여서 신규 캐릭터 버프를 제공하자(추후 조정)"): 궁수 계열(궁수·마법궁수·마법창병) 전부 — 주는 피해 × newAtk, 받는 피해 × newDef */
   /* 이펙트는 되도록 거울전쟁 원작 것을 쓴다 (2026-12-03 사용자 "투박하거나 어울리지 않으면 거울전쟁 에셋에서 한 번 더 찾아보고"): 화살 0(금빛)·36(붉은)·38(푸른) · 창 80(던지는 창, 맞은 그림 = 땅에 꽂힌 창) · 폭발 1 · 불기둥 6 · 불 고리 77 · 얼음 왕관 7 · 낙뢰 84·22 · 번개 문양 55 · 푸른 베기 74·81 · 땅 가시 83 · 육망성 50 */
   var AFX = { arrow: 0, red: 36, blue: 38, spear: 80, boom: 1, pillar: 6, fring: 77, ice: 12, fog: 37, flame: 26, bolt: 84, bolt2: 22, sigil: 55, cut: 74, swirl: 81, spike: 83, hex: 50, holy: 15 };   /* holy = 사제의 디스트로이 언홀리(15) — 디코이가 터질 때의 성스러운 빛 */
   var drawDir = function (D, arm, x, y, vx, vy, add, sc) {   /* 방향별 그림이 있는 원작 탄(서쪽을 보는 그림 — 동쪽이면 뒤집는다. draw 의 작살과 같은 셈) */
@@ -2441,7 +2457,7 @@
     ctx.fillStyle = '#fbf45a'; ctx.beginPath(); ctx.rect(hx - L * 0.03, -hw * 0.95, L * 0.035, hw * 1.9); ctx.fill(); ctx.stroke();   /* 가로대 */ ctx.restore(); }
   AS('thrust', { only: 'lancer', name: '창 찌르기', tree: 'lance', icon: 63, slot: 1, art: function (ctx, x, y, w, h) { ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip(); spearIc(ctx, x + w / 2, y + h / 2, w * 1.22, -0.7854, 1); ctx.restore(); }, dmg: L5([1.6, 1.9, 2.2, 2.6, 3]), sec: L5([1, 0.93, 0.86, 0.8, 0.72]),
     desc: function (l) { return '기본 공격 — 가장 가까운 적 하나를 긴 창으로 찌릅니다. 피해 ' + pc(this.dmg(l)) + ', 찌르는 간격 ' + pc(this.sec(l)); } });
-  AS('sweep', { only: 'lancer', name: '창 휘두르기', tree: 'lance', icon: 54, slot: 1, cd: L5([5.2, 4.8, 4.4, 4, 3.6]), dmg: L5([1.4, 1.6, 1.8, 2.1, 2.4]),   /* 468번(2026-12-03 사용자 "창 돌리기를 기본 공격에서 액티브 스킬로 — 너무 자주 씀"): 전직 때 저절로 주지 않고 카드로 배운다. 간격 1.9~1.3초 → 6.5~4.5초, 대신 피해 90~150% → 140~240% */
+  AS('sweep', { only: 'lancer', name: '창 휘두르기', tree: 'lance', icon: 54, slot: 1, cd: L5([5.2, 4.8, 4.4, 4, 3.6]), dmg: L5([2.1, 2.4, 2.7, 3.15, 3.6]),   /* 605번(사용자 "휘두르기 데미지 1.5배 상향"): 140~240% → 210~360% */   /* 468번(2026-12-03 사용자 "창 돌리기를 기본 공격에서 액티브 스킬로 — 너무 자주 씀"): 전직 때 저절로 주지 않고 카드로 배운다. 간격 1.9~1.3초 → 6.5~4.5초, 대신 피해 90~150% → 140~240% */
     desc: function (l) { return '창을 크게 돌려 둘레(반경 ' + AR.sweepR + ')의 적 모두를 벱니다. 피해 ' + pc(this.dmg(l)) + ', 대기 ' + this.cd(l) + '초'; } });
   AS('stinger', { awk: { name: '래피드 팽', text: '끝난 뒤 4초 동안 기본 공격이 빨라집니다' }, only: 'lancer', name: '래피드 스팅거', tree: 'lance', icon: 21, slot: 1,
     art: function (ctx, x, y, w, h) {   /* 창 찌르기 아이콘(63번, 오른쪽 위를 보는 창) 셋을 나란히 — 뒤의 둘은 흐리게 처져 있고 꼬리에 빠른 선 */
@@ -2449,7 +2465,7 @@
       for (i = 0; i < 3; i++) { cx = x + w / 2 + (o[i] + d[i]) * q * w; cy = y + h / 2 + (o[i] - d[i]) * q * h; ctx.globalAlpha = al[i] * 0.75; ctx.strokeStyle = '#f6ee4a'; ctx.lineWidth = Math.max(1, w * 0.035); ctx.beginPath(); ctx.moveTo(cx - 0.3 * w * q, cy + 0.3 * h * q); ctx.lineTo(cx - 0.47 * w * q, cy + 0.47 * h * q); ctx.stroke(); ctx.globalAlpha = 1; spearIc(ctx, cx, cy, w * 0.86, -0.7854, al[i]); }
       ctx.restore(); }, cd: L5([4.8, 4.5, 4.2, 3.8, 3.5]), n: L5([4, 5, 6, 7, 8]), dmg: L5([0.7, 0.75, 0.8, 0.85, 0.9]),
     desc: function (l) { return '한 적을 ' + this.n(l) + '번 연달아 찌릅니다(각 ' + pc(this.dmg(l)) + '). 맞는 동안 그 적은 움직이지 못합니다. 대기 ' + this.cd(l) + '초'; } });
-  AS('desert', { awk: { name: '돌려 일어나기', text: '맞으면 저절로 한 번 발동합니다(5초에 한 번)' }, only: 'lancer', name: '데저트 블래스트', tree: 'lance', icon: 59, slot: 1, cd: L5([5.6, 5.2, 4.8, 4.4, 4]), dmg: L5([0.6, 0.7, 0.8, 0.9, 1]),
+  AS('desert', { off: true /* 605번(2026-12-04 사용자 "창병의 휘두르기와 데저트 스킬이 겹쳐서 데저트를 없애 줘"): 카드·도감에서 뺀다(코드는 남김) */, awk: { name: '돌려 일어나기', text: '맞으면 저절로 한 번 발동합니다(5초에 한 번)' }, only: 'lancer', name: '데저트 블래스트', tree: 'lance', icon: 59, slot: 1, cd: L5([5.6, 5.2, 4.8, 4.4, 4]), dmg: L5([0.6, 0.7, 0.8, 0.9, 1]),
     desc: function (l) { return '창을 돌려 둘레의 적을 멀리 밀어냅니다. 피해 ' + pc(this.dmg(l)) + ', 대기 ' + this.cd(l) + '초'; } });
   AS('lunge', { awk: { name: '런지 스트라이크', text: '창이 지나간 줄에서 번개가 터집니다' }, only: 'lancer', name: '런지 임팩트', tree: 'lance', icon: 22, slot: 1, cd: L5([6.4, 6, 5.6, 5.2, 4.8]), dmg: L5([2, 2.4, 2.8, 3.2, 3.6]),
     desc: function (l) { return '커다란 창을 던져 화면 끝까지 한 줄을 꿰뚫습니다. 피해 ' + pc(this.dmg(l)) + ', 대기 ' + this.cd(l) + '초'; } });
@@ -2457,8 +2473,8 @@
     art: function (ctx, x, y, w, h) {   /* 원래 소용돌이(15번)의 팔랑개비 모양은 살리고 가운데는 비운다 — 창 넷이 원을 그리며 돌고 뒤로 굽은 꼬리가 끌린다 */
       var cx = x + w / 2, cy = y + h / 2, R = w * 0.27, i, j, a, a0, a1; ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip(); ctx.lineCap = 'round';
       for (i = 0; i < 4; i++) { a = i * 1.5708 + 0.5; for (j = 0; j < 6; j++) { a0 = a - 1.35 + j * 0.2; a1 = a0 + 0.24; ctx.globalAlpha = 0.3 + j * 0.14; ctx.strokeStyle = '#f6ee4a'; ctx.lineWidth = w * (0.03 + j * 0.022); ctx.beginPath(); ctx.arc(cx, cy, R * (0.8 + j * 0.04), a0, a1); ctx.stroke(); } ctx.globalAlpha = 1; spearIc(ctx, cx + Math.cos(a) * R, cy + Math.sin(a) * R, w * 0.5, a + 1.5708, 1); }
-      ctx.restore(); }, cd: L5([7.2, 6.8, 6.4, 6, 5.6]), dmg: L5([0.5, 0.6, 0.7, 0.8, 0.9]),
-    desc: function (l) { return '도는 창이 천천히 날아가며 둘레의 적을 0.3초마다 벱니다(각 ' + pc(this.dmg(l)) + '). 대기 ' + this.cd(l) + '초'; } });
+      ctx.restore(); }, cd: L5([7.2, 6.8, 6.4, 6, 5.6]), dmg: L5([0.75, 0.9, 1.05, 1.2, 1.35]), out: 230, spd: 125, back: 170,   /* 606번(2026-12-04 사용자 "창을 회전해서 던지는 스킬이 돌아오면서 데미지를 주도록 다시 설계. 데미지는 지금보다 1.5배"): 한쪽으로 330 날아가 사라지던 것 → out 만큼 날아간 뒤 주인공에게 되돌아온다(가는 길·오는 길 모두 벰, 돌아올 때는 더 빠르게 back). 피해 50~90% → 75~135% */
+    desc: function (l) { return '도는 창이 날아갔다가 되돌아오며 둘레의 적을 0.3초마다 벱니다(각 ' + pc(this.dmg(l)) + '). 대기 ' + this.cd(l) + '초'; } });
   AS('shaker', { awk: { name: '대지 진동', text: '범위가 넓어집니다' }, only: 'lancer', name: '그라운드 쉐이커', tree: 'lance', icon: 57, slot: 1, cd: L5([6.4, 6.1, 5.8, 5.4, 5.1]), dmg: L5([0.8, 0.9, 1, 1.1, 1.2]), stun: L5([1, 1.2, 1.4, 1.6, 1.8]),
     desc: function (l) { return '창으로 땅을 찍어 둘레의 적을 ' + this.stun(l) + '초 기절시킵니다. 피해 ' + pc(this.dmg(l)) + ', 대기 ' + this.cd(l) + '초'; } });
   AS('radial', { awk: { name: '크레센트 라이트닝', text: '범위가 넓어집니다' }, only: 'lancer', name: '레이디얼 아크', tree: 'lance', icon: 17, slot: 1,
@@ -2611,7 +2627,8 @@
         this._ashot({ kind: 'lunge', vx: Math.cos(la), vy: Math.sin(la), spd: 880, max: 560, mul: SK.lunge.dmg(l), pierce: 1e9, r: 24, big: 1.5, end: function () { if (!law) return; for (var q3 = 60; q3 < 560; q3 += 75) (function (q3) { self.queue.push({ at: self.D.time + 0.08 + q3 / 2600, fn: function () { if (!self.over) self._fireBlast(lx0 + Math.cos(la) * q3, ly0 + Math.sin(la) * q3, 46, 1, 0, true); } }); })(q3); } }); D._play(5012, 0.5); } else tm.lunge = 0.3; }
     if (due('javelin')) { l = this.sk.javelin; var jn = this._nearest(1, 260, null)[0];
       if (jn) { cast('javelin'); this._lanPose(jn.x - h.x, jn.y - h.y, false); var ja = Math.atan2(jn.y - h.y, jn.x - h.x), jaw = this._awk('javelin'), jm = SK.javelin.dmg(l);
-        this._ashot({ kind: 'tempest', vx: Math.cos(ja), vy: Math.sin(ja), spd: 105, max: 330, mul: 0, nohit: true, acc: 0.3, tick: function (s, dt2) { var FF = self.foes, i2, u2;
+        this._ashot({ kind: 'tempest', vx: Math.cos(ja), vy: Math.sin(ja), spd: SK.javelin.spd, max: 2400, mul: 0, nohit: true, acc: 0.3, tick: function (s, dt2) { var FF = self.foes, i2, u2;
+          if (!s.back && s.go >= SK.javelin.out) { s.back = 1; s.spd = SK.javelin.back; } if (s.back) { var bx = self.hero.x - s.x, by = self.hero.y - s.y, bd = Math.hypot(bx, by); if (bd < 14 || self.hero.state === 'dead') { s.go = s.max; return; } s.vx = bx / bd; s.vy = by / bd; }   /* 606번: 되돌아온다 — 주인공 손에 닿으면 끝 */
           if (jaw) for (i2 = 0; i2 < FF.length; i2++) { u2 = FF[i2]; if (u2.state === 'dead' || u2.boss || u2.rush) continue; var px2 = s.x - u2.x, py2 = s.y - u2.y, pd = Math.hypot(px2, py2); if (pd < 115 && pd > 14) { u2.x += px2 / pd * 60 * dt2; u2.y += py2 / pd * 60 * dt2; } }
           s.acc += dt2; if (s.acc < 0.3) return; s.acc = 0; for (i2 = 0; i2 < FF.length; i2++) { u2 = FF[i2]; if (u2.state !== 'dead' && !u2.rush && Math.hypot(u2.x - s.x, u2.y - s.y) < 46 + (u2.bf ? CFG.BOSSF.bodyR : 0)) self._aHit(u2, jm); } } }); D._play(h.act.snd, 0.4); } else tm.javelin = 0.3; }
     if (due('shaker')) { l = this.sk.shaker; if (this._nearest(1, 90, null).length) { cast('shaker'); this._lanSpin(this._awk('shaker') ? 138 : 100, SK.shaker.dmg(l), 0, SK.shaker.stun(l), '255,190,110'); this._lanPose(0, 1, false); h.at = 3; for (k = 0; k < 7; k++) { var ka = k * 0.8976, kr = (this._awk('shaker') ? 138 : 100) * (k ? 0.62 : 0); this._afx(h.x + Math.cos(ka) * kr, h.y + Math.sin(ka) * kr * 0.62 + 4, AFX.spike, 0.8, 0.8); } if (!(D.time < (this.shakeUntil || 0))) { this.shakeUntil = T + 0.22; this.shakeLen = 0.22; this.shakeAmp = 3; } D._play(5064, 0.35); } else tm.shaker = 0.3; }

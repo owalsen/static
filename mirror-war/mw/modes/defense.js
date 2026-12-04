@@ -112,7 +112,7 @@
     /* 매끄러운 그리기 (시험, 2026-11-14 사용자 요청 — 원본 그림은 그대로 두고 그리는 방식만): L 키로 켜고 끈다 (localStorage mwdef.look, 주소에 ?look=0 이면 끔).
        ① 캔버스를 화면 크기에 맞춰 scaleMax 배까지 크게 잡고 부드럽게 확대(도트 계단이 줄고 글자가 또렷해진다)  ② 유닛 둘레에 어두운 번짐 테두리(outline px)
        ③ 가장자리가 흐려지는 그림자  ④ 맞은 유닛이 flash 초 동안 하얗게 번쩍 */
-    LOOK: { on: false, scaleMax: 3, outline: 2, flash: 0.12, flashAlpha: 0.55 },
+    LOOK: { on: false, scaleMax: 2 /* 609번(2026-12-04, 배율 3 → 2 비교를 보고 사용자 "아이폰 12 정도에서 잘 보이기만 하면 될 것 같은데"): 화면 캔버스를 기기 점의 3배 → 2배까지만(아이폰 12 = 1170×2532 → 780×1688, 칠하는 점 2.25배 적고 캔버스 11.3 → 5MB). 브라우저가 1.5배 늘려 보여 글자·가는 선이 조금 부드러워진다. 되돌리기 ?rsmax=3 */, outline: 2, flash: 0.12, flashAlpha: 0.55 },
     /* 겹친 유닛 산개 (2026-11-14 사용자 요청): 원거리·마법(지원) 유닛끼리만 — 근접 유닛은 적을 둘러싸는 자리를 지켜야 하므로 밀지 않는다. 같은 편 유닛 둘이 가로 dx·세로 dy px 안에 겹쳐 있으면 서로 위아래(y축)로 초당 speed px 씩 벌어진다. 가로로는 밀지 않는다(전선이 흔들리지 않게).
        지상끼리·공중끼리만 본다. 자리를 지키는 주둔 적군(post)과 뿌리내린 엔트는 밀리지 않는다(상대만 비킨다). 전장 줄 범위 밖으로는 나가지 않는다 */
     SPREAD: { dx: 30, dy: 20, speed: 44, backSec: 1.5, lineDx: 46, lineDy: 30, lineSpeed: 42 },   // line* = 전선에 닿은 근접 아군끼리의 간격 (AI.lineUp): 가로 lineDx·세로 lineDy 안이면 위아래로 벌어져 줄을 이룬다. 치는 중(자리를 잡은 뒤)인 유닛은 밀지 않는다   // backSec = 물러난 뒤 이 초 동안은 근접 유닛도 산개 대상
@@ -559,7 +559,7 @@
     this.port = true;                                        // 늘 세로 배치 (가로 화면이어도 바뀌지 않는다)
     if (vh > vw * 1.05) { this.W = clamp(vw / S.portZoom, S.portMinW, S.portMaxW); this.H = clamp(this.W * vh / vw, S.portMinH, S.portMaxH); }   // 세로 화면: 화면 비율대로
     else { this.W = S.refW; this.H = S.refH; }                // 가로 화면·PC: 기준 크기 고정, CSS가 가운데에 세워 놓는다
-    this.rs = this.look || this.rsMin ? Math.max(1, Math.min(this.look ? C.LOOK.scaleMax : this.rsMin, Math.round(Math.min(vw / this.W, vh / this.H) * (root.devicePixelRatio || 1)))) : 1;   /* rsMin = 매끄러운 그리기를 꺼도 캔버스만 크게(서바이벌 마법궁수의 2배 그림용, 463번) — 다른 그림은 확대해도 도트 그대로 */   // 매끄러운 그리기: 화면에 보이는 크기만큼 캔버스를 크게
+    this.rs = this.look || this.rsMin ? Math.max(1, Math.min(this.look ? (+((/[?&]rsmax=(\d)/.exec(root.location.search) || [])[1]) || C.LOOK.scaleMax) : this.rsMin, Math.round(Math.min(vw / this.W, vh / this.H) * (root.devicePixelRatio || 1)))) : 1;   /* rsMin = 매끄러운 그리기를 꺼도 캔버스만 크게(서바이벌 마법궁수의 2배 그림용, 463번) — 다른 그림은 확대해도 도트 그대로 */   // 매끄러운 그리기: 화면에 보이는 크기만큼 캔버스를 크게
     this.cv.width = this.W * this.rs; this.cv.height = this.H * this.rs; this.cv.style.imageRendering = this.look ? 'auto' : '';
     this.ctx.imageSmoothingEnabled = false;                  // 도트 그림이 뭉개지지 않게 (크기를 바꾸면 다시 켜지므로 매번 끈다)
     this._layout();                                          // 아래 패널 높이(hudH)가 여기서 정해진다
@@ -1324,7 +1324,7 @@
   /* ───────────────────────── 5. update ───────────────────────── */
   /* 게임 버전 — 화면 왼쪽 위 구석에 작고 흐리게 (처음엔 오른쪽 아래였는데 사용자 "버튼이랑 겹침, 좌측 상단에" — 2026-11-20) (2026-11-20 사용자: "게임 우측하단에 작게 버전을, 게임플레이 방해 안 되게. 현재는 0.2.0"). 모든 화면(로딩·모드 선택·디펜스·서바이벌)에 같은 자리.
      배포할 때 올린다. 순위용 VER(defense-rank.js, README 번호)과는 별개 */
-  var GAME_VER = '1.2.81'; DefenseGame.GAME_VER = GAME_VER;   /* 순위에 올릴 때 그 판의 버전으로 함께 보낸다 (defense-rank.js) */
+  var GAME_VER = '1.2.82'; DefenseGame.GAME_VER = GAME_VER;   /* 순위에 올릴 때 그 판의 버전으로 함께 보낸다 (defense-rank.js) */
   var BGM_VOL = (function () { var m = /[?&]bgmvol=([0-9.]+)/.exec(root.location.search); return m ? Math.min(1, +m[1]) : 0.22; })();   /* 배경음 크기: 효과음(전체 0.6 × 소리마다 0.3~0.9 = 0.18~0.54)보다 살짝 낮게. 전에는 0.5 */
   P._drawVer = function () { var ctx = this.ctx; ctx.save(); ctx.setTransform(this.rs, 0, 0, this.rs, 0, 0); ctx.globalAlpha = 0.4; ctx.font = '8px MWFont,sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillStyle = '#000'; ctx.fillText('v' + GAME_VER, 3.5, 2.5); ctx.fillStyle = '#fff'; ctx.fillText('v' + GAME_VER, 3, 2); ctx.restore(); };
   P._frame = function (ts) { this._musicBtnSync();
