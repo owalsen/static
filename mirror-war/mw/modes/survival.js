@@ -1112,7 +1112,7 @@
     /* 진공참 (333번 — 이름은 사용자가 정함: "진공참으로 바꾸자 이름". 2026-11-20 사용자: "적진으로 순간이동해서 공격하는 암살 기능 없애고 검기를 뿌리는 스킬로 — 적진 한가운데로 들어가면 의도치 않게 죽을 수도"): 그림자 돌진(적이 가장 많은 쪽으로 몸이 뛰어듦)을 대체. 무사는 제자리에서 휘두르고, 초승달 모양 검기가 적이 가장 많은 쪽으로 날아가(dist) 길(폭 w) 위의 적을 모두 벤다. 코드 키는 dash 그대로 */
     dash: { awk: { pas: 'haste', name: '쌍진공참',   /* 391번: 각성 조건이던 전문가의 기술(last)을 383번에서 없애 얻을 길이 사라졌다 — 진공참은 검의 숙련(haste), 쥐덫·유독가스는 함정 개조(reach)로 */ text: '곧이어 진공참을 한 번 더 날린다' }, name: '진공참', tree: 'blade', icon: 96, slot: 1, cd: L5([9, 8.5, 8, 7.5, 7]), dist: L5([220, 240, 260, 280, 300]), dmg: L5([1.6, 2, 2.4, 2.9, 3.4]), w: 40, speed: 640,
       desc: function (l) { return this.cd(l) + '초마다 적이 가장 많은 쪽으로 검기를 날려 ' + this.dist(l) + ' 거리까지 길 위의 적 모두에게 피해 ' + pc(this.dmg(l)) + ' (제자리에서 쓴다)'; } },
-    guts: { awk: { name: '검기 관통', text: '소닉 블레이드가 적을 뚫고 지나갑니다' }, only: 'shadow', name: '그레이트 거츠', tree: 'blade', icon: 54, slot: 1, form: 16 /* 변신할 유닛 — unit 이라고 쓰면 아이콘이 유닛 그림 경로(skArt)로 간다 */, cd: L5([30, 29, 28, 27, 26]), dur: L5([6, 7, 8, 9, 10]), dmg: L5([1, 1.1, 1.2, 1.35, 1.5]), up: 0.4, w: 18,   /* 569번(2026-12-04 사용자 "신규 스킬 그레이트 거츠: 무사가 마법기사로 변신해서 일정 시간 동안 기본 공격이 소닉 블레이드(원거리 공격: 원작에 있음)로 변하고 모든 공격력과 방어력이 40% 증가" · 아이콘은 시안 "왼쪽" · "스킬 칸 액티브, 2번 제안대로(변신 중에도 다른 검술은 나간다)"): 적이 사거리 안에 있으면 저절로 켜진다. dur 초 동안 원작 마법기사(유닛 16) 모습, 기본 공격 = 검기 한 줄(진공참의 검기를 작게), _base × (1 + up), 받는 피해 × (1 − up) */
+    guts: { awk: { name: '검기 관통', text: '소닉 블레이드가 적을 뚫고 지나갑니다' }, only: 'shadow', name: '그레이트 거츠', tree: 'blade', icon: 54, slot: 1, form: 16 /* 변신할 유닛 — unit 이라고 쓰면 아이콘이 유닛 그림 경로(skArt)로 간다 */, cd: L5([30, 29, 28, 27, 26]), dur: L5([6, 7, 8, 9, 10]), dmg: L5([1, 1.1, 1.2, 1.35, 1.5]), up: 0.4, w: 28, sc: 0.8, fast: 0.5,   /* 570번(2026-12-04 사용자 "소닉 블레이드 검기를 좀 더 크게 해주고 공격속도를 현재의 두 배로"): 검기 크기 0.5 → 0.8·폭 18 → 28, 변신 중 기본 공격 간격 × 0.5 */   /* 569번(2026-12-04 사용자 "신규 스킬 그레이트 거츠: 무사가 마법기사로 변신해서 일정 시간 동안 기본 공격이 소닉 블레이드(원거리 공격: 원작에 있음)로 변하고 모든 공격력과 방어력이 40% 증가" · 아이콘은 시안 "왼쪽" · "스킬 칸 액티브, 2번 제안대로(변신 중에도 다른 검술은 나간다)"): 적이 사거리 안에 있으면 저절로 켜진다. dur 초 동안 원작 마법기사(유닛 16) 모습, 기본 공격 = 검기 한 줄(진공참의 검기를 작게), _base × (1 + up), 받는 피해 × (1 − up) */
       art: function (ctx, x, y, w, h) {   /* 원작 마법기사의 서 있는 그림을 노란빛으로 (디코이 아이콘과 같은 방식 — 사람을 캔버스로 그리지 않는다). 그림이 아직 안 왔으면 빈 칸 */
         var D0 = root.__defense, t = D0 && D0.types[16], im = D0 && D0.assets.img.u16, f = t && t.frames[t.anim.idle[3]]; artBg(ctx, x, y, w, h);
         if (f && im && im.complete && im.naturalWidth) { var c = SK.guts._cv; if (!c) { c = SK.guts._cv = document.createElement('canvas'); c.width = f[2]; c.height = f[3]; var cx = c.getContext('2d'); cx.drawImage(im, f[0], f[1], f[2], f[3], 0, 0, f[2], f[3]); var id = cx.getImageData(0, 0, f[2], f[3]), d = id.data, P = [[255, 250, 65], [238, 218, 0], [172, 161, 0], [72, 64, 0]], q, lm, pc2; for (q = 0; q < d.length; q += 4) { lm = (0.3 * d[q] + 0.59 * d[q + 1] + 0.11 * d[q + 2]) * 1.6; pc2 = P[lm > 190 ? 0 : lm > 130 ? 1 : lm > 70 ? 2 : 3]; d[q] = pc2[0]; d[q + 1] = pc2[1]; d[q + 2] = pc2[2]; } cx.putImageData(id, 0, 0); }   /* 밝기로 원작 아이콘의 노란 네 색에 — 물들이기만 하면 어두운 갑옷이 바탕에 묻힌다 */
@@ -1480,9 +1480,9 @@
   P._bladeAtk = function () {
     var D = this.D, h = this.hero, T = D.time, l = this.sk.slash || 1; if (this.atkCd > 0 || this._casting()) return;   /* 궁극기 시전 중에는 베지 않는다 (378번) */
     var gu = this.gutsSv, near = this._nearest(1, gu ? CFG.ATK.range : CFG.BLADE.melee, null)[0]; if (!near) return;
-    this.atkCd = Math.max(CFG.ATK.min, CFG.ATK.sec - CFG.ATK.lv * (this.lv - 1)) * SK.slash.sec(l) * (1 - this._pv('haste')) * CFG.BLADE.spd;
+    this.atkCd = Math.max(CFG.ATK.min, CFG.ATK.sec - CFG.ATK.lv * (this.lv - 1)) * SK.slash.sec(l) * (1 - this._pv('haste')) * CFG.BLADE.spd * (gu ? SK.guts.fast : 1);
     var tx = near.x - h.x, ty = near.y - h.y; D._faceVec(h, tx, ty, true); this.aimUntil = T + h.t.anim.atk.n / (D.rules.tps * CFG.ATK.anim) + 0.05; h.state = 'attack'; h.at = 0;
-    if (gu) { var gd = Math.hypot(tx, ty) || 1; this.waves.push({ x: h.x, y: h.y, vx: tx / gd, vy: ty / gd, go: 0, max: CFG.ATK.range + 30, hit: {}, mul: SK.guts.dmg(this.sk.guts || 1), t0: T, w: SK.guts.w, sc: 0.5, one: !this._awk('guts') }); D._play(h.act.snd, 0.3); return; }   /* 그레이트 거츠: 베는 대신 소닉 블레이드 — 작은 검기 한 줄, 각성 전에는 처음 맞은 적에서 멈춘다 (569번) */
+    if (gu) { var gd = Math.hypot(tx, ty) || 1; this.waves.push({ x: h.x, y: h.y, vx: tx / gd, vy: ty / gd, go: 0, max: CFG.ATK.range + 30, hit: {}, mul: SK.guts.dmg(this.sk.guts || 1), t0: T, w: SK.guts.w, sc: SK.guts.sc, one: !this._awk('guts') }); D._play(h.act.snd, 0.3); return; }   /* 그레이트 거츠: 베는 대신 소닉 블레이드 — 작은 검기 한 줄, 각성 전에는 처음 맞은 적에서 멈춘다 (569번) */
     this._slash(h.x, h.y, Math.atan2(ty, tx), false, SK.slash.dmg(l)); D._play(h.act.snd, 0.3); this._pickDrop(h.x + tx * 0.8, h.y + ty * 0.8);
   };
   /* 베기 한 번: (x, y) 에서 ang 쪽 반원(full 이면 원). 연속 베기는 맞은 적마다 더 치고, 잔상은 그 자리에서 after 초 뒤 한 번 더 (ghost = 잔상이 벤 것) */
@@ -1519,7 +1519,7 @@
   P._toBlade = function () {
     if (this.bladeOn) return; this.bladeOn = true;   // 한 번만 (모습이 늦게 바뀌어 _promote 가 다시 불려도)
     var self = this, nsk = {}, nord = [];
-    this.order.forEach(function (k) { var t = BLADE_MAP[k];
+    this.order.forEach(function (k) { var t = SK[k].tree === 'blade' ? k /* 시험용 ?cls=shadow&sk=guts 처럼 이미 검술인 것은 그대로 (570번) */ : BLADE_MAP[k];
       if (!t || nsk[t]) t = BLADE_LIST.filter(function (b) { return !nsk[b] && !self.order.some(function (o) { return o !== k && BLADE_MAP[o] === b && !nsk[b]; }); })[0] || t;   // 짝이 없거나 이미 찼으면 아직 아무도 안 가는 검술 스킬로, 그것도 없으면 짝에 합친다(높은 단계)
       if (t) { nsk[t] = Math.max(nsk[t] || 0, self.sk[k]); if (nord.indexOf(t) < 0 && SK[t].slot) nord.push(t);   /* 395번(2026-11-26 사용자 "피의 칼날 패시브인데 왜 액티브 칸에 동시에 들어가 있지"): 스킬 칸 목록에는 칸을 차지하는 것만 — 피의 칼날은 382번에서 패시브가 됐는데 전직 때(암살·독 단도 → 피의 칼날) 여전히 스킬 칸에도 넣고 있었다 */ } delete self.sk[k]; });
     if (!nsk.slash) { nsk.slash = 1; nord.unshift('slash'); }
