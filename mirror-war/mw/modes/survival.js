@@ -1121,8 +1121,8 @@
       desc: function (l) { return this.cd(l) + '초마다 ' + this.dur(l) + '초 동안 마법기사로 변신합니다. 기본 공격이 멀리 나가는 소닉 블레이드(피해 ' + pc(this.dmg(l)) + ')가 되고 모든 피해 +' + pc(this.up) + ', 받는 피해 −' + pc(this.up); } },
     after: { name: '잔상', tree: 'blade', icon: 15, slot: 1, cd: L5([8, 7.5, 7, 6.5, 6]), dur: L5([2, 2.4, 2.8, 3.2, 3.6]), gap: 0.6, p: L5([0.6, 0.7, 0.8, 0.9, 1]),
       desc: function (l) { return this.cd(l) + '초마다 선 자리에 분신을 남깁니다 — 분신은 ' + this.dur(l) + '초 동안 ' + this.gap + '초마다 둘레의 가장 가까운 적을 벱니다 (피해 ' + pc(this.p(l)) + ')'; } },
-    blood: { awk: { pas: 'regen', name: '흡혈 검', text: '처치 회복 2.5배' }, name: '피의 칼날', tree: 'pas', only: 'shadow', icon: 88,   /* 566번: 비켜 피하기와 둘 중 하나만(382번) → 둘 다 배울 수 있다 */   /* 382번(사용자 "피의 칼날은 패시브야" · "피의 칼날과 비켜 피하기는 둘 중에 하나만 배울 수 있게"): 스킬 칸을 차지하지 않는 패시브로, not = 이것을 배웠으면 카드에 안 나온다 */ bleed: L5([0.15, 0.2, 0.25, 0.3, 0.4]), heal: L5([0.15, 0.22, 0.3, 0.38, 0.45]),   /* 381번(사용자 "비켜 피하기와 피흡도 조금씩 너프"): 처치 회복 0.2~0.6 → 0.15~0.45 (−25%) */ kill: L5([0.02, 0.03, 0.04, 0.05, 0.07]),
-      desc: function (l) { return '벤 적이 3초 동안 피를 흘립니다(초당 ' + pc(this.bleed(l)) + '). 쓰러뜨릴 때마다 체력 +' + this.heal(l) + ', ' + pc(this.kill(l)) + ' 확률로 즉사(우두머리 제외)'; } },
+    blood: { awk: { pas: 'regen', name: '흡혈 검', text: '처치 회복 2.5배, 회복 한도가 초당 최대 체력의 4%' }, cap: L5([0.012, 0.016, 0.02, 0.025, 0.03]), awkCap: 0.04,   /* 574번(2026-12-04 사용자 "피의 칼날을 좀 상향" → 1번): 처치 회복의 초당 한도(최대 체력 비율)가 1.2% 고정이라 회복량을 올려도 못 넘었다 → 단계별 1.2~3%, 각성 4%. 해독이 무사에서 빠진(573번) 자리 */ name: '피의 칼날', tree: 'pas', only: 'shadow', icon: 88,   /* 566번: 비켜 피하기와 둘 중 하나만(382번) → 둘 다 배울 수 있다 */   /* 382번(사용자 "피의 칼날은 패시브야" · "피의 칼날과 비켜 피하기는 둘 중에 하나만 배울 수 있게"): 스킬 칸을 차지하지 않는 패시브로, not = 이것을 배웠으면 카드에 안 나온다 */ bleed: L5([0.15, 0.2, 0.25, 0.3, 0.4]), heal: L5([0.4, 0.6, 0.8, 1, 1.2]),   /* 574번: 0.15~0.45 → 0.4~1.2 — 재 보니 한도(초당 1.2%)에 닿는 것은 각성한 채 한꺼번에 여럿을 벨 때뿐이고 평소에는 처치당 회복량이 너무 작아 한도만 올려서는 달라지지 않았다 */   /* 381번(사용자 "비켜 피하기와 피흡도 조금씩 너프"): 처치 회복 0.2~0.6 → 0.15~0.45 (−25%) */ kill: L5([0.02, 0.03, 0.04, 0.05, 0.07]),
+      desc: function (l) { return '벤 적이 3초 동안 피를 흘립니다(초당 ' + pc(this.bleed(l)) + '). 쓰러뜨릴 때마다 체력 +' + this.heal(l) + '(초당 최대 체력의 ' + ((l >= 5 ? this.awkCap : this.cap(l)) * 100).toFixed(1) /* 5단계는 각성 한도 */ + '%까지), ' + pc(this.kill(l)) + ' 확률로 즉사(우두머리 제외)'; } },
     /* 트래퍼 전용 주력 (2026-11-19 사용자 "주력 스킬을 독 묻힌 단도, 폭발 단도 — 적이 맞았을 때 그 자리에서 스플래시"): 전직하면 둘 다 1단계로 생기고 카드로 올린다.
        스킬 칸을 차지하지 않는다(trait — 패시브 줄에 작은 칸). 단검이 맞은 자리에서 터진다(같은 적에게는 0.15초에 한 번 — 더블 드로잉의 추가 타격마다 터지지 않게) */
     /* 트래퍼 주력 둘 (303번, 2026-11-20 사용자 컨셉): 독 묻힌 단도 = 한 적만 세게 치고 중독 — 중독된 채 쓰러지면 그 자리에 독 구름(둘레에 큰 피해).
@@ -1506,7 +1506,7 @@
     if (l) { u.bleedUntil = T + 3; u.bleed = this._base() * SK.blood.bleed(l); if (!u.boss && this.D.rng.next() < SK.blood.kill(l)) { this._text(u.x, u.y - u.headY - 4, '즉사', '#ff7a9a');   /* 401번(사용자): '절명' → '즉사' */ mul = 1e6; } }
     this._hitFoe(u, dmg * mul, this.hero.act.arm);
     if (u.state === 'dead' && !u.healed) { u.healed = 1; var h = this.hero, sec = Math.floor(T); if (this.healSec !== sec) { this.healSec = sec; this.healGot = 0; }   // 처치 회복은 초당 최대 체력의 healCap 까지
-      var hv = Math.min(CFG.BLADE.killHeal + (l ? SK.blood.heal(l) * (this._awk('blood') ? 2.5 : 1) : 0), h.maxHp * CFG.BLADE.healCap - this.healGot); if (hv > 0) { this.healGot += hv; this._heal(hv); } }
+      var hv = Math.min(CFG.BLADE.killHeal + (l ? SK.blood.heal(l) * (this._awk('blood') ? 2.5 : 1) : 0), h.maxHp * (l ? (this._awk('blood') ? SK.blood.awkCap : SK.blood.cap(l)) : CFG.BLADE.healCap) - this.healGot); if (hv > 0) { this.healGot += hv; this._heal(hv); } }
   };
   /* 섀도우로 전직: 칼 스킬(투척·함정·암살)을 그림자 검술로 바꾼다 — 짝이 정해진 것은 그 짝으로, 나머지는 아직 없는 검술 스킬로. 단계는 이어받는다(같은 짝으로 둘이 모이면 높은 쪽) */
   var BLADE_MAP = { dagger: 'slash', 'double': 'combo', scatter: 'whirl', fever: 'whirl', surprise: 'dash', shadow: 'after', assassin: 'blood', poison: 'blood' }, BLADE_LIST = ['slash', 'combo', 'whirl', 'dash', 'after', 'blood'];
