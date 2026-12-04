@@ -346,7 +346,7 @@
     if (this.dragCast) { v = [0, 0]; this.stick = null; }
     if (this.A && T < this.A.lock) { v = [0, 0]; this.stick = null; }   /* 궁수 계열의 궁극기를 쓰는 동안 제자리 (464번) */   /* 투룡: 기를 모으는 동안 제자리 */
     var moving = !!(v[0] || v[1]);
-    var hs = this.speed * (T < this.hasteUntil ? 1 + this.hasteV : 1) * (T < this.buff.haste ? CFG.SHRINE.kinds.haste.v : 1) * (T < this.stealthUntil && this._evo('shadow') ? 1.24 : 1) * (T < this.chillUntil ? CFG.MAGIC.frost.slow : 1) * (T < this.rushSlowUntil ? CFG.RUSH.slow : 1);   // 냉기탄에 맞으면 잠깐 느려진다
+    var hs = this.speed * (1 + this._spirit() * SK.spirit.mv) * (T < this.hasteUntil ? 1 + this.hasteV : 1) * (T < this.buff.haste ? CFG.SHRINE.kinds.haste.v : 1) * (T < this.stealthUntil && this._evo('shadow') ? 1.24 : 1) * (T < this.chillUntil ? CFG.MAGIC.frost.slow : 1) * (T < this.rushSlowUntil ? CFG.RUSH.slow : 1);   // 냉기탄에 맞으면 잠깐 느려진다
     if (moving) { this.lastDir = v; h.x += v[0] * hs * dt; h.y += v[1] * hs * dt; if (h.state !== 'attack') h.state = 'move'; h.walkT += dt * Math.max(0.5, Math.hypot(v[0], v[1])) * CFG.SPEED; if (!(T < this.aimUntil)) D._faceVec(h, v[0], v[1]); }   // 단검을 던진 직후에는 던진 쪽을 본 채로 걷는다 (aimUntil)
     else if (h.state !== 'attack') h.state = 'idle';
     if (h.state === 'attack') { h.at += dt * R.tps * CFG.ATK.anim; if (h.at >= h.t.anim.atk.n) h.state = moving ? 'move' : 'idle'; }   // 던지는 동작: 걷는 중에도 (2026-11-19 사용자 지적) — 그동안 발은 걷지 않고 미끄러진다
@@ -459,7 +459,7 @@
     }
     if (F.length && F[0].fade >= 1 || F.length > 40) this.foes = F.filter(function (o) { return !(o.state === 'dead' && o.fade >= 1); });
     // 도둑: 단도 던지기 — 사거리 안에서 가장 가까운 적에게 저절로 (걸으면서도 던진다. 서 있으면 던지는 동작을 보인다)
-    this.atkCd -= dt * (D.time < this.buff.haste ? CFG.SHRINE.kinds.haste.v : 1);   /* 헤이스트의 성소: 기본 공격이 빨리 돌아온다 (모든 캐릭터) */
+    this.atkCd -= dt * (D.time < this.buff.haste ? CFG.SHRINE.kinds.haste.v : 1) * (1 + this._spirit());   /* 헤이스트의 성소: 기본 공격이 빨리 돌아온다 (모든 캐릭터) */
     if (this.char === 'archer') this._arcAtk(); else if (this.cls === 'shadow') this._bladeAtk(); else if (this.atkCd <= 0 && near && !this.hide) {   /* 숨은 동안은 자동으로 던지지 않는다 */ var dl = this.sk.dagger; this.atkCd = Math.max(CFG.ATK.min, CFG.ATK.sec - CFG.ATK.lv * (this.lv - 1)) * SK.dagger.sec(dl) * (1 - this._pv('haste')) / (D.time < this.hasteUntil ? 1 + this.hasteV : 1);   /* 헤이스트: 던지는 속도 + */   // 던지는 간격: 처음엔 느리고(0.8초) 도둑 레벨이 오를수록 빨라진다(레벨마다 −0.016초, 0.4초까지 = 레벨 26) — 2026-11-19 사용자 요청
       var tx = near.x - h.x, ty = near.y - h.y, td = Math.hypot(tx, ty) || 1;
       D._faceVec(h, tx, ty, true); this.aimUntil = T + h.t.anim.atk.n / (R.tps * CFG.ATK.anim) + 0.05;   // 걷는 중에도 던지는 쪽으로 몸을 돌린다 (2026-11-19 사용자 지적: 등에서 단검이 나가는 것처럼 보였다)
@@ -1168,7 +1168,7 @@
     /* 비켜 피하기 (347번, 2026-11-23 사용자 "후반에 무사가 너무 어려운데 붉은보석 스킬 중에 회피나 무적기 또는 버티기류 아이디어" → 후보 중 "비켜 피하기로 가자" — 무도가의 「비켜 피하기」: 맞으면 재빠르게 옆으로 돌며 후속 공격을 피하고 잠시 무적): 무사 전용 패시브.
        맞은 뒤의 무적 시간이 0.25초 → v 초로 늘어난다(무리에 둘러싸여 연달아 맞는 것을 끊는다). 맞는 순간 옆으로 비켜서는 잔상이 잠깐 보인다 */
     parry: { only: 'shadow', awk: { name: '받아넘기기', text: '막기에 성공하면 0.5초 동안 다음 공격도 피합니다' }, inv: 0.5, name: '검 막기', tree: 'pas', icon: 1, v: L5([0.08, 0.13, 0.19, 0.24, 0.3]),   /* 567번(2026-12-04 사용자 "그 스킬은 빼고 막기를 패시브로 넣어주고 막기를 강화하면 0.5초 정도 비켜 피하기 효과" · "막은 걸 성공했을 때 주는 거야" · "8~30%로"): 비켜 피하기(맞은 뒤 무적 0.36~0.81초)를 대신한다 */ desc: function (l) { return pc(this.v(l)) + ' 확률로 공격을 검으로 막습니다'; } },
-    spirit: { only: 'shadow', name: '투지', tree: 'pas', icon: 6, v: L5([0.2, 0.3, 0.4, 0.5, 0.6]), from: 0.5, full: 0.2,   /* 573번(2026-12-04 사용자 "해독 스킬을 무사에서 제거하고 다른 특색 있는 걸" → 1번 투지): 체력이 from(50%) 아래로 내려갈수록 모든 피해 +, full(20%) 에서 최대 v. 아이콘은 원작 주먹(6) */ desc: function (l) { return '체력이 ' + pc(this.from) + ' 아래로 내려갈수록 모든 피해가 오릅니다. 체력 ' + pc(this.full) + ' 이하에서 최대 +' + pc(this.v(l)); } },
+    spirit: { only: 'shadow', name: '투지', tree: 'pas', icon: 6, v: L5([0.2, 0.3, 0.4, 0.5, 0.6]), mv: 0.5, from: 0.5, full: 0.2,   /* 588번(2026-12-04 사용자 "투지 개편: 체력이 낮을수록 공격속도와 이동속도가 증가"): 피해 + 는 없애고 기본 공격 속도 +v, 이동 속도는 그 절반(mv) */   /* 573번(2026-12-04 사용자 "해독 스킬을 무사에서 제거하고 다른 특색 있는 걸" → 1번 투지): 체력이 from(50%) 아래로 내려갈수록 모든 피해 +, full(20%) 에서 최대 v. 아이콘은 원작 주먹(6) */ desc: function (l) { return '체력이 ' + pc(this.from) + ' 아래로 내려갈수록 빨라집니다. 체력 ' + pc(this.full) + ' 이하에서 공격 속도 +' + pc(this.v(l)) + ', 이동 속도 +' + pc(this.v(l) * this.mv); } },
     regen: { name: '해독', tree: 'pas', icon: 2, v: L5([q('regenv', 0.004), 0.006, 0.008, 0.01, 0.012]), desc: function (l) { return '1초마다 최대 체력의 ' + (this.v(l) * 100).toFixed(1) + '%를 회복합니다'; } }
   };
   /* 각성: 스킬 5단계 + 짝이 되는 패시브(단계 무관)를 갖추면 그 스킬에 효과가 하나 더 붙는다 (SK[k].awk = { pas, name, text }). 전직의 상위 스킬(evo)과는 따로 겹친다 */
@@ -1283,7 +1283,9 @@
   P._pv = function (k) { var l = this.sk[k]; return (l ? SK[k].v(l) : 0) + (k === 'haste' ? this._mv('spd') : 0); };   // 패시브 값 (없으면 0) — 전문 도구에는 숙련 '손놀림'이 더해진다
   P._mv = function (k) { return ((this.mast && this.mast[k]) || 0) * MAST[k].v; };   // 숙련 카드 값 (쌓인 수 × v)
   P._awk = function (k) { var a = SK[k].awk; return !!(a && this.sk[k] >= 5 && !(a.not && a.not.indexOf(this.cls) >= 0)); };   /* awk.not = 그 갈래에는 각성이 없다 (448번 함정 포탑 — 무사의 검기 확장에는 없음) */   /* 404번(2026-11-26 사용자 "스킬 각성의 필요조건이 왜 필요한 패시브가 있는 조건이지? 그런 조건 없애 줘"): 5단계 + 짝 패시브 → **5단계면 각성**. awk.pas 는 이제 쓰지 않는다(정의에는 남아 있다) */
-  P._base = function () { return this.D.rules.attackValue(this.hero) * (1 + this._pv('power') + this._pv('bmast') + this._mv('dmg') + (this.cls === 'shadow' && this.sk.haste ? SK.haste.evo.dmg(this.sk.haste) : 0)) * (this.cls === 'shadow' ? CFG.BLADE.atk : 1) * (this.gutsSv ? 1 + SK.guts.up : 1) * (this.sk.spirit ? 1 + SK.spirit.v(this.sk.spirit) * Math.max(0, Math.min(1, (SK.spirit.from - this.hero.hp / this.hero.maxHp) / (SK.spirit.from - SK.spirit.full))) : 1); };
+  P._base = function () { return this.D.rules.attackValue(this.hero) * (1 + this._pv('power') + this._pv('bmast') + this._mv('dmg') + (this.cls === 'shadow' && this.sk.haste ? SK.haste.evo.dmg(this.sk.haste) : 0)) * (this.cls === 'shadow' ? CFG.BLADE.atk : 1) * (this.gutsSv ? 1 + SK.guts.up : 1); };
+  /* 투지: 체력이 낮을수록 0 → v (공격 속도 증가분) */
+  P._spirit = function () { var l = this.sk.spirit; return l ? SK.spirit.v(l) * Math.max(0, Math.min(1, (SK.spirit.from - this.hero.hp / this.hero.maxHp) / (SK.spirit.from - SK.spirit.full))) : 0; };
   P._text = function (x, y, s, col) { this.texts.push({ x: x, y: y, s: s, t0: this.D.time, col: col }); };
   /* 체력 회복 (446번, 2026-12-01 사용자 "체력 회복(먹거나, 피흡) 시 체력 회복했다는 연출(+숫자)"): 모든 회복이 여기를 지난다. 실제로 오른 양만 세고, 숫자는 모아 두었다가 0.45초에 한 번 '+N'(연두) — 흡혈처럼 때릴 때마다 조금씩 오르는 것이 화면을 덮지 않게. quiet = 숫자를 띄우지 않는다(해독처럼 늘 조금씩 오르는 것) */
   P._heal = function (v, quiet) { var h = this.hero; if (!(v > 0) || this.over || h.state === 'dead' || h.hp <= 0) return 0; var g = Math.min(v, h.maxHp - h.hp); if (g <= 0) return 0; h.hp += g; if (!quiet) this.healAcc = (this.healAcc || 0) + g; return g; };
