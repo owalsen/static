@@ -1100,7 +1100,7 @@
     /* 환영검 (338번, 2026-11-20 사용자: "설화난영참을 제거하고 — 투검: 360도 방향으로 검들이 쪼개져 나와서 각각의 적을 Z 자로 꿰뚫음. 횟수는 처음엔 각 검당 3번, 업하면서 증가. 처음 쪼개진 검의 개수는 4개, 이것도 점점 증가" + "검 조각들은 한 번 뚫고 지나서 다음번 뚫을 때까지 살짝 딜레이. 모양은 길이는 같되 폭은 작은 검 모양. 스킬 이름: 환영검"):
        무사의 몸에서 검 n 자루가 360° 로 고르게 갈라져 나와(out), 저마다 가까운 적을 꿰뚫고 지나간 뒤(over 만큼 더 나아감) 잠깐 멈춰 방향을 틀고(wait) 다음 적을 꿰뚫는다 — 검마다 hits 번. 곧은 선이 꺾이며 이어져 Z 자가 된다.
        아직 안 찌른 적을 먼저 고르고, 없으면 방금 찌른 적이 아닌 적, 그것도 없으면 같은 적을 다시. 검 그림 = 마법전사 스프라이트의 칼날을 길이는 그대로·폭은 slim 배로 좁힌 것. 무사는 그대로 움직인다 (코드 키는 zrun 그대로) */
-    zrun: { name: '환영검', tree: 'blade', icon: 41, slot: 1, leech: q('zleech', 0.03) /* 575번(2026-12-04 사용자 "꿰뚫을 때를 3%로 하면 어떨까" → "3%로 해보자"): 0.6% → 3% */, mark: { dur: q('zmarkdur', 3), bossDur: q('zmarkboss', 6), rate: q('zmark', 0.02), cap: 0.03 },   /* 433번: 흡혈 표식 — 아래 _stList 주석 */   /* 398번(2026-11-26 사용자 "환영검에 피흡을 넣어 줘, 약소하게만"): 검이 꿰뚫을 때마다 준 피해의 0.6% 만큼 체력 회복 — 레벨 40 무사(공격 63)의 5단계 한 번(10자루 × 7번 × 140%)에 37쯤(최대 체력 495 의 7%), 1단계 한 번(4 × 3 × 90%)에 4쯤 */
+    zrun: { name: '환영검', tree: 'blade', icon: 41, slot: 1, flash: 1.7, leech: q('zleech', 0.03) /* 575번(2026-12-04 사용자 "꿰뚫을 때를 3%로 하면 어떨까" → "3%로 해보자"): 0.6% → 3% */, mark: { dur: q('zmarkdur', 3), bossDur: q('zmarkboss', 6), rate: q('zmark', 0.02), cap: 0.03 },   /* 433번: 흡혈 표식 — 아래 _stList 주석 */   /* 398번(2026-11-26 사용자 "환영검에 피흡을 넣어 줘, 약소하게만"): 검이 꿰뚫을 때마다 준 피해의 0.6% 만큼 체력 회복 — 레벨 40 무사(공격 63)의 5단계 한 번(10자루 × 7번 × 140%)에 37쯤(최대 체력 495 의 7%), 1단계 한 번(4 × 3 × 90%)에 4쯤 */
       art: function (ctx, x, y, w, h) {   /* 버튼 그림: 가운데에서 사방으로 뻗어 나가는 가는 칼날 여덟 (2026-11-23 사용자 "여러 칼날이 사방으로 나가는 모양") — 대각선 넷은 조금 짧고 흐리게 */
         var s = Math.min(w, h), cx = x + w / 2, cy = y + h / 2, i; artBg(ctx, x, y, w, h);
         var gl = ctx.createRadialGradient(cx, cy, 0, cx, cy, s * 0.2); gl.addColorStop(0, 'rgba(255,250,190,.95)'); gl.addColorStop(1, 'rgba(255,220,40,0)'); ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(cx, cy, s * 0.2, 0, 6.2832); ctx.fill();
@@ -1511,10 +1511,10 @@
   };
   P._ring = function (x, y, r, mul) { var F = this.foes, b = this._base() * mul, i; for (i = 0; i < F.length; i++) { var u = F[i]; if (u.state !== 'dead' && Math.hypot(u.x - x, u.y - y) <= r) this._bladeHit(u, b); } this.arcs.push({ x: x, y: y, a: 0, r: r, full: true, t0: this.D.time, ring: true }); };
   /* 베기 한 대: 피의 칼날(출혈·즉사) · 쓰러뜨리면 체력 회복 */
-  P._bladeHit = function (u, dmg) {
+  P._bladeHit = function (u, dmg, big) {   /* big = 맞은 자리 섬광 크기 배수 (환영검 — 583번) */
     if (u.state === 'dead') return; var T = this.D.time, l = this.sk.blood, mul = 1;
     if (l) { u.bleedUntil = T + 3; u.bleed = this._base() * SK.blood.bleed(l); if (!u.boss && this.D.rng.next() < SK.blood.kill(l)) { this._text(u.x, u.y - u.headY - 4, '즉사', '#ff7a9a');   /* 401번(사용자): '절명' → '즉사' */ mul = 1e6; } }
-    this._hitFoe(u, dmg * mul, this.hero.act.arm);
+    this._hitFoe(u, dmg * mul, this.hero.act.arm, big);
     if (u.state === 'dead' && !u.healed) { u.healed = 1; var h = this.hero, sec = Math.floor(T); if (this.healSec !== sec) { this.healSec = sec; this.healGot = 0; }   // 처치 회복은 초당 최대 체력의 healCap 까지
       var hv = Math.min(CFG.BLADE.killHeal + (l ? SK.blood.heal(l) * (this._awk('blood') ? 2.5 : 1) : 0), h.maxHp * (l ? (this._awk('blood') ? SK.blood.awkCap : SK.blood.cap(l)) : CFG.BLADE.healCap) - this.healGot); if (hv > 0) { this.healGot += hv; this._heal(hv); } }
   };
@@ -1646,7 +1646,7 @@
         if (bl.w <= 0) { if (bl.left <= 0 || !bl.tgt) { bl.ph = 'fade'; bl.w = 0.18; } else { bl.ph = 'seek'; } } }
       else if (bl.ph === 'seek') { if (!bl.tgt || bl.tgt.state === 'dead') { bl.tgt = pick(bl); if (!bl.tgt) { bl.ph = 'fade'; bl.w = 0.18; continue; } }
         var sx4 = bl.tgt.x - bl.x, sy4 = bl.tgt.y - bl.y, sl4 = Math.hypot(sx4, sy4) || 1; bl.vx = sx4 / sl4; bl.vy = sy4 / sl4;
-        if (sl4 <= bst + 10) { bl.x = bl.tgt.x; bl.y = bl.tgt.y; var zdm = this._base() * bl.mul; this._bladeHit(bl.tgt, zdm); if (ZB.leech && h.hp > 0) this._heal(zdm * ZB.leech); if (ZB.mark.dur > 0 && bl.tgt.state !== 'dead') bl.tgt.leechUntil = this.D.time + (bl.tgt.boss ? ZB.mark.bossDur : ZB.mark.dur);   /* 447번(2026-12-01 사용자 "몹에게는 3초, 보스는 그렇게 유지"): 일반 적 6 → 3초, 우두머리·중간 우두머리·보스전 보스는 6초 */   /* 흡혈 표식 (433번) */   /* 환영검의 피흡 */ bl.hit[bl.tgt.uid] = 1; if (!bl.tgt.boss && bl.tgt.state !== 'dead') { bl.tgt.x += bl.vx * ZB.push; bl.tgt.y += bl.vy * ZB.push; } bl.last = bl.tgt; bl.left--; bl.tgt = null; bl.ph = 'over'; bl.go = 0; bl.stop = ZB.stop;
+        if (sl4 <= bst + 10) { bl.x = bl.tgt.x; bl.y = bl.tgt.y; var zdm = this._base() * bl.mul; this._bladeHit(bl.tgt, zdm, ZB.flash);   /* 583번(2026-12-04 사용자 "환영검에 적이 찔릴 때 극적인 연출 — 마법궁수의 빅 스패로우 맞으면 나오는 그런 효과"): 빅 스패로우와 같은 큰 섬광(1.7배·조금 더 오래) */ if (ZB.leech && h.hp > 0) this._heal(zdm * ZB.leech); if (ZB.mark.dur > 0 && bl.tgt.state !== 'dead') bl.tgt.leechUntil = this.D.time + (bl.tgt.boss ? ZB.mark.bossDur : ZB.mark.dur);   /* 447번(2026-12-01 사용자 "몹에게는 3초, 보스는 그렇게 유지"): 일반 적 6 → 3초, 우두머리·중간 우두머리·보스전 보스는 6초 */   /* 흡혈 표식 (433번) */   /* 환영검의 피흡 */ bl.hit[bl.tgt.uid] = 1; if (!bl.tgt.boss && bl.tgt.state !== 'dead') { bl.tgt.x += bl.vx * ZB.push; bl.tgt.y += bl.vy * ZB.push; } bl.last = bl.tgt; bl.left--; bl.tgt = null; bl.ph = 'over'; bl.go = 0; bl.stop = ZB.stop;
           this.stabs.push({ x: bl.x, y: bl.y - 14, vx: bl.vx, vy: bl.vy, t0: T }); if (T - (this.snowT || -9) > 0.02) { this.snowT = T; this.bursts.push({ x: bl.x, y: bl.y - 14, t0: T, a: Math.atan2(bl.vy, bl.vx), k: 'p', life: 0.26, sc: 1.5 }); } }
         else { bl.x += bl.vx * bst; bl.y += bl.vy * bst; } }
       else if (bl.ph === 'over' && bl.stop > 0) { bl.stop -= dt; }   /* 박힌 채 잠깐 멈춤 */
