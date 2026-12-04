@@ -822,8 +822,8 @@
   /* HUD: 위 = 경험치 막대(폭 전체) + [남은 시간 · 처치 수 · 설정], 아래 = 가진 스킬 칸 6 + 축지법 칸. 가운데는 비운다 (전장을 가리지 않게) */
   P._layout = function () {
     var D = this.D, W = D.W, H = D.H - Math.round(this.padH || 0), S = CFG.SAFE, sw = 34, gap = 4, by = H - (this.padH ? 6 : S.bottom) - sw - 4, i;   /* 보스전의 방향키 판(padH)이 올라오면 스킬 줄·단추가 그만큼 위로 */
-    this.xpBox = { x: 8, y: S.top, w: W - 16, h: 13 };
-    this.menuBtn = { x: W - 8 - 46, y: S.top + 19, w: 46, h: 25 }; this.sndBtn = { x: W - 8 - 46 - 4 - 25, y: S.top + 19, w: 25, h: 25 };   /* 556번: 소리 켬/끔 — 메뉴 단추 왼쪽의 작은 단추 */   /* 551번: 경험치 막대가 두꺼워져(13) 붙어 보여 6 내림 — 글자 줄(ty)도 같이 */
+    this.xpBox = { x: 8, y: S.top, w: W - 16, h: 9 };   /* 590번(사용자 "경험치 바가 두껍지 않아도 됨. 얇게 한 뒤 그만큼 상단으로"): 13 → 9, 아랫줄(단추·글자)도 4 올림 */
+    this.menuBtn = { x: W - 8 - 46, y: S.top + 15, w: 46, h: 25 }; this.sndBtn = { x: W - 8 - 46 - 4 - 25, y: S.top + 15, w: 25, h: 25 };   /* 556번: 소리 켬/끔 — 메뉴 단추 왼쪽의 작은 단추 */   /* 551번: 경험치 막대가 두꺼워져(13) 붙어 보여 6 내림 — 글자 줄(ty)도 같이 */
     this.slots = []; for (i = 0; i < CFG.SLOTS; i++) this.slots.push({ x: 8 + i * (sw + gap), y: by, w: sw, h: sw });
     this.blinkBtn = { x: W - 8 - 44, y: by - 10, w: 44, h: 44 };
     this.ultBtn = { x: W - 8 - 44 - 50, y: by - 10, w: 44, h: 44 }; this.ult2Btn = { x: W - 8 - 44 - 100, y: by - 10, w: 44, h: 44 };   /* 둘째 궁극기 칸 (그 왼쪽) */   // 궁극기 칸 (축지법 칸 왼쪽)
@@ -847,7 +847,7 @@
       ctx.fillStyle = 'rgba(210,240,255,.9)'; ctx.fillRect(xi + xf - 1, yi, 1, hi); ctx.fillStyle = 'rgba(120,190,255,.35)'; ctx.fillRect(xi + xf - 3, yi, 2, hi); }   /* 찬 곳의 끝: 밝은 날 */
     ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fillRect(xi, yi, wi, 1);   /* 테가 드리우는 그림자 */
     ctx.textBaseline = 'middle'; ctx.font = 'bold 15px MWFont,sans-serif';
-    var ty = X.y + 32, txt = function (s, x, al, col) { ctx.textAlign = al; ctx.fillStyle = '#000'; ctx.fillText(s, x + 1, ty + 1); ctx.fillStyle = col; ctx.fillText(s, x, ty); };
+    var ty = X.y + 28, txt = function (s, x, al, col) { ctx.textAlign = al; ctx.fillStyle = '#000'; ctx.fillText(s, x + 1, ty + 1); ctx.fillStyle = col; ctx.fillText(s, x, ty); };
     txt(this.bossF ? mmss(Math.floor(D.time - this.bossF.in0)) : mmss(CFG.TIME - this.t), 10, 'left', '#ffe9b0'); var kx = Math.round(W / 2 - (ctx.measureText(this.kills).width - 13) / 2); ctx.fillStyle = '#000';   /* 552번: 해골+숫자 묶음을 가운데로 */ for (i = 0; i < 2; i++) { SKULL.forEach(function (r, y) { for (var x = 0; x < 7; x++) if (r.charAt(x) === '#') ctx.fillRect(kx - 13 + x * 1.5 + (1 - i), ty - 6 + y * 1.5 + (1 - i), 1.5, 1.5); }); ctx.fillStyle = '#dfe6f5'; } txt(this.kills, kx, 'left', '#dfe6f5');   /* 546번: '처치' 글자 대신 해골 그림 + 숫자 */
     var wn = this._shown(), wr = this.bossF || this._rage(); for (i = 0; i < CFG.SHOWN; i++) { var px = 70 + i * 9, on = wr || i < wn; ctx.fillStyle = '#000'; ctx.beginPath(); ctx.moveTo(px, ty - 5); ctx.lineTo(px + 5, ty); ctx.lineTo(px, ty + 5); ctx.lineTo(px - 5, ty); ctx.closePath(); ctx.fill(); ctx.fillStyle = wr ? '#ff5a3a' : on ? '#e6c476' : '#4a3f2a'; ctx.beginPath(); ctx.moveTo(px, ty - 3.5); ctx.lineTo(px + 3.5, ty); ctx.lineTo(px, ty + 3.5); ctx.lineTo(px - 3.5, ty); ctx.closePath(); ctx.fill(); }   /* 546번: '웨이브 n/7'·'적 Lv' 글자 대신 마름모 일곱 — 지나온 만큼 금빛, 최후 3분·보스전은 전부 붉게. 적 레벨 숫자는 뺐다 */
     // 알림 한 줄 (웨이브·우두머리): 위쪽 띠 바로 아래에 작고 짧게
