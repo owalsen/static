@@ -1107,7 +1107,7 @@
        잔상 = cd 초마다 지금 선 자리에 분신을 남긴다 — 분신은 dur 초 동안 gap 초마다 제 둘레(근접 거리)의 가장 가까운 적을 벤다(피해 p). 무사는 계속 움직일 수 있다 */
     combo: { name: '연속 베기', tree: 'blade', icon: 10, slot: 1, cd: L5([5, 4.6, 4.2, 3.8, 3.4]), t: L5([1, 1, 2, 2, 3]), n: L5([3, 4, 4, 5, 6]), dmg: L5([0.6, 0.65, 0.75, 0.8, 0.9]),
       desc: function (l) { return this.cd(l) + '초마다 가까운 적 ' + this.t(l) + '명을 순식간에 ' + this.n(l) + '번씩 벱니다 (한 번에 피해 ' + pc(this.dmg(l)) + ')'; } },
-    whirl: { awk: { pas: 'reach', name: '폭풍 칼날', text: '범위 1.5배' }, name: '회오리 베기', tree: 'blade', icon: 59, slot: 1, cd: L5([7, 6.5, 6, 5.5, 5]), w: L5([2, 2, 3, 3, 4]), r: 105, dmg: L5([0.9, 1, 1.1, 1.25, 1.4]),
+    whirl: { awk: { name: '칼날 장막', text: '도는 동안 모든 공격을 피합니다' },   /* 568번(2026-12-04 사용자 "회오리 베기의 각성과 검기 확장이 겹치네" · "생존기 쪽으로 간다면?" → 1번): 범위 1.5배(폭풍 칼날) → 도는 동안 무적 */ name: '회오리 베기', tree: 'blade', icon: 59, slot: 1, cd: L5([7, 6.5, 6, 5.5, 5]), w: L5([2, 2, 3, 3, 4]), r: 105, dmg: L5([0.9, 1, 1.1, 1.25, 1.4]),
       desc: function (l) { return this.cd(l) + '초마다 제자리에서 돌며 둘레(반경 ' + this.r + ')의 적을 ' + this.w(l) + '번 벱니다 (피해 ' + pc(this.dmg(l)) + ')'; } },
     /* 진공참 (333번 — 이름은 사용자가 정함: "진공참으로 바꾸자 이름". 2026-11-20 사용자: "적진으로 순간이동해서 공격하는 암살 기능 없애고 검기를 뿌리는 스킬로 — 적진 한가운데로 들어가면 의도치 않게 죽을 수도"): 그림자 돌진(적이 가장 많은 쪽으로 몸이 뛰어듦)을 대체. 무사는 제자리에서 휘두르고, 초승달 모양 검기가 적이 가장 많은 쪽으로 날아가(dist) 길(폭 w) 위의 적을 모두 벤다. 코드 키는 dash 그대로 */
     dash: { awk: { pas: 'haste', name: '쌍진공참',   /* 391번: 각성 조건이던 전문가의 기술(last)을 383번에서 없애 얻을 길이 사라졌다 — 진공참은 검의 숙련(haste), 쥐덫·유독가스는 함정 개조(reach)로 */ text: '곧이어 진공참을 한 번 더 날린다' }, name: '진공참', tree: 'blade', icon: 96, slot: 1, cd: L5([9, 8.5, 8, 7.5, 7]), dist: L5([220, 240, 260, 280, 300]), dmg: L5([1.6, 2, 2.4, 2.9, 3.4]), w: 40, speed: 640,
@@ -1645,8 +1645,8 @@
     ['toxdag', 'darkdag'].forEach(function (key) { if (!due(key)) return; var lv = self.sk[key], tg = self._nearest(SK[key].n(lv) + 4, CFG.ATK.range, null).filter(function (u) { return !((key === 'toxdag' ? u.toxUntil : u.darkUntil) > T); }).slice(0, SK[key].n(lv));   // 이미 표시가 붙은 적은 건너뛴다
       if (!tg.length) { tm[key] = 0.3; return; } tm[key] = CD(key, lv); tg.forEach(function (u) { var bs = self._dagger(u, SK[key].dmg(lv)); bs.spl = key; bs.arm = -2; bs.bv = CFG.ATK.shot * GROW.bomb.speed; bs.life = CFG.ATK.life / GROW.bomb.speed; });   /* 독 폭탄·암흑 폭탄: 폭탄처럼 느리게 날아간다 (이름·모양만 폭탄 — 한 적만 맞히는 것은 그대로. 2026-11-20 사용자 "독과 암흑을 독 폭탄, 암흑 폭탄으로") */ D._play(self.hero.act.snd, 0.35); });
     // 그림자 검술: 회오리 베기 · 그림자 돌진
-    if (due('whirl')) { l = this.sk.whirl; var wr = SK.whirl.r * RC * (this._awk('whirl') ? 1.5 : 1), wm = SK.whirl.dmg(l), wn = SK.whirl.w(l);
-      if (this._nearest(1, wr, null).length) { tm.whirl = CD('whirl', l); this.feverT0 = T; this.feverUntil = T + wn * 0.13 + 0.05;   // 도는 자세는 다팅 피버의 것을 빌린다
+    if (due('whirl')) { l = this.sk.whirl; var wr = SK.whirl.r * RC, wm = SK.whirl.dmg(l), wn = SK.whirl.w(l);
+      if (this._nearest(1, wr, null).length) { tm.whirl = CD('whirl', l); this.feverT0 = T; this.feverUntil = T + wn * 0.13 + 0.05; if (this._awk('whirl')) { this.invUntil = Math.max(this.invUntil, this.feverUntil); h.glowT0 = T; h.glowUntil = this.feverUntil; }   /* 각성 칼날 장막 (568번) */   // 도는 자세는 다팅 피버의 것을 빌린다
         for (k = 0; k < wn; k++) this.queue.push({ at: T + k * 0.13, fn: function () { var hh = self.hero; self._ring(hh.x, hh.y, wr, wm); D._play(hh.act.snd, 0.35); } }); } else tm.whirl = 0.3; }
     if (due('dash')) { l = this.sk.dash; var dd = SK.dash.dist(l), dm = SK.dash.dmg(l), dw = SK.dash.w, best = null, bc = 0, di, dc;
       for (di = 0; di < 16; di++) { var ca = Math.cos(di * 0.3927), sa = Math.sin(di * 0.3927); dc = 0; for (i = 0; i < F.length; i++) { var fu = F[i]; if (fu.state === 'dead') continue; var px = fu.x - h.x, py = fu.y - h.y, pt = px * ca + py * sa; if (pt >= 0 && pt <= dd && Math.abs(px * sa - py * ca) <= dw) dc++; } if (dc > bc) { bc = dc; best = [ca, sa]; } }
