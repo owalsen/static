@@ -941,7 +941,7 @@
     /* 설명 판: 그림 · 이름 · 레벨 마름모(고른 레벨은 크게 + 'Lv n') · 그 레벨의 설명(앞 레벨과 달라진 숫자는 금빛) · 각성 */
     var k = X.key, s = defOf(k), isU = k === 'ult' || k === 'ult2', ev = evOf(k), l = isU ? 5 : X.lv, dx = L, dy = y - 4, tx = dx + 58, dia = function (mx, my, r, col) { ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(mx, my - r); ctx.lineTo(mx + r, my); ctx.lineTo(mx, my + r); ctx.lineTo(mx - r, my); ctx.closePath(); ctx.fill(); };
     D._plate(dx, dy, dw, dh, 5, false); drawIc(k, dx + 14, dy + 14, 36);
-    ctx.textAlign = 'left'; ctx.font = 'bold 15px MWFont,sans-serif'; ctx.fillStyle = '#ffe9b0'; ctx.fillText(isU ? s.name : ev ? s.evo.name : s.name, tx, dy + 24);
+    ctx.textAlign = 'left'; ctx.font = 'bold 15px MWFont,sans-serif'; ctx.fillStyle = '#ffe9b0'; ctx.fillText(isU ? s.name : ev ? s.evo.name : s.name, tx, dy + 24); ctx.font = '11px MWFont,sans-serif'; ctx.textAlign = 'right'; ctx.fillStyle = isU ? '#ffb070' : isPas(s) ? '#cfd6e6' : '#eeda00'; ctx.fillText(isU ? '궁극기' : isPas(s) ? '패시브' : '액티브', dx + dw - 16, dy + 24); ctx.textAlign = 'left';   /* 559번(2026-12-04 사용자 "액티브/패시브/궁극기 표시도 설명에"): 설명 판 오른쪽 위에 갈래 — 색은 아이콘과 같게(액티브 노랑·패시브 흰빛·궁극기 주황) */
     if (!isU) { for (i = 1; i <= 5; i++) { var mx = tx + 8 + (i - 1) * 18, my = dy + 44, r = i === l ? 8 : 5; X.boxes.push({ x: mx - 9, y: my - 13, w: 18, h: 26, lv: i }); dia(mx, my, r + 2, '#000'); dia(mx, my, r, i === l ? '#fff2b0' : i < l ? '#e6c476' : '#4a3f2a'); }
       ctx.font = 'bold 12px MWFont,sans-serif'; ctx.fillStyle = '#ffd36e'; ctx.fillText('Lv ' + l, tx + 8 + 5 * 18, dy + 44); }
     else { ctx.font = '12px MWFont,sans-serif'; ctx.fillStyle = '#9cc0ff'; ctx.fillText('대기 ' + Math.round(s.cd || ULT.cd) + '초', tx, dy + 44); }
