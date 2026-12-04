@@ -814,7 +814,7 @@
   P._layout = function () {
     var D = this.D, W = D.W, H = D.H - Math.round(this.padH || 0), S = CFG.SAFE, sw = 34, gap = 4, by = H - (this.padH ? 6 : S.bottom) - sw - 4, i;   /* 보스전의 방향키 판(padH)이 올라오면 스킬 줄·단추가 그만큼 위로 */
     this.xpBox = { x: 8, y: S.top, w: W - 16, h: 13 };
-    this.menuBtn = { x: W - 8 - 46, y: S.top + 19, w: 46, h: 25 };   /* 551번: 경험치 막대가 두꺼워져(13) 붙어 보여 6 내림 — 글자 줄(ty)도 같이 */
+    this.menuBtn = { x: W - 8 - 46, y: S.top + 19, w: 46, h: 25 }; this.sndBtn = { x: W - 8 - 46 - 4 - 25, y: S.top + 19, w: 25, h: 25 };   /* 556번: 소리 켬/끔 — 메뉴 단추 왼쪽의 작은 단추 */   /* 551번: 경험치 막대가 두꺼워져(13) 붙어 보여 6 내림 — 글자 줄(ty)도 같이 */
     this.slots = []; for (i = 0; i < CFG.SLOTS; i++) this.slots.push({ x: 8 + i * (sw + gap), y: by, w: sw, h: sw });
     this.blinkBtn = { x: W - 8 - 44, y: by - 10, w: 44, h: 44 };
     this.ultBtn = { x: W - 8 - 44 - 50, y: by - 10, w: 44, h: 44 }; this.ult2Btn = { x: W - 8 - 44 - 100, y: by - 10, w: 44, h: 44 };   /* 둘째 궁극기 칸 (그 왼쪽) */   // 궁극기 칸 (축지법 칸 왼쪽)
@@ -825,6 +825,7 @@
     gr.addColorStop(0, '#2f6fd0'); gr.addColorStop(0.22, '#c9ecff'); gr.addColorStop(0.45, '#4f9cf0'); gr.addColorStop(0.75, '#1f4fa8'); gr.addColorStop(1, '#0b2358'); g.fillStyle = gr; g.fillRect(0, 0, 160, h);
     for (x = 0; x < 160; x++) { r = (r * 73 + 41) % 251; var a = (r / 251 - 0.5) * 0.34; g.fillStyle = a > 0 ? 'rgba(255,255,255,' + a.toFixed(3) + ')' : 'rgba(0,0,20,' + (-a).toFixed(3) + ')'; g.fillRect(x, 0, 1, h); }
     return (XPT = c); }
+  var SPK = ['...#...', '..##.#.', '####..#', '####..#', '####..#', '..##.#.', '...#...'];   /* 556번: 소리 단추의 스피커 (7×7 점 그림) — 끄면 어둡게 + 빗금 */
   var SKULL = ['.#####.', '#######', '#.###.#', '#.###.#', '###.###', '.#####.', '.#.#.#.'];   /* HUD 처치 수 옆의 해골 (7×7 점 그림) */
   P._drawHud = function () {
     var D = this.D, ctx = D.ctx, W = D.W, X = (this._layout(), this.xpBox), i;
@@ -854,7 +855,8 @@
     var RW2 = this.rushWarn; if (RW2) { var ex = hx0 - Math.cos(RW2.a) * 900, ey = hy0 - Math.sin(RW2.a) * 900, qx = Math.max(22, Math.min(W - 22, ex)), qy = Math.max(78, Math.min(this.hudBot - 18, ey)), pq = 0.55 + 0.45 * Math.sin(D.time * 12);   // 돌진이 오는 쪽 가장자리: 붉은 겹화살표
       ctx.save(); ctx.translate(qx, qy); ctx.rotate(RW2.a); ctx.globalAlpha = pq; ctx.fillStyle = '#ff4a2a'; ctx.strokeStyle = '#000'; ctx.lineWidth = 1.5; for (i = 0; i < 3; i++) { var cx3 = i * 11 - 6; ctx.beginPath(); ctx.moveTo(cx3 + 9, 0); ctx.lineTo(cx3 - 4, -10); ctx.lineTo(cx3, 0); ctx.lineTo(cx3 - 4, 10); ctx.closePath(); ctx.fill(); ctx.stroke(); } ctx.restore(); }
     ctx.textBaseline = 'middle'; ctx.font = 'bold 15px MWFont,sans-serif';
-    txt('Lv ' + this.lv, this.menuBtn.x - 8, 'right', '#9cc0ff');   /* 552번: 시간과 같은 15px */
+    txt('Lv ' + this.lv, this.sndBtn.x - 8, 'right', '#9cc0ff');
+    var SB = this.sndBtn, son = D.soundOn; D._plate(SB.x, SB.y, SB.w, SB.h, 5, false); ctx.fillStyle = son ? '#eeda00' : '#6a5c30'; SPK.forEach(function (r, y) { for (var x = 0; x < 7; x++) if (r.charAt(x) === '#' && (son || x < 4)) ctx.fillRect(SB.x + 6 + x * 2, SB.y + 6 + y * 2, 2, 2); }); if (!son) { ctx.fillStyle = '#d0503c'; for (i = 0; i < 4; i++) { ctx.fillRect(SB.x + 13 + i * 2, SB.y + 9 + i * 2, 2, 2); ctx.fillRect(SB.x + 19 - i * 2, SB.y + 9 + i * 2, 2, 2); } }   /* 556번(2026-12-04 사용자 "소리 켬/끔은 인게임에 작은 버튼으로 … 메뉴가 너무 많아짐"): 꺼지면 소리 물결 자리에 붉은 X */   /* 552번: 시간과 같은 15px */
     var M = this.menuBtn, mt = menuTex(D); D._plate(M.x, M.y, M.w, M.h, 5, false); if (mt) { var ms = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false; ctx.drawImage(mt, M.x + Math.round((M.w - mt.width) / 2), M.y + Math.round((M.h - mt.height) / 2)); ctx.imageSmoothingEnabled = ms; } else { ctx.fillStyle = '#e6c476'; for (i = 0; i < 3; i++) ctx.fillRect(M.x + 10, M.y + 7 + i * 5, M.w - 20, 2); }   /* 552번: 가로줄 셋(웹식) → 원작 HUD 의 MENU 글자. 그림이 오기 전에는 전 모양 */
     // 스킬 칸: 얻은 순서대로 (아이콘 + 레벨, 주기 스킬은 남은 대기만큼 어둡게 덮인다). 누르는 버튼이 아니라 지금 빌드의 표시
     var IC = D.data.fx.icon, icons = D.assets.get('acticons'), self = this, icon = function (ic, b, pad, pas) { var fi = ic * 2; if (icons && IC) ctx.drawImage(pas ? greenSheet(icons) : icons, (fi % IC.cols) * IC.w, Math.floor(fi / IC.cols) * IC.h, IC.w, IC.h, b.x + pad, b.y + pad, b.w - pad * 2, b.h - pad * 2); }, skIcon = function (k, b, pad) { if (artOf(SK[k], self._evo(k))) skArt(SK[k], ctx, b.x + pad, b.y + pad, b.w - pad * 2, b.h - pad * 2, self._evo(k)); else icon(SK[k].icon, b, pad, isPas(SK[k])); };   // 캔버스 그림(art)이 있는 스킬은 그것으로
@@ -884,7 +886,7 @@
         if (this.aim2) { ctx.font = 'bold 10px MWFont,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineWidth = 3; ctx.strokeStyle = '#000'; ctx.strokeText('조준', U2.x + U2.w / 2, U2.y - 8); ctx.fillStyle = '#fff2b0'; ctx.fillText('조준', U2.x + U2.w / 2, U2.y - 8); } } }
     ctx.globalAlpha = 1; ctx.textAlign = 'left'; if (this.bossF) this._bossHud();
   };
-  P._menuRows = function () { var D = this.D, rk = D._rankShow && D.constructor.RANK && D.constructor.RANK.surv; return [['resume', '계속하기'], ['sound', '소리: ' + (D.soundOn ? '켬' : '끔')]].concat(this.charPick ? [] : [['dex', '스킬 도감']]).concat(rk ? [['rank', '명예의 전당 보기']] : []).concat(this.charPick ? [] : [['share', '친구 초대 · 공유하기']]).concat([['retry', '다시 하기'], ['exit', '모드 선택으로']]); };   /* 485번(2026-12-03 사용자 "죽지 않아도 메인 메뉴에서 공유하기") — 캐릭터를 고르기 전에는 없다(보낼 캐릭터가 없음) */   // 명예의 전당 보기 (377번, 2026-11-26 사용자 "서바이벌 메뉴에 명예의 전당 보기 기능") — 보기만(기록 올리기는 결과 화면에서), 지금 갈래의 판이 먼저 열린다
+  P._menuRows = function () { var D = this.D, rk = D._rankShow && D.constructor.RANK && D.constructor.RANK.surv; return [['resume', '계속하기']].concat(this.charPick ? [['sound', '소리: ' + (D.soundOn ? '켬' : '끔')]] /* 556번: 판 안에서는 HUD 의 작은 단추로 — 캐릭터를 고르는 화면에는 HUD 가 없어 여기 남긴다 */ : [['dex', '스킬 도감']]).concat(rk ? [['rank', '명예의 전당 보기']] : []).concat(this.charPick ? [] : [['share', '친구 초대 · 공유하기']]).concat([['retry', '다시 하기'], ['exit', '모드 선택으로']]); };   /* 485번(2026-12-03 사용자 "죽지 않아도 메인 메뉴에서 공유하기") — 캐릭터를 고르기 전에는 없다(보낼 캐릭터가 없음) */   // 명예의 전당 보기 (377번, 2026-11-26 사용자 "서바이벌 메뉴에 명예의 전당 보기 기능") — 보기만(기록 올리기는 결과 화면에서), 지금 갈래의 판이 먼저 열린다
   P._drawMenu = function () {
     var D = this.D, ctx = D.ctx, W = D.W, H = D.H, rows = this._menuRows(), pw = Math.min(250, W - 40), rh = 44, ph = 52 + rows.length * (rh + 8) + 6, px = Math.round((W - pw) / 2), py = Math.round(Math.max(60, (H - ph) / 2 - 40)), i;
     ctx.fillStyle = 'rgba(4,6,10,.72)'; ctx.fillRect(0, 0, W, H); D._plate(px, py, pw, ph, 8, false);
@@ -985,6 +987,7 @@
       if (self.stBoxes && !self.over && !self.menu) { for (var sbi = 0; sbi < self.stBoxes.length; sbi++) if (inBox(self.stBoxes[sbi], x, y)) { self.info = { key: self.stBoxes[sbi].key }; self.infoT = 0; self.stick = null; self.keys = {}; return; } }   /* 보스 체력 줄 왼쪽의 상태 이상 아이콘: 누르면 설명 (432·433번) */
       if (self.over) { var osk = null; (self.overBtns ? self.overSk || [] : []).forEach(function (b) { if (inBox(b, x, y)) osk = b.key; }); if (osk) { self.press = { key: osk, t0: Date.now(), id: e.pointerId, over: true }; return; }   /* 결과 카드의 스킬 그림: 0.35초 넘게 누르고 있으면 설명 (frame) */
         (self.overBtns || []).forEach(function (b) { if (inBox(b, x, y)) { if (b.act === 'rank') D._rankShow(false, self._rankRes()); else if (b.act === 'share' || b.act === 'revive') self.sharePend = { id: e.pointerId, b: b }; else if (b.act === 'retry') self.reset(); else self.exit(); } }); return; }
+      if (inBox(self.sndBtn, x, y)) { D.toggleSound(); return; }
       if (inBox(self.menuBtn, x, y)) { self.openMenu(); return; }
       if (self.aim2 && y < self.hudBot) { self.lastDown = null; self.aimPt = { id: e.pointerId }; self._aimSet(x, y); try { cv.setPointerCapture(e.pointerId); } catch (err) {} return; }   /* 402번(2026-11-26 사용자 "투룡 선택 후 지정 시에 숨기나 즉사가 발동되는 버그"): 투룡 조준 중의 누르기는 방향 지정일 뿐 — 숨어 있을 때 적을 누르면 아래의 '숨은 채 적 누르기 = 기습'이 먼저 걸려, 방향 대신 그 적에게 기습(순간 이동 + 일격)이 나가고 조준은 남아 있었다 */
       if (self.hide && self._hideTap(x, y)) return;   // 그림자 숨기: 적을 누르면 기습 (적이 아닌 곳은 평소처럼 조이스틱)
