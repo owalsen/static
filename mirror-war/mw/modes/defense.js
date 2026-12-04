@@ -1324,7 +1324,7 @@
   /* ───────────────────────── 5. update ───────────────────────── */
   /* 게임 버전 — 화면 왼쪽 위 구석에 작고 흐리게 (처음엔 오른쪽 아래였는데 사용자 "버튼이랑 겹침, 좌측 상단에" — 2026-11-20) (2026-11-20 사용자: "게임 우측하단에 작게 버전을, 게임플레이 방해 안 되게. 현재는 0.2.0"). 모든 화면(로딩·모드 선택·디펜스·서바이벌)에 같은 자리.
      배포할 때 올린다. 순위용 VER(defense-rank.js, README 번호)과는 별개 */
-  var GAME_VER = '1.2.77'; DefenseGame.GAME_VER = GAME_VER;   /* 순위에 올릴 때 그 판의 버전으로 함께 보낸다 (defense-rank.js) */
+  var GAME_VER = '1.2.78'; DefenseGame.GAME_VER = GAME_VER;   /* 순위에 올릴 때 그 판의 버전으로 함께 보낸다 (defense-rank.js) */
   var BGM_VOL = (function () { var m = /[?&]bgmvol=([0-9.]+)/.exec(root.location.search); return m ? Math.min(1, +m[1]) : 0.22; })();   /* 배경음 크기: 효과음(전체 0.6 × 소리마다 0.3~0.9 = 0.18~0.54)보다 살짝 낮게. 전에는 0.5 */
   P._drawVer = function () { var ctx = this.ctx; ctx.save(); ctx.setTransform(this.rs, 0, 0, this.rs, 0, 0); ctx.globalAlpha = 0.4; ctx.font = '8px MWFont,sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillStyle = '#000'; ctx.fillText('v' + GAME_VER, 3.5, 2.5); ctx.fillStyle = '#fff'; ctx.fillText('v' + GAME_VER, 3, 2); ctx.restore(); };
   P._frame = function (ts) { this._musicBtnSync();
@@ -2703,14 +2703,15 @@
       ctx.restore(); }
   };
   /* 유닛 한 기: 그림자 → 강화 이펙트 → 원본 스프라이트(Unit.frameIndex가 고른 프레임) → 체력 바 → 스킬 칸 번호 */
+  P._shadowW = function (u) { var HB0 = root.MW && root.MW.hpbar; return HB0 && HB0.units[u.t.id] ? Math.max(11, Math.min(26, HB0.units[u.t.id][1] * 0.5)) : 13; };
   P._drawUnit = function (u) {
     var ctx = this.ctx, fi = u.frameIndex(this.rules.tps), f = fi >= 0 ? u.t.frames[fi] : null, x = Math.round(u.x), y = Math.round(u.y), drop = u.drop || 0, T = this.time;
     if (!f) return;
     ctx.globalAlpha = (u.state === 'dead' ? 1 - u.fade : 1) * (u.ghostA != null ? u.ghostA : 1);   // ghostA = 반투명 분신(서바이벌 크레이지 샷의 환영)
     // 그림자: 크기는 유닛 폭(체력 바 폭)에 맞춘다
-    var HB0 = root.MW && root.MW.hpbar, sw = HB0 && HB0.units[u.t.id] ? Math.max(11, Math.min(26, HB0.units[u.t.id][1] * 0.5)) : 13;
+    var sw = this._shadowW(u);
     if (this.look) { ctx.save(); ctx.translate(x, y + 2); ctx.scale(1, 0.4); var sg = ctx.createRadialGradient(0, 0, sw * 0.2, 0, 0, sw * 1.15); sg.addColorStop(0, 'rgba(0,0,0,.42)'); sg.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(0, 0, sw * 1.15, 0, 6.3); ctx.fill(); ctx.restore(); }   // 가장자리가 흐려지는 그림자
-    else { ctx.fillStyle = 'rgba(0,0,0,.32)'; ctx.beginPath(); ctx.ellipse(x, y + 2, sw, sw * 0.4, 0, 0, 6.3); ctx.fill(); }   // 2026-11-13: 진영색을 빼고 그냥 그림자로 (사용자 요청). 편은 체력 바 색(아군 초록, 적 빨강)과 바라보는 방향으로 구분된다
+    else if (!u._shB) { ctx.fillStyle = 'rgba(0,0,0,.32)'; ctx.beginPath(); ctx.ellipse(x, y + 2, sw, sw * 0.4, 0, 0, 6.3); ctx.fill(); }   /* _shB = 그림자를 이미 한꺼번에 칠했다 (서바이벌, 600번) */   // 2026-11-13: 진영색을 빼고 그냥 그림자로 (사용자 요청). 편은 체력 바 색(아군 초록, 적 빨강)과 바라보는 방향으로 구분된다
     // 고른 유닛: 원작 선택 원(choice.spr)의 한 단계 큰 노란 원이 1.2Hz로 맥박친다 — 뒤쪽 반은 유닛보다 먼저, 앞쪽 반은 유닛 위에 (회수 버튼은 _drawSelectionOverlay)
     if (u.state !== 'dead') { if (u === this.sel) { ctx.globalAlpha = 0.775 + 0.225 * Math.sin(T * 7.54); this._ring(u, x, y + 2, 28, 0, 1); ctx.globalAlpha = 1; } }
     // 공격 강화(웨폰): 발밑에서 도는 원본 이펙트. 방어 강화(베리어)는 몸 가운데 높이 — 전장 시뮬(worldview.js)과 같은 방식
@@ -2798,6 +2799,12 @@
     var im = this.assets.get('hudwin'); if (!im || !im.naturalWidth) return false;
     var K = WIN[skin] || WIN.bronze, r = K.r, ctx = this.ctx, cs = Math.max(4, Math.min(K.cs, Math.floor(w * 0.3), Math.floor(h * 0.42))), k = cs / K.cs, sc = K.cs;
     x = Math.round(x); y = Math.round(y); w = Math.round(w); h = Math.round(h);
+    /* 600번(2026-12-04 사용자 "몹 많이 나오면 느려짐 … 진행"): 작은 판(HUD 칸·단추·경험치 막대)은 크기별로 한 번 그려 두고 찍는다 — 판 하나가 그림 9번 + 네모 2번이었고 서바이벌 HUD 만 프레임당 약 48장.
+       아이폰은 메모리가 모자라면 보조 캔버스를 비우므로(593번) 0.7초마다 같은 캔버스에 다시 그린다 */
+    if (!this._plRaw && w * h <= 12000 && w > 0 && h > 0) { var rs = this.rs || 1, PC = this._plC || (this._plC = { n: 0, m: {} }), key = w + 'x' + h + (hot ? 'h' : '') + (skin || '') + '@' + rs, e = PC.m[key], now = root.performance ? root.performance.now() : Date.now();
+      if (!e) { if (PC.n > 120) { PC.m = {}; PC.n = 0; } e = PC.m[key] = { cv: document.createElement('canvas'), at: -1e9 }; PC.n++; }
+      if (now - e.at > 700) { var cw = Math.ceil((w + 3) * rs), ch = Math.ceil((h + 4) * rs); if (e.cv.width !== cw) e.cv.width = cw; if (e.cv.height !== ch) e.cv.height = ch; var g = e.cv.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cw, ch); g.setTransform(rs, 0, 0, rs, 0, 0); g.imageSmoothingEnabled = ctx.imageSmoothingEnabled; this.ctx = g; this._plRaw = 1; this._plateSkin(0, 0, w, h, hot, skin); this._plRaw = 0; this.ctx = ctx; e.at = now; }
+      ctx.drawImage(e.cv, x, y, e.cv.width / rs, e.cv.height / rs); return true; }
     ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fillRect(x + 3, y + 4, w, h);
     var sx = [r[0], r[0] + sc, r[0] + r[2] - sc], sw = [sc, r[2] - 2 * sc, sc], sy = [r[1], r[1] + sc, r[1] + r[3] - sc], sh = [sc, r[3] - 2 * sc, sc];
     var dx = [x, x + cs, x + w - cs], dw = [cs, w - 2 * cs, cs], dy = [y, y + cs, y + h - cs], dh = [cs, h - 2 * cs, cs];
