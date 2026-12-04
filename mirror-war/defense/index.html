@@ -7,6 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0b0d12">
+<link rel="icon" type="image/png" href="../sim/favicon.png"><link rel="apple-touch-icon" href="../sim/favicon.png">
 <!-- 링크 미리보기 (카카오톡·메신저·SNS의 Open Graph). 그림은 절대 주소여야 한다 — tools/ogbuild.py 가 만든다. 주소가 바뀌면(다른 곳에 올리면) 여기 네 줄을 함께 고친다 -->
 <meta property="og:type" content="website">
 <meta property="og:title" content="거울전쟁 디펜스">
@@ -138,6 +139,8 @@
 <script src="../mw/modes/defense-rank.js"></script>
 <script>
   // 게임 시작. window.__defense 로 콘솔에서 상태를 들여다볼 수 있다 (예: __defense.mana = 200)
+  /* 원본판 글꼴(engFont·hanFont.adf 를 구운 것, README 545). 굵기는 하나뿐이라 100~900 전부 이 그림 — 브라우저가 가짜 굵은 글씨를 만들지 않게 */
+  if (window.FontFace) new FontFace('MWFont', 'url(../sim/mwfont.woff)', { weight: '100 900' }).load().then(function (f) { document.fonts.add(f); });
   window.__defense = new MWE.DefenseGame(document.getElementById('stage'), window.MW, { base: '../sim/' });
 
   // 넓은 화면의 배경: 넓을 때만 그림을 받는다(휴대폰은 받지 않는다). 두 겹을 번갈아 켜서 14초마다 다음 그림으로 서서히 바뀐다

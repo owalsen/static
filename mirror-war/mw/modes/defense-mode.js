@@ -21,19 +21,19 @@
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     var ty = Math.round(H * 0.2);
     ctx.save(); ctx.font = 'bold 40px "Nanum Myeongjo","AppleMyungjo","Batang",serif'; ctx.shadowColor = '#2e6bff'; ctx.shadowBlur = 20; ctx.fillStyle = '#9cc0ff'; ctx.fillText('거울전쟁', W / 2, ty); ctx.shadowBlur = 5; ctx.fillStyle = '#e8f0ff'; ctx.fillText('거울전쟁', W / 2, ty); ctx.restore();
-    ctx.font = 'bold 14px sans-serif'; ctx.fillStyle = '#dfe6f5'; ctx.fillText('게임을 고르세요', W / 2, ty + 44);
+    ctx.font = 'bold 14px MWFont,sans-serif'; ctx.fillStyle = '#dfe6f5'; ctx.fillText('게임을 고르세요', W / 2, ty + 44);
     var bw = Math.min(W - 48, 320), bh = 104, gap = 18, x = Math.round((W - bw) / 2), y0 = Math.round(H * 0.38); this.modeBtns = [];
     for (i = 0; i < MODES.length; i++) { var M = MODES[i], b = { x: x, y: y0 + i * (bh + gap), w: bw, h: bh, key: M.key }, hot = this.modeHover === M.key; this.modeBtns.push(b);
       this._plate(b.x, b.y, b.w, b.h, 8, hot);
-      ctx.textAlign = 'left'; ctx.font = 'bold 24px sans-serif'; ctx.fillStyle = M.col; ctx.fillText(M.name, b.x + 22, b.y + 32); var nw = ctx.measureText(M.name).width;
+      ctx.textAlign = 'left'; ctx.font = 'bold 24px MWFont,sans-serif'; ctx.fillStyle = M.col; ctx.fillText(M.name, b.x + 22, b.y + 32); var nw = ctx.measureText(M.name).width;
       ctx.font = 'italic bold 11px Georgia,serif'; ctx.fillStyle = '#7b8397'; ctx.fillText(M.sub, b.x + 30 + nw, b.y + 36);
-      ctx.font = '13px sans-serif'; ctx.fillStyle = '#c9d1e3'; ctx.fillText(M.lines[0], b.x + 22, b.y + 62); ctx.fillText(M.lines[1], b.x + 22, b.y + 80);
-      if (M.tag) { ctx.font = 'bold 10px sans-serif'; var tw2 = ctx.measureText(M.tag).width + 12; ctx.fillStyle = 'rgba(156,192,255,.18)'; ctx.fillRect(b.x + b.w - tw2 - 14, b.y + 14, tw2, 18); ctx.fillStyle = '#9cc0ff'; ctx.textAlign = 'center'; ctx.fillText(M.tag, b.x + b.w - 14 - tw2 / 2, b.y + 23); }
+      ctx.font = '13px MWFont,sans-serif'; ctx.fillStyle = '#c9d1e3'; ctx.fillText(M.lines[0], b.x + 22, b.y + 62); ctx.fillText(M.lines[1], b.x + 22, b.y + 80);
+      if (M.tag) { ctx.font = 'bold 10px MWFont,sans-serif'; var tw2 = ctx.measureText(M.tag).width + 12; ctx.fillStyle = 'rgba(156,192,255,.18)'; ctx.fillRect(b.x + b.w - tw2 - 14, b.y + 14, tw2, 18); ctx.fillStyle = '#9cc0ff'; ctx.textAlign = 'center'; ctx.fillText(M.tag, b.x + b.w - 14 - tw2 / 2, b.y + 23); }
       ctx.textAlign = 'center'; }
     var my = y0 + MODES.length * (bh + gap) + 8;
-    if (loading) { ctx.font = 'bold 13px sans-serif'; ctx.fillStyle = '#ffe9b0'; ctx.fillText('서바이벌을 받는 중…', W / 2, my); }
-    else if (failed) { ctx.font = 'bold 13px sans-serif'; ctx.fillStyle = '#ffb4a8'; ctx.fillText('서바이벌을 받지 못했습니다 — 다시 눌러 주세요', W / 2, my); }
-    ctx.font = '10px sans-serif'; ctx.fillStyle = '#7b8397';
+    if (loading) { ctx.font = 'bold 13px MWFont,sans-serif'; ctx.fillStyle = '#ffe9b0'; ctx.fillText('서바이벌을 받는 중…', W / 2, my); }
+    else if (failed) { ctx.font = 'bold 13px MWFont,sans-serif'; ctx.fillStyle = '#ffb4a8'; ctx.fillText('서바이벌을 받지 못했습니다 — 다시 눌러 주세요', W / 2, my); }
+    ctx.font = '10px MWFont,sans-serif'; ctx.fillStyle = '#7b8397';
     ctx.fillText('이 게임은 원작 「거울전쟁」에 대한 팬심으로 만든 비영리 팬 게임입니다.', W / 2, H - 44, W - 16); ctx.fillText('원작 자산의 저작권은 제작사 L&K Logic Korea에 있으며, 요청이 있으면 즉시 내리겠습니다.', W / 2, H - 30, W - 16);
     ctx.textAlign = 'left';
     if (!this._modeAuto && /[?&]mode=survival/.test(root.location.search)) { this._modeAuto = true; this._modeGo('survival'); }

@@ -1324,9 +1324,9 @@
   /* ───────────────────────── 5. update ───────────────────────── */
   /* 게임 버전 — 화면 왼쪽 위 구석에 작고 흐리게 (처음엔 오른쪽 아래였는데 사용자 "버튼이랑 겹침, 좌측 상단에" — 2026-11-20) (2026-11-20 사용자: "게임 우측하단에 작게 버전을, 게임플레이 방해 안 되게. 현재는 0.2.0"). 모든 화면(로딩·모드 선택·디펜스·서바이벌)에 같은 자리.
      배포할 때 올린다. 순위용 VER(defense-rank.js, README 번호)과는 별개 */
-  var GAME_VER = '1.2.33'; DefenseGame.GAME_VER = GAME_VER;   /* 순위에 올릴 때 그 판의 버전으로 함께 보낸다 (defense-rank.js) */
+  var GAME_VER = '1.2.34'; DefenseGame.GAME_VER = GAME_VER;   /* 순위에 올릴 때 그 판의 버전으로 함께 보낸다 (defense-rank.js) */
   var BGM_VOL = (function () { var m = /[?&]bgmvol=([0-9.]+)/.exec(root.location.search); return m ? Math.min(1, +m[1]) : 0.22; })();   /* 배경음 크기: 효과음(전체 0.6 × 소리마다 0.3~0.9 = 0.18~0.54)보다 살짝 낮게. 전에는 0.5 */
-  P._drawVer = function () { var ctx = this.ctx; ctx.save(); ctx.setTransform(this.rs, 0, 0, this.rs, 0, 0); ctx.globalAlpha = 0.4; ctx.font = '8px sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillStyle = '#000'; ctx.fillText('v' + GAME_VER, 3.5, 2.5); ctx.fillStyle = '#fff'; ctx.fillText('v' + GAME_VER, 3, 2); ctx.restore(); };
+  P._drawVer = function () { var ctx = this.ctx; ctx.save(); ctx.setTransform(this.rs, 0, 0, this.rs, 0, 0); ctx.globalAlpha = 0.4; ctx.font = '8px MWFont,sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillStyle = '#000'; ctx.fillText('v' + GAME_VER, 3.5, 2.5); ctx.fillStyle = '#fff'; ctx.fillText('v' + GAME_VER, 3, 2); ctx.restore(); };
   P._frame = function (ts) { this._musicBtnSync();
     var dt = Math.min(0.05, (ts - this._last) / 1000 || 0); this._last = ts;   // 탭이 멈췄다 돌아와도 한 번에 0.05초까지만 진행
     if (this.sub) { this.sub.frame(dt); this._drawVer(); return; }            // 서바이벌(mw/modes/survival.js)이 캔버스를 쓰는 동안: 그 게임의 프레임만 (defense-mode.js)
@@ -2566,7 +2566,7 @@
       // 방어 보너스 표시: 건물 위에 원작 상태 아이콘의 방패(unitState.spr 3번) + 숫자. 성에만 의미가 있다 — 성 꼭대기 오른쪽([퇴각] 팻말을 피해서)
       var gd = this.garDef(fort), HB = root.MW && root.MW.hpbar, isBase = fort === this.forts[0];
       if (gd > 0 && HB && HB.states) { var sf = HB.states[3], ix = Math.round(o[0] + b.center[0] + (isBase ? 44 : 28)), iy = Math.round(o[1] - p[5] + (isBase ? 26 : -14)), ctx = this.ctx; ctx.drawImage(this.assets.get('hpbar'), sf[0], sf[1], sf[2], sf[3], ix, iy, sf[2], sf[3]);
-        ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.9)'; ctx.strokeText('+' + gd, ix + 20, iy + 10); ctx.fillStyle = '#8fe89a'; ctx.fillText('+' + gd, ix + 20, iy + 10); } }
+        ctx.font = 'bold 12px MWFont,sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.9)'; ctx.strokeText('+' + gd, ix + 20, iy + 10); ctx.fillStyle = '#8fe89a'; ctx.fillText('+' + gd, ix + 20, iy + 10); } }
     for (var i = 0; i < b.flags.length; i++) this._pic(b.flagFrames[(k + i * 3) % b.flagFrames.length], o[0] + b.flags[i][0], o[1] + b.flags[i][1]);
   };
   /* 건물 안의 수비대: 원작처럼 건물 가장자리의 자리(BuildingData 의 자리 줄 4개, 분석 8-44)에 원판 + 유닛의 작은 실루엣을 세운다.
@@ -2757,7 +2757,7 @@
     R.forEach(function (s) { ctx.beginPath(); ctx.ellipse(s.unit.x - self.cam.x, s.unit.y + 2, 19, 9, 0, 0, 6.3); ctx.stroke(); }); ctx.globalAlpha = 1;
     var p = this.aimPt; if (p && p.y < fh) { var okp = iv.some(function (q) { return p.x >= q[0] && p.x <= q[1]; });
       ctx.fillStyle = okp ? 'rgba(255,211,110,.16)' : 'rgba(224,88,74,.14)'; ctx.strokeStyle = okp ? '#ffd36e' : '#e0584a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, 6.3); ctx.fill(); ctx.stroke(); }
-    var msg = g.act.name + (g.kind === 'buff' ? ' — 걸어 줄 아군을 누르세요 (칸을 다시 누르면 취소)' : ' — 쓸 곳을 누르세요 (칸을 다시 누르면 취소)'); ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    var msg = g.act.name + (g.kind === 'buff' ? ' — 걸어 줄 아군을 누르세요 (칸을 다시 누르면 취소)' : ' — 쓸 곳을 누르세요 (칸을 다시 누르면 취소)'); ctx.font = 'bold 12px MWFont,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     var mw = Math.min(W - 16, ctx.measureText(msg).width + 20), my = Math.max(this.topBox.y + this._topH(), this.miniBox.y + this.miniBox.h) + 8;
     ctx.fillStyle = 'rgba(8,10,16,.8)'; ctx.fillRect(W / 2 - mw / 2, my, mw, 24); ctx.fillStyle = '#7fd6ff'; ctx.fillText(this._fit(msg, mw - 10), W / 2, my + 12.5);
     ctx.textAlign = 'left'; ctx.restore();
@@ -2778,14 +2778,14 @@
     ctx.globalAlpha = al * 0.97;
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(0,0,0,.9)';
     ctx.save(); ctx.translate(W / 2, top); ctx.scale(k, k);
-    if (b.title) last = false; var title = b.title || (last ? '마지막 웨이브' : '웨이브 ' + (b.wave + 1)); ctx.font = (b.title && b.title.length > 9 ? 'bold 24px' : 'bold 34px') + ' sans-serif'; ctx.lineWidth = 6;
+    if (b.title) last = false; var title = b.title || (last ? '마지막 웨이브' : '웨이브 ' + (b.wave + 1)); ctx.font = (b.title && b.title.length > 9 ? 'bold 24px' : 'bold 34px') + ' MWFont,sans-serif'; ctx.lineWidth = 6;
     ctx.strokeText(title, 0, 0); ctx.fillStyle = last ? '#ff8a7a' : '#ffd36e'; ctx.fillText(title, 0, 0);
     var tw2 = ctx.measureText(title).width / 2 + 12; ctx.fillStyle = last ? 'rgba(255,138,122,.8)' : 'rgba(255,211,110,.8)'; ctx.fillRect(-tw2 - 46, -1, 46, 2); ctx.fillRect(tw2, -1, 46, 2);   // 양옆 가는 선
     ctx.restore();
     if (F.length) { var figs = this.assets.get('figs'), cw = Math.min(64, Math.floor((W - 16) / F.length)), y = top + 28, i;
       for (i = 0; i < F.length; i++) { var x = W / 2 + (i - (F.length - 1) / 2) * cw, ty = F[i], magic = (CONFIG.ENEMY_SKILL.on || b.wave + 1 >= CONFIG.ENEMY_SKILL.fromWave) && skillsOf(ty).some(function (a) { return skillKind(a) !== 'morph'; });
         ctx.drawImage(figs, ty.pid * 36, 0, 36, 43, Math.round(x - 11), y, 22, 26);
-        ctx.font = 'bold 10px sans-serif'; ctx.lineWidth = 3; var nm = this._fit(ty.name, cw - 2); ctx.strokeText(nm, x, y + 33); ctx.fillStyle = magic ? '#ff8a7a' : '#dfe6f5'; ctx.fillText(nm, x, y + 33); } }   // 마법을 쓰는 적은 이름이 붉다
+        ctx.font = 'bold 10px MWFont,sans-serif'; ctx.lineWidth = 3; var nm = this._fit(ty.name, cw - 2); ctx.strokeText(nm, x, y + 33); ctx.fillStyle = magic ? '#ff8a7a' : '#dfe6f5'; ctx.fillText(nm, x, y + 33); } }   // 마법을 쓰는 적은 이름이 붉다
     ctx.textAlign = 'left'; ctx.restore();
   };
 
@@ -2825,8 +2825,8 @@
     ctx.save(); ctx.globalAlpha = al; ctx.fillStyle = 'rgba(5,7,12,.74)'; ctx.fillRect(0, 0, W, H);
     var top = C[0].box.y; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
     var tm = CONFIG.CARDS && CONFIG.CARDS.trigger === 'adverse', ttl = tm ? (this.cardKind === 'stall' ? '돌파의 기회!' : '역전의 기회!') : '레벨 업!';
-    ctx.font = 'bold 26px sans-serif'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,.9)'; ctx.strokeText(ttl, W / 2, top - 52); ctx.fillStyle = '#ffd36e'; ctx.fillText(ttl, W / 2, top - 52);
-    ctx.font = 'bold 12px sans-serif'; ctx.fillStyle = '#c9d1e3'; ctx.fillText(tm ? this.cardWhy + ' — 카드 하나를 고르세요' : 'Lv ' + (this.plv - this.pendingLv + 1) + (CONFIG.GROW.autoLv ? ' — 전군 레벨 +' + CONFIG.GROW.autoLv + ' · 카드 하나를 고르세요' : ' — 하나를 고르세요'), W / 2, top - 26);
+    ctx.font = 'bold 26px MWFont,sans-serif'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,.9)'; ctx.strokeText(ttl, W / 2, top - 52); ctx.fillStyle = '#ffd36e'; ctx.fillText(ttl, W / 2, top - 52);
+    ctx.font = 'bold 12px MWFont,sans-serif'; ctx.fillStyle = '#c9d1e3'; ctx.fillText(tm ? this.cardWhy + ' — 카드 하나를 고르세요' : 'Lv ' + (this.plv - this.pendingLv + 1) + (CONFIG.GROW.autoLv ? ' — 전군 레벨 +' + CONFIG.GROW.autoLv + ' · 카드 하나를 고르세요' : ' — 하나를 고르세요'), W / 2, top - 26);
     var icoOf = function (name) { var ic = -1; self.data.units.forEach(function (d) { (d.acts || []).forEach(function (a) { if (a && a.name === name && ic < 0) ic = a.icon; }); }); return ic; };
     C.forEach(function (c) {
       var b = c.box, cx = b.x + b.w / 2, ay = b.y + 12, aw = b.w - 24, ah = 78;
@@ -2839,9 +2839,9 @@
       else { var ic = icoOf(c.kind === 'mana' ? '말다 소환' : c.kind === 'magic' ? '라이트닝 썬더' : c.kind === 'xp' ? '천리안' : c.kind === 'twin' ? '넨 소환' : '나르 소환'), fi = ic * 2 + 1, s2 = 1.5; if (ic >= 0) ctx.drawImage(icons, (fi % D.cols) * D.w, Math.floor(fi / D.cols) * D.h, D.w, D.h, Math.round(cx - D.w * s2 / 2), Math.round(ay + ah / 2 - D.h * s2 / 2), Math.round(D.w * s2), Math.round(D.h * s2)); }
       ctx.restore();
       if (c.kind === 'hero') { var HB = root.MW && root.MW.hpbar, st = HB && HB.frames[7]; if (st) ctx.drawImage(self.assets.get('hpbar'), st[0], st[1], st[2], st[3], b.x + 15, ay + 3, st[2], st[3]); }   // 영웅 별
-      ctx.textAlign = 'center'; ctx.font = 'bold 13px sans-serif'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.9)'; var nm = self._fit(c.name, b.w - 12); ctx.strokeText(nm, cx, ay + ah + 16); ctx.fillStyle = '#ffe9b0'; ctx.fillText(nm, cx, ay + ah + 16);
-      ctx.font = '10px sans-serif'; ctx.fillStyle = '#c9d1e3'; var lines = self._wrapAny(c.desc, b.w - 18).slice(0, 5); lines.forEach(function (ln, k) { ctx.fillText(ln, cx, ay + ah + 36 + k * 13); });
-      ctx.font = 'bold 10px sans-serif'; ctx.fillStyle = '#8fc7ff'; ctx.fillText(self._fit(c.tag, b.w - 14), cx, b.y + b.h - 16);
+      ctx.textAlign = 'center'; ctx.font = 'bold 13px MWFont,sans-serif'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.9)'; var nm = self._fit(c.name, b.w - 12); ctx.strokeText(nm, cx, ay + ah + 16); ctx.fillStyle = '#ffe9b0'; ctx.fillText(nm, cx, ay + ah + 16);
+      ctx.font = '10px MWFont,sans-serif'; ctx.fillStyle = '#c9d1e3'; var lines = self._wrapAny(c.desc, b.w - 18).slice(0, 5); lines.forEach(function (ln, k) { ctx.fillText(ln, cx, ay + ah + 36 + k * 13); });
+      ctx.font = 'bold 10px MWFont,sans-serif'; ctx.fillStyle = '#8fc7ff'; ctx.fillText(self._fit(c.tag, b.w - 14), cx, b.y + b.h - 16);
     });
     ctx.textAlign = 'left'; ctx.restore();
   };
@@ -2862,7 +2862,7 @@
     var ctx = this.ctx, bb = this._baseBox(), W = this.W, fh = this.H - this.hudH, full = this.garrison.length >= this.garCap(); if (!bb) return;
     ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, fh); ctx.clip();
     var nm = this._fort().name, msg = full ? nm + ' 선택 — 가득 참 (' + this.garrison.length + '/' + this.garCap() + ')' + (this.garDef() ? ' · 방어 +' + this.garDef() : '') + ' · 다른 곳을 누르면 해제' : nm + ' 선택 — 소환하면 ' + nm + '에 배치 (' + this.garrison.length + '/' + this.garCap() + ') · 다른 곳을 누르면 해제';
-    ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = 'bold 12px MWFont,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     var mw = Math.min(W - 16, ctx.measureText(msg).width + 20), my = Math.max(this.topBox.y + this._topH(), this.miniBox.y + this.miniBox.h) + 8;
     ctx.fillStyle = 'rgba(8,10,16,.8)'; ctx.fillRect(W / 2 - mw / 2, my, mw, 24); ctx.fillStyle = '#ffd36e'; ctx.fillText(this._fit(msg, mw - 10), W / 2, my + 12.5);
     ctx.textAlign = 'left'; ctx.restore();
@@ -2887,14 +2887,14 @@
     ctx.beginPath(); ctx.moveTo(tx - 4, b.y + b.h - 2); ctx.lineTo(tx + 4, b.y + b.h - 2); ctx.lineTo(tx, b.y + b.h + 3); ctx.closePath(); ctx.fillStyle = '#0c0e15'; ctx.fill();   // 쐐기 속
     ctx.fillStyle = '#f3dc9a'; [[b.x + 5, b.y + 5], [b.x + b.w - 7, b.y + 5], [b.x + 5, b.y + b.h - 7], [b.x + b.w - 7, b.y + b.h - 7]].forEach(function (q) { ctx.fillRect(q[0], q[1], 2, 2); });   // 징
     // 내용: 왼쪽에 원작 리콜(넨 소환) 아이콘, 오른쪽에 "회수"와 돌려받는 마나
-    if (b.small) { ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.9)'; ctx.font = 'bold 12px sans-serif'; var st0 = '퇴각 ' + this.garrison.length + '기';   // 건물의 [퇴각]: 한 줄짜리 작은 팻말
+    if (b.small) { ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.9)'; ctx.font = 'bold 12px MWFont,sans-serif'; var st0 = '퇴각 ' + this.garrison.length + '기';   // 건물의 [퇴각]: 한 줄짜리 작은 팻말
       ctx.strokeText(st0, b.x + b.w / 2, b.y + b.h / 2 + 0.5); ctx.fillStyle = '#ffe9b0'; ctx.fillText(st0, b.x + b.w / 2, b.y + b.h / 2 + 0.5); ctx.textAlign = 'left'; ctx.restore(); return; }
     var D = this.data.fx.icon, ic = this.recallIcon, ih = b.h - 12, iw = Math.round(ih * D.w / D.h), ix = b.x + 7, cx = ix + iw + (b.x + b.w - 6 - ix - iw) / 2;
     if (ic >= 0) { var fi = ic * 2; ctx.drawImage(this.assets.get('acticons'), (fi % D.cols) * D.w, Math.floor(fi / D.cols) * D.h, D.w, D.h, ix, b.y + 6, iw, ih); } else cx = b.x + b.w / 2;
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.9)';
     var word = base ? '퇴각' : '회수';
-    ctx.font = 'bold 12px sans-serif'; ctx.strokeText(word, cx, b.y + 15); ctx.fillStyle = '#ffe9b0'; ctx.fillText(word, cx, b.y + 15);
-    var rf = base ? this.garrison.length + '기' : '+' + this._refundOf(u); ctx.font = 'bold 12px sans-serif'; ctx.strokeText(rf, cx, b.y + 30); ctx.fillStyle = '#8fc7ff'; ctx.fillText(rf, cx, b.y + 30);   // 마나 색 (소환 버튼의 마나 값과 같은 색)
+    ctx.font = 'bold 12px MWFont,sans-serif'; ctx.strokeText(word, cx, b.y + 15); ctx.fillStyle = '#ffe9b0'; ctx.fillText(word, cx, b.y + 15);
+    var rf = base ? this.garrison.length + '기' : '+' + this._refundOf(u); ctx.font = 'bold 12px MWFont,sans-serif'; ctx.strokeText(rf, cx, b.y + 30); ctx.fillStyle = '#8fc7ff'; ctx.fillText(rf, cx, b.y + 30);   // 마나 색 (소환 버튼의 마나 값과 같은 색)
     ctx.textAlign = 'left'; ctx.restore();
   };
 
@@ -2932,7 +2932,7 @@
   /* 영웅 이름표: 원작(온라인판) 유닛 머리 위의 둥근 이름표 — 영웅은 체력 막대 대신 이름표 바탕이 체력만큼 채워진다 (2026-11-12 사용자 요청·참고 화면).
      어두운 반투명 알약 모양 위에 초록(체력 1/3 이하는 붉은) 채움, 흰 이름 + 레벨 */
   P._drawHeroPlate = function (u, x, y) {
-    var ctx = this.ctx, s = u.t.name + '(' + u.level + ')'; ctx.save(); ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    var ctx = this.ctx, s = u.t.name + '(' + u.level + ')'; ctx.save(); ctx.font = 'bold 10px MWFont,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     var w = Math.ceil(ctx.measureText(s).width) + 12, h = 13, x0 = Math.round(x - w / 2), y0 = Math.round(y - u.headY - 6 - h), r = h / 2, k = Math.max(0, Math.min(1, u.hp / u.maxHp));
     var pill = function () { ctx.beginPath(); ctx.moveTo(x0 + r, y0); ctx.lineTo(x0 + w - r, y0); ctx.arc(x0 + w - r, y0 + r, r, -Math.PI / 2, Math.PI / 2); ctx.lineTo(x0 + r, y0 + h); ctx.arc(x0 + r, y0 + r, r, Math.PI / 2, Math.PI * 1.5); ctx.closePath(); };
     pill(); ctx.fillStyle = 'rgba(14,18,24,.72)'; ctx.fill();
@@ -2971,7 +2971,7 @@
   };
 
   P._drawTexts = function () {
-    var ctx = this.ctx; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    var ctx = this.ctx; ctx.font = 'bold 12px MWFont,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     for (var i = 0; i < this.texts.length; i++) { var t = this.texts[i], k = (this.time - t.t0) / 0.8;
       ctx.globalAlpha = 1 - k; ctx.lineWidth = 3; ctx.strokeStyle = '#000'; ctx.strokeText(t.s, t.x, t.y - k * 22); ctx.fillStyle = t.col; ctx.fillText(t.s, t.x, t.y - k * 22); }
     ctx.globalAlpha = 1; ctx.textAlign = 'left';
@@ -2986,7 +2986,7 @@
   P._drawHud = function () {
     var ctx = this.ctx, W = this.W, H = this.H, C = CONFIG, T = this.topBox, bx = T.x + 40, bw = T.w - 90, rx = T.x + T.w - 6;
     // 위 왼쪽: 기지 체력과 마나
-    ctx.font = 'bold 12px sans-serif'; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+    ctx.font = 'bold 12px MWFont,sans-serif'; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
     ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fillRect(T.x, T.y, T.w, this._topH());
     ctx.fillStyle = '#dfe6f5'; ctx.fillText('기지', T.x + 8, T.y + 13);
     this._bar(bx, T.y + 7, bw, 12, this.baseHp / C.BASE.hp, this.baseHp / C.BASE.hp > 0.35 ? '#5fd46a' : '#e0584a');
@@ -2995,12 +2995,12 @@
     this._bar(bx, T.y + 27, bw, 12, this.mana / this.manaMax, '#3f8fe8');
     ctx.fillStyle = '#fff'; ctx.textAlign = 'right'; ctx.fillText(Math.floor(this.mana), rx, T.y + 33);
     // 경험치: 가는 금색 줄 + 플레이어 레벨
-    ctx.textAlign = 'left'; ctx.font = 'bold 10px sans-serif'; ctx.fillStyle = '#ffd36e'; ctx.fillText('Lv ' + this.plv, T.x + 8, T.y + 49);
-    this._bar(bx, T.y + 46, bw, 6, this.xp / this._xpNeed(), '#e6c476'); ctx.font = 'bold 12px sans-serif';
+    ctx.textAlign = 'left'; ctx.font = 'bold 10px MWFont,sans-serif'; ctx.fillStyle = '#ffd36e'; ctx.fillText('Lv ' + this.plv, T.x + 8, T.y + 49);
+    this._bar(bx, T.y + 46, bw, 6, this.xp / this._xpNeed(), '#e6c476'); ctx.font = 'bold 12px MWFont,sans-serif';
     // 걸려 있는 카드 효과와 남은 초: 위 왼쪽 상자 바로 아래에 작게 (전투 줄을 가리지 않게)
     var tbs = [], tnow = this.time, B0 = this.tb || {}; [['mana', '마나×' + ((CONFIG.CARDS || {}).mana || 2)], ['magic', '증폭'], ['radius', '확산'], ['twin', '이중']].forEach(function (e) { if (tnow < (B0[e[0]] || 0)) tbs.push(e[1] + ' ' + Math.ceil(B0[e[0]] - tnow)); });
     (this.xpBuffs || []).filter(function (u) { return u > tnow; }).forEach(function (u) { tbs.push('경험치 ' + Math.ceil(u - tnow)); });
-    if (tbs.length) { ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'left'; var tl = tbs.join(' · '), tw0 = ctx.measureText(tl).width + 10; ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fillRect(T.x, T.y + this._topH() + 2, tw0, 15); ctx.fillStyle = '#ffd36e'; ctx.fillText(tl, T.x + 5, T.y + this._topH() + 10); ctx.font = 'bold 12px sans-serif'; }
+    if (tbs.length) { ctx.font = 'bold 10px MWFont,sans-serif'; ctx.textAlign = 'left'; var tl = tbs.join(' · '), tw0 = ctx.measureText(tl).width + 10; ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fillRect(T.x, T.y + this._topH() + 2, tw0, 15); ctx.fillStyle = '#ffd36e'; ctx.fillText(tl, T.x + 5, T.y + this._topH() + 10); ctx.font = 'bold 12px MWFont,sans-serif'; }
     // 성 안의 유닛(수비대): 작은 그림을 자리 순서대로
     // 웨이브
     var wb = this.waveBox, wv = Math.min(this.wave + 1, C.WAVES.length), left = this._alive(1).length + this.queue.length;
@@ -3009,12 +3009,12 @@
       ctx.fillStyle = '#ffd36e'; ctx.fillText(this._fit('적 기지 ' + Math.ceil(Math.max(0, this.lairHp)), wb.w - 6), wb.x + wb.w / 2, wb.y + wb.h / 2 - 1);
       ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(wb.x + 4, wb.y + wb.h - 5, wb.w - 8, 3); ctx.fillStyle = '#e0584a'; ctx.fillRect(wb.x + 4, wb.y + wb.h - 5, Math.round((wb.w - 8) * Math.max(0, this.lairHp) / this.lairMax), 3);
       // 지금 스테이지와 난이도 (2026-11-15 사용자 요청): 진행 막대 바로 아래 오른쪽에 작게 — "1단계 쉬움 · 해골 들판"
-      var mb = this.miniBox, stl = (this.stageI + 1) + '단계 ' + (this.st.note || '') + ' · ' + this.st.name; ctx.save(); ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'right';
+      var mb = this.miniBox, stl = (this.stageI + 1) + '단계 ' + (this.st.note || '') + ' · ' + this.st.name; ctx.save(); ctx.font = 'bold 10px MWFont,sans-serif'; ctx.textAlign = 'right';
       var sw = ctx.measureText(stl).width + 10, sx = mb.x + mb.w, sy = mb.y + mb.h + 3; ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fillRect(sx - sw, sy, sw, 15); ctx.fillStyle = '#e8dcb5'; ctx.fillText(stl, sx - 5, sy + 8); ctx.restore(); }
     else { ctx.fillStyle = '#ffd36e'; ctx.fillText(this._fit(this.narrow ? '웨이브 ' + wv + '/' + C.WAVES.length + ' · 적 ' + left : '웨이브 ' + wv + ' / ' + C.WAVES.length + '   남은 적 ' + left, wb.w - 6), wb.x + wb.w / 2, wb.y + wb.h / 2); }
     this._drawMini();
     // 소리
-    var sb = this.menuBtn; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = this.modal === 'menu' ? 'rgba(122,74,18,.9)' : 'rgba(0,0,0,.5)'; ctx.fillRect(sb.x, sb.y, sb.w, sb.h);
+    var sb = this.menuBtn; ctx.font = 'bold 12px MWFont,sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = this.modal === 'menu' ? 'rgba(122,74,18,.9)' : 'rgba(0,0,0,.5)'; ctx.fillRect(sb.x, sb.y, sb.w, sb.h);
     ctx.fillStyle = '#dfe6f5'; ctx.fillText('설정', sb.x + sb.w / 2, sb.y + sb.h / 2);
     var lb = this.lookBtn; ctx.fillStyle = this.look ? 'rgba(122,74,18,.9)' : 'rgba(0,0,0,.5)'; ctx.fillRect(lb.x, lb.y, lb.w, lb.h); ctx.fillStyle = this.look ? '#ffd36e' : '#6f7687'; ctx.fillText('HD', lb.x + lb.w / 2, lb.y + lb.h / 2);   // 켜짐(밝음) = 원본 도트 그대로
     var ab = this.affBtn; ctx.fillStyle = this.modal === 'aff' ? 'rgba(122,74,18,.9)' : 'rgba(0,0,0,.5)'; ctx.fillRect(ab.x, ab.y, ab.w, ab.h); ctx.fillStyle = '#ffd36e'; ctx.fillText('상성', ab.x + ab.w / 2, ab.y + ab.h / 2);   // 유닛 상성 모달 열기
@@ -3074,12 +3074,12 @@
     ctx.textBaseline = 'middle';
     for (i = 0; i < this.tabBoxes.length; i++) { var tb = this.tabBoxes[i], on = i === this.tab;
       if (!this._plateBar(tb.x, tb.y + 2, tb.w, tb.h - 4, on ? 1 : 0.32)) { ctx.fillStyle = on ? '#2c3550' : '#181c27'; ctx.fillRect(tb.x, tb.y, tb.w, tb.h); }   // 원작 이름표(청록 막대): 고른 탭은 밝게, 나머지는 흐리게
-      ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = on ? '#f4ffff' : '#8fa3ad'; ctx.fillText(this._fit(C.TABS[i].name, tb.w - 4), tb.x + tb.w / 2, tb.y + tb.h / 2); }
+      ctx.font = 'bold 12px MWFont,sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = on ? '#f4ffff' : '#8fa3ad'; ctx.fillText(this._fit(C.TABS[i].name, tb.w - 4), tb.x + tb.w / 2, tb.y + tb.h / 2); }
     // 세로 모드 캐러셀 화살표: 넘길 칸이 있는 쪽만 밝게
     var first = this.btnFirst || 0, vis = this.btnVis || this.btnBoxes.length;
     if (this.btnPrev) { var bar = [[this.btnPrev, '◀', first > 0], [this.btnNext, '▶', first < list.length - vis]];
       for (i = 0; i < 2; i++) { var ab2 = bar[i][0], on2 = bar[i][2]; if (!this._cell(ab2.x, ab2.y, ab2.w, ab2.h)) { ctx.fillStyle = on2 ? '#2c3550' : '#181c27'; ctx.fillRect(ab2.x, ab2.y, ab2.w, ab2.h); }
-        ctx.textAlign = 'center'; ctx.font = '12px sans-serif'; ctx.fillStyle = on2 ? '#ffe9b0' : '#3f465a'; ctx.fillText(bar[i][1], ab2.x + ab2.w / 2, ab2.y + ab2.h / 2 + 1); } }
+        ctx.textAlign = 'center'; ctx.font = '12px MWFont,sans-serif'; ctx.fillStyle = on2 ? '#ffe9b0' : '#3f465a'; ctx.fillText(bar[i][1], ab2.x + ab2.w / 2, ab2.y + ab2.h / 2 + 1); } }
     for (var k = 0; k < vis && k < this.btnBoxes.length; k++) { i = first + k; if (i >= list.length) break;
       var b = this.btnBoxes[k], r = list[i], why = this.canSummon(r), ok = !why, cx = b.x + b.w / 2, fh = Math.min(43, b.h - 24), fw = Math.round(fh * 36 / 43);
       if (this._cell(b.x, b.y, b.w, b.h)) { if (ok) { ctx.strokeStyle = r.magic ? 'rgba(127,182,255,.9)' : 'rgba(230,196,118,.9)'; ctx.lineWidth = 1; ctx.strokeRect(b.x + 4.5, b.y + 4.5, b.w - 9, b.h - 9); } }   // 원작 명령 칸 + 뽑을 수 있으면 안쪽 가는 선(마법 유닛 파랑, 그 외 금색)
@@ -3087,14 +3087,14 @@
       ctx.globalAlpha = ok ? 1 : why === 'max' || why === 'cap' || why === 'nogar' || why === 'castle' ? 0.2 : 0.5; ctx.drawImage(figs, r.t.pid * 36, 0, 36, 43, Math.round(cx - fw / 2), b.y + 2, fw, fh); ctx.globalAlpha = 1;
       if (r.wait > 0) { ctx.fillStyle = 'rgba(0,0,0,.6)'; var ch = b.h * r.wait / r.cd; ctx.fillRect(b.x, b.y + b.h - ch, b.w, ch); }
       ctx.textAlign = 'center';
-      ctx.font = '9px sans-serif'; ctx.fillStyle = ok ? '#dfe6f5' : '#7b8397'; ctx.fillText(this._fit(r.t.name, b.w - 4), cx, b.y + b.h - 18);
-      ctx.font = 'bold 11px sans-serif'; ctx.fillStyle = this.mana >= r.cost ? '#8fc7ff' : '#e0584a'; ctx.fillText(r.cost, cx, b.y + b.h - 7);
-      ctx.font = '9px sans-serif'; ctx.textAlign = 'left'; ctx.fillStyle = '#8a93a8'; ctx.fillText(i + 1, b.x + 4, b.y + 8);
+      ctx.font = '9px MWFont,sans-serif'; ctx.fillStyle = ok ? '#dfe6f5' : '#7b8397'; ctx.fillText(this._fit(r.t.name, b.w - 4), cx, b.y + b.h - 18);
+      ctx.font = 'bold 11px MWFont,sans-serif'; ctx.fillStyle = this.mana >= r.cost ? '#8fc7ff' : '#e0584a'; ctx.fillText(r.cost, cx, b.y + b.h - 7);
+      ctx.font = '9px MWFont,sans-serif'; ctx.textAlign = 'left'; ctx.fillStyle = '#8a93a8'; ctx.fillText(i + 1, b.x + 4, b.y + 8);
       if (this.selBase) { if (r.gar) { ctx.textAlign = 'right'; ctx.fillStyle = '#ffb36a'; ctx.fillText(r.gar.cls >= 0 ? '사격' : r.gar.bonus > 0 ? '+' + r.gar.bonus : '방어 +' + r.gar.def, b.x + b.w - 4, b.y + 8); } }
       else if (r.magic || r.tech) { ctx.textAlign = 'right'; ctx.fillStyle = r.magic ? '#7fb6ff' : '#ffd36e'; ctx.fillText(r.magic ? '마법' : '기술', b.x + b.w - 4, b.y + 8); }   // 기술 = 알아서 쓰는 몸동작(암살)
       // 마법 유닛 한도에 닿음: 버튼을 어둡게 덮고 "최대" 표시 (눌러도 소환되지 않는다)
       if (r.magic && full && !this.selBase) { ctx.fillStyle = 'rgba(8,10,16,.55)'; ctx.fillRect(b.x + 2, b.y + 2, b.w - 4, b.h - 4);
-        ctx.textAlign = 'center'; ctx.font = 'bold 11px sans-serif'; ctx.fillStyle = '#ffb36a'; ctx.fillText('최대', cx, b.y + Math.round(fh * 0.4)); ctx.font = '9px sans-serif'; ctx.fillText(C.MAX_MAGIC + ' / ' + C.MAX_MAGIC, cx, b.y + Math.round(fh * 0.4) + 13); }
+        ctx.textAlign = 'center'; ctx.font = 'bold 11px MWFont,sans-serif'; ctx.fillStyle = '#ffb36a'; ctx.fillText('최대', cx, b.y + Math.round(fh * 0.4)); ctx.font = '9px MWFont,sans-serif'; ctx.fillText(C.MAX_MAGIC + ' / ' + C.MAX_MAGIC, cx, b.y + Math.round(fh * 0.4) + 13); }
     }
   };
 
@@ -3105,15 +3105,15 @@
     var G = this.groups, n = G.length, vis = this.slotsVis, B = this.slotBoxes[0], i, ih = Math.min(D.h, B.h - 22), iw = Math.round(ih * D.w / D.h), T = this.time;
     ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
     // 머리줄: 마법 유닛 수와 마법 종류 수
-    ctx.font = '10px sans-serif'; ctx.fillStyle = '#7b8397'; ctx.fillText('아군 ' + (this.allyCap() ? this.allyCount() + '/' + this.allyCap() : this._alive(0).length) + '기' + (n ? ' · 마법 유닛 ' + this.magicUnits.length + '기 · 마법 ' + n + '종' : ''), p.x + 2, p.y + p.h / 2);   // 지금 전장에 있는 아군 수 (2026-11-12)
+    ctx.font = '10px MWFont,sans-serif'; ctx.fillStyle = '#7b8397'; ctx.fillText('아군 ' + (this.allyCap() ? this.allyCount() + '/' + this.allyCap() : this._alive(0).length) + '기' + (n ? ' · 마법 유닛 ' + this.magicUnits.length + '기 · 마법 ' + n + '종' : ''), p.x + 2, p.y + p.h / 2);   // 지금 전장에 있는 아군 수 (2026-11-12)
     // ◀ ▶ : 넘길 칸이 있는 쪽만 밝게
     var arrows = [[this.slotPrev, '◀', this.slotFirst > 0], [this.slotNext, '▶', this.slotFirst < n - vis]];
     for (i = 0; i < 2; i++) { var ab = arrows[i][0], on = arrows[i][2];
       if (!this._cell(ab.x, ab.y, ab.w, ab.h)) { ctx.fillStyle = on ? '#2c3550' : '#181c27'; ctx.fillRect(ab.x, ab.y, ab.w, ab.h); }
-      ctx.textAlign = 'center'; ctx.font = '11px sans-serif'; ctx.fillStyle = on ? '#ffe9b0' : '#3f465a'; ctx.fillText(arrows[i][1], ab.x + ab.w / 2, ab.y + ab.h / 2 + 1); }
+      ctx.textAlign = 'center'; ctx.font = '11px MWFont,sans-serif'; ctx.fillStyle = on ? '#ffe9b0' : '#3f465a'; ctx.fillText(arrows[i][1], ab.x + ab.w / 2, ab.y + ab.h / 2 + 1); }
     // 빈 창: 점선 칸
     if (!n) { for (i = 0; i < vis; i++) { var e = this.slotBoxes[i]; ctx.globalAlpha = 0.55; var drew = this._cell(e.x, e.y, e.w, e.h); ctx.globalAlpha = 1; if (!drew) { ctx.strokeStyle = '#2f3647'; ctx.lineWidth = 1; ctx.setLineDash([4, 4]); ctx.strokeRect(e.x + 1.5, e.y + 1.5, e.w - 3, e.h - 3); ctx.setLineDash([]); }
-      ctx.textAlign = 'center'; ctx.font = '9px sans-serif'; ctx.fillStyle = '#4a5268'; ctx.fillText('빈 칸', e.x + e.w / 2, e.y + e.h / 2); } return; }
+      ctx.textAlign = 'center'; ctx.font = '9px MWFont,sans-serif'; ctx.fillStyle = '#4a5268'; ctx.fillText('빈 칸', e.x + e.w / 2, e.y + e.h / 2); } return; }
     // 칸 = 마법 종류 하나 (그 마법을 가진 유닛 수 ×N). 창 밖으로 나간 부분은 잘라낸다
     ctx.save(); ctx.beginPath(); ctx.rect(A.x, A.y, A.w, A.h); ctx.clip();
     for (i = 0; i < n; i++) {
@@ -3127,15 +3127,15 @@
       ctx.globalAlpha = ok ? 1 : 0.4; ctx.drawImage(icons, (fi % D.cols) * D.w, Math.floor(fi / D.cols) * D.h, D.w, D.h, Math.round(cx - iw / 2), B.y + 1, iw, ih); ctx.globalAlpha = 1;
       if (cd > 0 && cd < 99) {                               // 준비된 유닛이 없다: 가장 빨리 끝나는 유닛의 남은 시간
         ctx.fillStyle = 'rgba(0,0,0,.72)'; ctx.fillRect(bx, B.y, B.w, B.h * cd / s0.cdMax);
-        ctx.textAlign = 'center'; ctx.font = 'bold 15px sans-serif'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.9)'; ctx.strokeText(Math.ceil(cd), cx, B.y + Math.round(ih / 2) + 2); ctx.fillStyle = '#fff'; ctx.fillText(Math.ceil(cd), cx, B.y + Math.round(ih / 2) + 2);
+        ctx.textAlign = 'center'; ctx.font = 'bold 15px MWFont,sans-serif'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.9)'; ctx.strokeText(Math.ceil(cd), cx, B.y + Math.round(ih / 2) + 2); ctx.fillStyle = '#fff'; ctx.fillText(Math.ceil(cd), cx, B.y + Math.round(ih / 2) + 2);
         ctx.fillStyle = '#ffd36e'; ctx.fillRect(bx + 2, B.y + B.h - 4, Math.round((B.w - 4) * cd / s0.cdMax), 2); }
-      else if (stunned) { ctx.textAlign = 'center'; ctx.font = 'bold 11px sans-serif'; ctx.fillStyle = '#c9d1e3'; ctx.fillText('멈춤', cx, B.y + Math.round(ih / 2) + 2); }
-      ctx.textAlign = 'center'; ctx.font = '9px sans-serif';
+      else if (stunned) { ctx.textAlign = 'center'; ctx.font = 'bold 11px MWFont,sans-serif'; ctx.fillStyle = '#c9d1e3'; ctx.fillText('멈춤', cx, B.y + Math.round(ih / 2) + 2); }
+      ctx.textAlign = 'center'; ctx.font = '9px MWFont,sans-serif';
       ctx.fillStyle = '#dfe6f5'; ctx.fillText(this._fit(a.name, B.w - 6), cx, B.y + B.h - 18);
       if (far) { ctx.fillStyle = '#e08a6a'; ctx.fillText(s0.needsFoe() ? '적이 멀다' : '아군 없음', cx, B.y + B.h - 7); }
-      else { ctx.font = 'bold 11px sans-serif'; ctx.fillStyle = poor ? '#e0584a' : '#8fc7ff'; ctx.fillText(g.cost, cx, B.y + B.h - 7); ctx.font = '9px sans-serif'; }   // 마나 값: 모자라면 빨강
+      else { ctx.font = 'bold 11px MWFont,sans-serif'; ctx.fillStyle = poor ? '#e0584a' : '#8fc7ff'; ctx.fillText(g.cost, cx, B.y + B.h - 7); ctx.font = '9px MWFont,sans-serif'; }   // 마나 값: 모자라면 빨강
       // 왼쪽 위: 단축키(보이는 칸만), 오른쪽 위: 이 마법을 가진 유닛 수 (준비된 수 / 전체)
-      var cnt = '×' + g.slots.length; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'right'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.85)'; ctx.strokeText(cnt, bx + B.w - 4, B.y + 9); ctx.fillStyle = ok ? '#ffd36e' : '#8a93a8'; ctx.fillText(cnt, bx + B.w - 4, B.y + 9);
+      var cnt = '×' + g.slots.length; ctx.font = 'bold 10px MWFont,sans-serif'; ctx.textAlign = 'right'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.85)'; ctx.strokeText(cnt, bx + B.w - 4, B.y + 9); ctx.fillStyle = ok ? '#ffd36e' : '#8a93a8'; ctx.fillText(cnt, bx + B.w - 4, B.y + 9);
     }
     ctx.restore();
   };
@@ -3149,24 +3149,24 @@
   P._drawReport = function () {
     var ctx = this.ctx, W = this.W, H = this.H, R = this.rep, win = this.screen === 'win', figs = this.assets.get('figs'), self = this, x0 = 14, w = W - 28, y = 46, k;
     this._plate(8, 30, W - 16, H - 60, 8, false);
-    ctx.textBaseline = 'middle'; ctx.textAlign = 'center'; ctx.font = 'bold 18px sans-serif'; ctx.fillStyle = win ? '#8fe89a' : '#ff9a8a';
+    ctx.textBaseline = 'middle'; ctx.textAlign = 'center'; ctx.font = 'bold 18px MWFont,sans-serif'; ctx.fillStyle = win ? '#8fe89a' : '#ff9a8a';
     ctx.fillText('스테이지 ' + (this.stageI + 1) + ' · ' + this.st.name + ' — ' + (win ? '클리어' : '패배'), W / 2, y + 6); y += 30;
-    var sec = function (t) { ctx.textAlign = 'left'; ctx.font = 'bold 12px sans-serif'; ctx.fillStyle = '#ffd36e'; ctx.fillText(t, x0 + 6, y); ctx.fillStyle = 'rgba(255,233,176,.25)'; ctx.fillRect(x0 + 6, y + 9, w - 12, 1); y += 22; };
-    var kv = function (a, b) { ctx.textAlign = 'left'; ctx.font = '12px sans-serif'; ctx.fillStyle = '#9aa3b8'; ctx.fillText(a, x0 + 10, y); ctx.textAlign = 'right'; ctx.fillStyle = '#e8ecf6'; ctx.fillText(b, x0 + w - 10, y); y += 19; };
+    var sec = function (t) { ctx.textAlign = 'left'; ctx.font = 'bold 12px MWFont,sans-serif'; ctx.fillStyle = '#ffd36e'; ctx.fillText(t, x0 + 6, y); ctx.fillStyle = 'rgba(255,233,176,.25)'; ctx.fillRect(x0 + 6, y + 9, w - 12, 1); y += 22; };
+    var kv = function (a, b) { ctx.textAlign = 'left'; ctx.font = '12px MWFont,sans-serif'; ctx.fillStyle = '#9aa3b8'; ctx.fillText(a, x0 + 10, y); ctx.textAlign = 'right'; ctx.fillStyle = '#e8ecf6'; ctx.fillText(b, x0 + w - 10, y); y += 19; };
     sec('이번 판'); kv('플레이 시간', this._mmss(R.end)); kv('도달 웨이브', Math.min(this.wave + 1, CONFIG.WAVES.length) + ' / ' + CONFIG.WAVES.length); kv('처치 / 잃은 아군', this.kills + ' / ' + R.lost);
     var all = Object.keys(R.sum).map(function (id) { return R.sum[id]; }).sort(function (a, b) { return b.n - a.n; }), tot = all.reduce(function (n, q) { return n + q.n; }, 0);
     y += 4; sec('소환 ' + tot + '기 · 마나 ' + Math.round(R.mana));
     if (!all.length) { kv('소환한 유닛', '없음'); }
     all.slice(0, 3).forEach(function (q) { var t = self.types[Object.keys(self.types).filter(function (id) { return self.types[id].name === q.name; })[0]];
       if (figs && q.pid != null) ctx.drawImage(figs, q.pid * 36, 0, 36, 43, x0 + 10, y - 14, 24, 29);
-      ctx.textAlign = 'left'; ctx.font = 'bold 13px sans-serif'; ctx.fillStyle = '#e8ecf6'; ctx.fillText(q.name, x0 + 42, y); ctx.textAlign = 'right'; ctx.font = '12px sans-serif'; ctx.fillStyle = '#9aa3b8'; ctx.fillText(q.n + '기 (' + Math.round(q.n / tot * 100) + '%)', x0 + w - 10, y); y += 32; });
+      ctx.textAlign = 'left'; ctx.font = 'bold 13px MWFont,sans-serif'; ctx.fillStyle = '#e8ecf6'; ctx.fillText(q.name, x0 + 42, y); ctx.textAlign = 'right'; ctx.font = '12px MWFont,sans-serif'; ctx.fillStyle = '#9aa3b8'; ctx.fillText(q.n + '기 (' + Math.round(q.n / tot * 100) + '%)', x0 + w - 10, y); y += 32; });
     y += 2; sec('적 기지');
     if (!R.forts.length) kv('무너뜨린 곳', '없음'); R.forts.forEach(function (f) { kv(f[1], self._mmss(f[0]) + ' 파괴'); });
-    if (R.cards.length) { y += 4; sec('고른 카드 ' + R.cards.length + '장'); ctx.textAlign = 'left'; ctx.font = '12px sans-serif'; ctx.fillStyle = '#c9d1e3'; this._wrap(R.cards.join(' · '), w - 20).slice(0, 3).forEach(function (ln) { ctx.fillText(ln, x0 + 10, y); y += 16; }); y += 4; }
+    if (R.cards.length) { y += 4; sec('고른 카드 ' + R.cards.length + '장'); ctx.textAlign = 'left'; ctx.font = '12px MWFont,sans-serif'; ctx.fillStyle = '#c9d1e3'; this._wrap(R.cards.join(' · '), w - 20).slice(0, 3).forEach(function (ln) { ctx.fillText(ln, x0 + 10, y); y += 16; }); y += 4; }
     if (!win) { var by = Object.keys(R.by).map(function (n) { return [n, R.by[n]]; }).sort(function (a, b) { return b[1] - a[1]; }); if (by.length) { y += 4; sec('아군을 가장 많이 쓰러뜨린 적');
-      by.slice(0, 3).forEach(function (e) { kv(e[0], e[1] + '기 (' + Math.round(e[1] / Math.max(1, R.lost) * 100) + '%)'); }); ctx.textAlign = 'left'; ctx.font = '10px sans-serif'; ctx.fillStyle = '#7b8397'; ctx.fillText('마지막으로 친 적 기준의 추정입니다', x0 + 10, y); y += 14; } }
+      by.slice(0, 3).forEach(function (e) { kv(e[0], e[1] + '기 (' + Math.round(e[1] / Math.max(1, R.lost) * 100) + '%)'); }); ctx.textAlign = 'left'; ctx.font = '10px MWFont,sans-serif'; ctx.fillStyle = '#7b8397'; ctx.fillText('마지막으로 친 적 기준의 추정입니다', x0 + 10, y); y += 14; } }
     var bw = Math.min(170, W - 60); this.repBack = { x: Math.round((W - bw) / 2), y: H - 30 - 54, w: bw, h: 40 };
-    this._plate(this.repBack.x, this.repBack.y, bw, 40, 7, true); ctx.textAlign = 'center'; ctx.font = 'bold 15px sans-serif'; ctx.fillStyle = '#ffe9b0'; ctx.fillText('돌아가기', W / 2, this.repBack.y + 21); ctx.textAlign = 'left';
+    this._plate(this.repBack.x, this.repBack.y, bw, 40, 7, true); ctx.textAlign = 'center'; ctx.font = 'bold 15px MWFont,sans-serif'; ctx.fillStyle = '#ffe9b0'; ctx.fillText('돌아가기', W / 2, this.repBack.y + 21); ctx.textAlign = 'left';
   };
   /* 시작 화면 배경 그림: 어드밴스드 원본 _mshapedf.mwd 의 cre06.img(만든이들 화면의 붉은 악마, 800×600 RGB565)에서 악마가 선 오른쪽을 세로로 잘랐다(x 335~600, y 28~572 → sim/title-bg.jpg 265×544). 오기 전에는 예전처럼 전장 위에 어두운 덮개 */
   var titleBgImg = null;
@@ -3182,7 +3182,7 @@
       var tg = ctx.createLinearGradient(0, 0, 0, H); tg.addColorStop(0, 'rgba(5,4,6,.12)'); tg.addColorStop(0.3, 'rgba(5,4,6,.48)'); tg.addColorStop(0.72, 'rgba(5,4,6,.6)'); tg.addColorStop(1, 'rgba(5,4,6,.8)');
       ctx.fillStyle = tg; ctx.fillRect(0, 0, W, H);
     } else { ctx.fillStyle = 'rgba(5,7,12,.78)'; ctx.fillRect(0, 0, W, H); }
-    if (sc === 'title' && this.bgm.on && this.bgm.blocked) { ctx.save(); ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(255,233,176,' + (0.55 + 0.35 * Math.sin(Date.now() / 300)) + ')'; ctx.fillText('♪ 화면을 누르면 소리가 켜집니다', W / 2, 22); ctx.restore(); }
+    if (sc === 'title' && this.bgm.on && this.bgm.blocked) { ctx.save(); ctx.font = 'bold 11px MWFont,sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(255,233,176,' + (0.55 + 0.35 * Math.sin(Date.now() / 300)) + ')'; ctx.fillText('♪ 화면을 누르면 소리가 켜집니다', W / 2, 22); ctx.restore(); }
     var push = CONFIG.PUSH && this.st;
     if (this.reportOpen && push && (sc === 'win' || sc === 'lose')) { this._drawReport(); return; }
     var FAN = [['이 게임은 원작 「거울전쟁」에 대한 팬심으로 만든 비영리 팬 게임입니다.', 10, '#7b8397', 22], ['원작 자산의 저작권은 제작사 L&K Logic Korea에 있으며, 요청이 있으면 즉시 내리겠습니다.', 10, '#7b8397', 4]];   // 팬 게임 고지 (사용자 2026-11-12 확정 문구)
@@ -3204,7 +3204,7 @@
     else if (push) items = [['게임 오버', 28, '#ff7a6a', 0], ['스테이지 ' + (this.stageI + 1) + ' · ' + this.st.name + '에서 성이 무너졌습니다', 14, '#dfe6f5', 14], ['적 기지 ' + Math.ceil(Math.max(0, this.lairHp)) + ' / ' + this.lairMax + ' 남음', 12, '#9aa3b8', 6], ['플레이 시간 ' + this._mmss(this.rep.end) + '   ·   웨이브 ' + Math.min(this.wave + 1, CONFIG.WAVES.length), 13, '#ffe9b0', 6], ['@repbtn', 34, '', 14], ['@endbtns', 46, '', 10]];
     else items = [['게임 오버', 28, '#ff7a6a', 0], ['웨이브 ' + Math.min(this.wave + 1, CONFIG.WAVES.length) + ' 에서 기지가 무너졌습니다', 14, '#dfe6f5', 14], ['화면을 눌러 처음으로', 16, '#fff', 22]];
     var lines = [], total = 0, maxW = W - 28, self = this;
-    items.forEach(function (it) { ctx.font = (it[1] <= 10 ? '' : 'bold ') + it[1] + 'px sans-serif';
+    items.forEach(function (it) { ctx.font = (it[1] <= 10 ? '' : 'bold ') + it[1] + 'px MWFont,sans-serif';
       self._wrap(it[0], maxW).forEach(function (ln, k) { var gap = k ? 3 : it[3], lh = Math.round(it[1] * 1.25); lines.push([ln, it[1], it[2], gap, lh]); total += gap + lh; }); });
     var y = Math.max(8, Math.round((H - total) / 2));
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -3214,35 +3214,35 @@
         var keys = Object.keys(CONFIG.ENEMIES).sort(function (a, b) { return a === CONFIG.ENEMY_DEFAULT ? -1 : b === CONFIG.ENEMY_DEFAULT ? 1 : 0; }), bw = Math.min(150, Math.floor((W - 36) / keys.length)), bh = l[4], x0 = Math.round(W / 2 - (bw * keys.length + 12 * (keys.length - 1)) / 2), figs = self.assets.get('figs');
         self.enemyBtns = keys.map(function (k, i) { var E = CONFIG.ENEMIES[k], b = { key: k, x: x0 + i * (bw + 12), y: y, w: bw, h: bh }, t = self.types[E.fig];
           self._plate(b.x, b.y, b.w, b.h, 7, k === self.enemy);
-          ctx.font = 'bold 16px sans-serif'; var tw = ctx.measureText(E.name).width, cx = Math.round(b.x + (b.w - tw - 34) / 2);
+          ctx.font = 'bold 16px MWFont,sans-serif'; var tw = ctx.measureText(E.name).width, cx = Math.round(b.x + (b.w - tw - 34) / 2);
           if (t && figs) ctx.drawImage(figs, t.pid * 36, 0, 36, 43, cx, b.y + Math.round((bh - 34) / 2), 28, 34);
           ctx.textAlign = 'left'; ctx.fillStyle = '#ffe9b0'; ctx.fillText(E.name, cx + 34, b.y + bh / 2 + 1); ctx.textAlign = 'center';
           return b; });
         y += l[4]; return; }
       if (l[0] === '@repbtn') { var hasRk = !!self._rankShow, rbw = hasRk ? Math.min(150, Math.floor((W - 48) / 2)) : Math.min(190, W - 60), rx0 = hasRk ? Math.round(W / 2 - rbw - 6) : Math.round((W - rbw) / 2); self.repBtn = { x: rx0, y: y, w: rbw, h: l[4] };
-        self._plate(self.repBtn.x, self.repBtn.y, rbw, l[4], 7, false); ctx.font = 'bold 14px sans-serif'; ctx.fillStyle = '#ffd36e'; ctx.fillText('리포트 보기', rx0 + rbw / 2, y + l[4] / 2 + 1);
+        self._plate(self.repBtn.x, self.repBtn.y, rbw, l[4], 7, false); ctx.font = 'bold 14px MWFont,sans-serif'; ctx.fillStyle = '#ffd36e'; ctx.fillText('리포트 보기', rx0 + rbw / 2, y + l[4] / 2 + 1);
         self.rankBtn = null; if (hasRk) { self.rankBtn = { x: rx0 + rbw + 12, y: y, w: rbw, h: l[4] }; self._plate(self.rankBtn.x, y, rbw, l[4], 7, sc === 'win'); ctx.fillStyle = sc === 'win' ? '#ffe9b0' : '#ffd36e'; ctx.fillText(sc === 'win' ? '기록 올리기 · 순위' : '순위 보기', self.rankBtn.x + rbw / 2, y + l[4] / 2 + 1); }   // 순위 (defense-rank.js, 2026-11-18)
         y += l[4]; return; }
-      if (l[0] === '@rank') { self.rankBtn = null; if (self._rankShow) { var kw = Math.min(150, W - 60); self.rankBtn = { x: Math.round((W - kw) / 2), y: y, w: kw, h: l[4] }; self._plate(self.rankBtn.x, y, kw, l[4], 7, false); ctx.font = 'bold 13px sans-serif'; ctx.fillStyle = '#ffd36e'; ctx.fillText('순위 보기', W / 2, y + l[4] / 2 + 1); } y += l[4]; return; }
+      if (l[0] === '@rank') { self.rankBtn = null; if (self._rankShow) { var kw = Math.min(150, W - 60); self.rankBtn = { x: Math.round((W - kw) / 2), y: y, w: kw, h: l[4] }; self._plate(self.rankBtn.x, y, kw, l[4], 7, false); ctx.font = 'bold 13px MWFont,sans-serif'; ctx.fillStyle = '#ffd36e'; ctx.fillText('순위 보기', W / 2, y + l[4] / 2 + 1); } y += l[4]; return; }
       if (l[0] === '@endbtns') {   // 스테이지가 끝난 화면의 선택지: 이기면 [다음 스테이지] [처음 화면], 지면 [다시 도전] [처음 화면] (마지막 스테이지를 이기면 [처음 화면]만)
         var win = sc === 'win', defs = win ? (self._nextStage() ? [['next', '다음 스테이지 ▶'], ['title', '처음 화면']] : [['title', '처음 화면']]) : [['retry', '다시 도전'], ['title', '처음 화면']];
         var ebw = Math.min(150, Math.floor((W - 36 - 12 * (defs.length - 1)) / defs.length)), ex0 = Math.round(W / 2 - (ebw * defs.length + 12 * (defs.length - 1)) / 2);
         self.endBtns = defs.map(function (d, i) { var b = { act: d[0], x: ex0 + i * (ebw + 12), y: y, w: ebw, h: l[4] };
-          self._plate(b.x, b.y, b.w, b.h, 7, i === 0); ctx.font = 'bold 15px sans-serif'; ctx.fillStyle = i === 0 ? '#ffe9b0' : '#dfe6f5'; ctx.fillText(d[1], b.x + b.w / 2, b.y + b.h / 2 + 1); return b; });
+          self._plate(b.x, b.y, b.w, b.h, 7, i === 0); ctx.font = 'bold 15px MWFont,sans-serif'; ctx.fillStyle = i === 0 ? '#ffe9b0' : '#dfe6f5'; ctx.fillText(d[1], b.x + b.w / 2, b.y + b.h / 2 + 1); return b; });
         y += l[4]; return; }
       if (l[0] === '@stage') {   // 스테이지 버튼 (시작 화면): 세로로 쌓는다. 적 대표 유닛 그림 + 번호·이름 + 적 종족·난이도, 깬 스테이지는 "클리어"
         var SS = CONFIG.STAGES, sh = Math.floor((l[4] - (SS.length - 1) * 8) / SS.length), sw = Math.min(320, W - 36), sx = Math.round((W - sw) / 2), figs2 = self.assets.get('figs');
         self.stageBtns = SS.map(function (S, i) { var b = { i: i, x: sx, y: y + i * (sh + 8), w: sw, h: sh, soon: !!S.soon }, E = CONFIG.ENEMIES[S.enemy] || { name: S.enemyName, fig: S.fig }, t = self.types[E.fig];
           self._plate(b.x, b.y, b.w, b.h, 7, i === self.stageI && !S.soon); if (S.soon) ctx.globalAlpha = 0.45;
           if (t && figs2) ctx.drawImage(figs2, t.pid * 36, 0, 36, 43, b.x + 10, b.y + Math.round((sh - 34) / 2), 28, 34);
-          ctx.textAlign = 'left'; ctx.font = 'bold 15px sans-serif'; ctx.fillStyle = '#ffe9b0'; ctx.fillText((i + 1) + '. ' + S.name, b.x + 46, b.y + sh / 2 - 7);
-          ctx.font = '11px sans-serif'; ctx.fillStyle = '#9aa3b8'; ctx.fillText(E.name + ' · ' + S.note, b.x + 46, b.y + sh / 2 + 10);
+          ctx.textAlign = 'left'; ctx.font = 'bold 15px MWFont,sans-serif'; ctx.fillStyle = '#ffe9b0'; ctx.fillText((i + 1) + '. ' + S.name, b.x + 46, b.y + sh / 2 - 7);
+          ctx.font = '11px MWFont,sans-serif'; ctx.fillStyle = '#9aa3b8'; ctx.fillText(E.name + ' · ' + S.note, b.x + 46, b.y + sh / 2 + 10);
           ctx.globalAlpha = 1;
-          if (S.soon) { ctx.textAlign = 'right'; ctx.font = 'bold 12px sans-serif'; ctx.fillStyle = '#c9b48a'; ctx.fillText('개발 예정', b.x + b.w - 12, b.y + sh / 2); }
-          else if (self.cleared[i]) { ctx.textAlign = 'right'; ctx.font = 'bold 12px sans-serif'; ctx.fillStyle = '#8fe89a'; ctx.fillText('클리어', b.x + b.w - 12, b.y + sh / 2); }
+          if (S.soon) { ctx.textAlign = 'right'; ctx.font = 'bold 12px MWFont,sans-serif'; ctx.fillStyle = '#c9b48a'; ctx.fillText('개발 예정', b.x + b.w - 12, b.y + sh / 2); }
+          else if (self.cleared[i]) { ctx.textAlign = 'right'; ctx.font = 'bold 12px MWFont,sans-serif'; ctx.fillStyle = '#8fe89a'; ctx.fillText('클리어', b.x + b.w - 12, b.y + sh / 2); }
           ctx.textAlign = 'center'; return b; });
         y += l[4]; return; }
-      ctx.font = (l[1] <= 10 ? '' : 'bold ') + l[1] + 'px sans-serif'; ctx.fillStyle = l[2]; ctx.fillText(l[0], W / 2, y + l[4] / 2); y += l[4]; });
+      ctx.font = (l[1] <= 10 ? '' : 'bold ') + l[1] + 'px MWFont,sans-serif'; ctx.fillStyle = l[2]; ctx.fillText(l[0], W / 2, y + l[4] / 2); y += l[4]; });
     ctx.textAlign = 'left';
   };
   /* 글을 폭 w 안에 들어가게 띄어쓰기에서 나눈다 (지금 ctx.font 기준) */
@@ -3443,14 +3443,14 @@
   P._drawSkillInfo = function () {
     var g = this.sinfo; if (!g) return; var I = this.skillInfo(g); if (!I) return;
     var ctx = this.ctx, W = this.W, x = 8, w = W - 16, lh = 15, i;
-    ctx.font = '12px sans-serif'; var D = I.desc ? this._wrapAny(I.desc, w - 24) : [], h = 34 + D.length * 16 + I.lines.length * lh + 8, y = this.H - this.hudH - h - 8;
+    ctx.font = '12px MWFont,sans-serif'; var D = I.desc ? this._wrapAny(I.desc, w - 24) : [], h = 34 + D.length * 16 + I.lines.length * lh + 8, y = this.H - this.hudH - h - 8;
     this._plate(x, y, w, h, 6, false, 'dark');
     ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
-    ctx.font = 'bold 14px sans-serif'; ctx.fillStyle = '#ffe9b0'; ctx.fillText(I.name, x + 12, y + 17);
-    var nw = ctx.measureText(I.name).width; ctx.font = 'bold 12px sans-serif'; ctx.fillStyle = '#8fc7ff'; ctx.fillText('마나 ' + I.cost, x + 12 + nw + 8, y + 17.5);
-    ctx.textAlign = 'right'; ctx.font = '11px sans-serif'; ctx.fillStyle = '#ffd36e'; ctx.fillText(I.kind, x + w - 12, y + 17.5); ctx.textAlign = 'left';
-    ctx.font = '12px sans-serif'; ctx.fillStyle = '#ffffff'; for (i = 0; i < D.length; i++) ctx.fillText(D[i], x + 12, y + 38 + i * 16);
-    ctx.font = '11px sans-serif'; ctx.fillStyle = '#c9d1e3'; for (i = 0; i < I.lines.length; i++) ctx.fillText(this._fit(I.lines[i], w - 24), x + 12, y + 38 + D.length * 16 + 2 + i * lh);
+    ctx.font = 'bold 14px MWFont,sans-serif'; ctx.fillStyle = '#ffe9b0'; ctx.fillText(I.name, x + 12, y + 17);
+    var nw = ctx.measureText(I.name).width; ctx.font = 'bold 12px MWFont,sans-serif'; ctx.fillStyle = '#8fc7ff'; ctx.fillText('마나 ' + I.cost, x + 12 + nw + 8, y + 17.5);
+    ctx.textAlign = 'right'; ctx.font = '11px MWFont,sans-serif'; ctx.fillStyle = '#ffd36e'; ctx.fillText(I.kind, x + w - 12, y + 17.5); ctx.textAlign = 'left';
+    ctx.font = '12px MWFont,sans-serif'; ctx.fillStyle = '#ffffff'; for (i = 0; i < D.length; i++) ctx.fillText(D[i], x + 12, y + 38 + i * 16);
+    ctx.font = '11px MWFont,sans-serif'; ctx.fillStyle = '#c9d1e3'; for (i = 0; i < I.lines.length; i++) ctx.fillText(this._fit(I.lines[i], w - 24), x + 12, y + 38 + D.length * 16 + 2 + i * lh);
   };
   /* ───────── 유닛 정보 UI (2026-11-18 사용자 요청, README 254) ─────────
      전장에서 아군·영웅·적을 누르면 아래 패널 바로 위에 얇은 정보 띠(46px — 전장을 거의 가리지 않는다)가 뜬다: 초상화 얼굴 · 이름 · 레벨 · 체력 · 상태 아이콘(남은 초) · 스킬 아이콘.
@@ -3501,18 +3501,18 @@
     this._plate(x, y, b.w, b.h, 7, false, 'dark');
     this._uiPortrait(I.pid, x + 6, y + 5, 30, 36, true);
     ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
-    ctx.font = 'bold 13px sans-serif'; ctx.fillStyle = col; ctx.fillText(I.name, x + 44, y + 13, 84);
-    var nw = Math.min(84, ctx.measureText(I.name).width); ctx.font = '10px sans-serif'; ctx.fillStyle = '#9aa3b8'; ctx.fillText('Lv ' + I.lv, x + 48 + nw, y + 13);
+    ctx.font = 'bold 13px MWFont,sans-serif'; ctx.fillStyle = col; ctx.fillText(I.name, x + 44, y + 13, 84);
+    var nw = Math.min(84, ctx.measureText(I.name).width); ctx.font = '10px MWFont,sans-serif'; ctx.fillStyle = '#9aa3b8'; ctx.fillText('Lv ' + I.lv, x + 48 + nw, y + 13);
     this._uiBar(x + 44, y + 24, 112, 8, I.hp / I.max, I.foe ? '#f74d31' : '#31f352');
-    ctx.font = '9px sans-serif'; ctx.fillStyle = '#9aa3b8'; ctx.fillText(I.hp + ' / ' + I.max, x + 44, y + 39);
+    ctx.font = '9px MWFont,sans-serif'; ctx.fillStyle = '#9aa3b8'; ctx.fillText(I.hp + ' / ' + I.max, x + 44, y + 39);
     var sx = x + 164, ns = Math.min(3, I.st.length);
-    for (i = 0; i < ns; i++) { var e = I.st[i]; this._uiIcon(e, sx + i * 19, y + 5, 18); if (e.left) { ctx.font = '9px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = e.bad ? '#ff9a8a' : '#8fe89a'; ctx.fillText(e.left + '초', sx + i * 19 + 9, y + 33); ctx.textAlign = 'left'; } }
-    if (I.st.length > ns) { ctx.font = '9px sans-serif'; ctx.fillStyle = '#9aa3b8'; ctx.fillText('+' + (I.st.length - ns), sx + ns * 19, y + 14); }
+    for (i = 0; i < ns; i++) { var e = I.st[i]; this._uiIcon(e, sx + i * 19, y + 5, 18); if (e.left) { ctx.font = '9px MWFont,sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = e.bad ? '#ff9a8a' : '#8fe89a'; ctx.fillText(e.left + '초', sx + i * 19 + 9, y + 33); ctx.textAlign = 'left'; } }
+    if (I.st.length > ns) { ctx.font = '9px MWFont,sans-serif'; ctx.fillStyle = '#9aa3b8'; ctx.fillText('+' + (I.st.length - ns), sx + ns * 19, y + 14); }
     ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.fillRect(x + 224, y + 6, 1, b.h - 12);
     var kx = x + 230, nk = Math.min(3, I.sk.length);
-    for (i = 0; i < nk; i++) { var q = I.sk[i]; this._uiIcon(q, kx + i * 28, y + 4, 26); ctx.font = '9px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = q.passive ? '#c9b48a' : '#7fd6ff'; ctx.fillText(q.passive ? '자동' : String(q.cost), kx + i * 28 + 13, y + 39); ctx.textAlign = 'left'; }
-    if (I.sk.length > nk) { ctx.font = '9px sans-serif'; ctx.fillStyle = '#9aa3b8'; ctx.fillText('+' + (I.sk.length - nk), kx + nk * 28, y + 14); }
-    ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'right'; ctx.fillStyle = '#ffd36e'; ctx.fillText('자세히 ▸', x + b.w - 8, y + b.h / 2); ctx.textAlign = 'left';
+    for (i = 0; i < nk; i++) { var q = I.sk[i]; this._uiIcon(q, kx + i * 28, y + 4, 26); ctx.font = '9px MWFont,sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = q.passive ? '#c9b48a' : '#7fd6ff'; ctx.fillText(q.passive ? '자동' : String(q.cost), kx + i * 28 + 13, y + 39); ctx.textAlign = 'left'; }
+    if (I.sk.length > nk) { ctx.font = '9px MWFont,sans-serif'; ctx.fillStyle = '#9aa3b8'; ctx.fillText('+' + (I.sk.length - nk), kx + nk * 28, y + 14); }
+    ctx.font = 'bold 11px MWFont,sans-serif'; ctx.textAlign = 'right'; ctx.fillStyle = '#ffd36e'; ctx.fillText('자세히 ▸', x + b.w - 8, y + b.h / 2); ctx.textAlign = 'left';
   };
   /* 글을 폭 w 안에서 최대 n 줄로 자른다 (마지막 줄이 넘치면 …) */
   P._uiWrap = function (txt, w, n) { var ctx = this.ctx, out = [], cur = '', i; for (i = 0; i < txt.length; i++) { var c = txt[i]; if (ctx.measureText(cur + c).width > w) { if (out.length === n - 1) { while (cur.length && ctx.measureText(cur + '…').width > w) cur = cur.slice(0, -1); out.push(cur + '…'); return out; } out.push(cur); cur = c === ' ' ? '' : c; } else cur += c; } if (cur) out.push(cur); return out; };
@@ -3527,24 +3527,24 @@
     this._plate(x, y, w, h, 8, false);
     this._uiPortrait(I.pid, x + 14, y + 16, 90, 120, false);
     ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
-    ctx.font = 'bold 19px sans-serif'; ctx.fillStyle = col; ctx.fillText(I.name, x + 116, y + 28, w - 130);
-    ctx.font = '12px sans-serif'; ctx.fillStyle = GR; ctx.fillText((I.foe ? '적 · ' : '') + (I.job ? I.job + ' · ' : '') + (I.hero ? '영웅 · ' : '') + 'Lv ' + I.lv, x + 116, y + 50);
+    ctx.font = 'bold 19px MWFont,sans-serif'; ctx.fillStyle = col; ctx.fillText(I.name, x + 116, y + 28, w - 130);
+    ctx.font = '12px MWFont,sans-serif'; ctx.fillStyle = GR; ctx.fillText((I.foe ? '적 · ' : '') + (I.job ? I.job + ' · ' : '') + (I.hero ? '영웅 · ' : '') + 'Lv ' + I.lv, x + 116, y + 50);
     this._uiBar(x + 116, y + 62, w - 132, 12, I.hp / I.max, I.foe ? '#f74d31' : '#31f352');
-    ctx.font = 'bold 12px sans-serif'; ctx.fillStyle = WH; ctx.fillText(I.hp + ' / ' + I.max, x + 116, y + 86);
-    ctx.font = '12px sans-serif'; ctx.fillText('공격 ' + I.atk + ' · 방어 ' + I.def, x + 116 + ctx.measureText(I.hp + ' / ' + I.max + '   ').width + 6, y + 86);
-    ctx.font = '11px sans-serif'; ctx.fillStyle = GR; I.lines.slice(0, 3).forEach(function (l, i) { self._uiWrap(l, w - 132, 1).forEach(function (t2) { ctx.fillText(t2, x + 116, y + 105 + i * 15); }); });
+    ctx.font = 'bold 12px MWFont,sans-serif'; ctx.fillStyle = WH; ctx.fillText(I.hp + ' / ' + I.max, x + 116, y + 86);
+    ctx.font = '12px MWFont,sans-serif'; ctx.fillText('공격 ' + I.atk + ' · 방어 ' + I.def, x + 116 + ctx.measureText(I.hp + ' / ' + I.max + '   ').width + 6, y + 86);
+    ctx.font = '11px MWFont,sans-serif'; ctx.fillStyle = GR; I.lines.slice(0, 3).forEach(function (l, i) { self._uiWrap(l, w - 132, 1).forEach(function (t2) { ctx.fillText(t2, x + 116, y + 105 + i * 15); }); });
     var yy = y + head + 6;
-    var sec = function (s) { yy += 6; ctx.font = 'bold 12px sans-serif'; ctx.fillStyle = '#ffd36e'; ctx.textAlign = 'left'; ctx.fillText(s, x + 16, yy); ctx.fillStyle = 'rgba(255,211,110,.25)'; ctx.fillRect(x + 16, yy + 10, w - 32, 1); yy += 24; };
+    var sec = function (s) { yy += 6; ctx.font = 'bold 12px MWFont,sans-serif'; ctx.fillStyle = '#ffd36e'; ctx.textAlign = 'left'; ctx.fillText(s, x + 16, yy); ctx.fillStyle = 'rgba(255,211,110,.25)'; ctx.fillRect(x + 16, yy + 10, w - 32, 1); yy += 24; };
     var row = function (e, name, sub, right, c1, c2) { self._uiIcon(e, x + 18, yy - 2, Math.min(30, rh - 8));
-      ctx.textAlign = 'left'; ctx.font = 'bold 13px sans-serif'; ctx.fillStyle = c1 || WH; ctx.fillText(name, x + 56, yy + 6);
-      if (right) { ctx.textAlign = 'right'; ctx.font = 'bold 11px sans-serif'; ctx.fillStyle = c2 || '#7fd6ff'; ctx.fillText(right, x + w - 18, yy + 6); ctx.textAlign = 'left'; }
-      ctx.font = '11px sans-serif'; ctx.fillStyle = GR; self._uiWrap(sub || '', w - 74, two ? 2 : 1).forEach(function (t2, i) { ctx.fillText(t2, x + 56, yy + 22 + i * 13); });
+      ctx.textAlign = 'left'; ctx.font = 'bold 13px MWFont,sans-serif'; ctx.fillStyle = c1 || WH; ctx.fillText(name, x + 56, yy + 6);
+      if (right) { ctx.textAlign = 'right'; ctx.font = 'bold 11px MWFont,sans-serif'; ctx.fillStyle = c2 || '#7fd6ff'; ctx.fillText(right, x + w - 18, yy + 6); ctx.textAlign = 'left'; }
+      ctx.font = '11px MWFont,sans-serif'; ctx.fillStyle = GR; self._uiWrap(sub || '', w - 74, two ? 2 : 1).forEach(function (t2, i) { ctx.fillText(t2, x + 56, yy + 22 + i * 13); });
       yy += rh; };
     if (I.st.length) { sec('상태'); I.st.forEach(function (e) { row(e, e.name, e.eff, e.left ? e.left + '초 남음' : '', e.bad ? '#ff9a8a' : '#8fe89a', e.bad ? '#ff9a8a' : '#8fe89a'); }); }
     if (pas.length) { sec(I.foe ? '스킬 (적이 알아서 씀)' : '패시브 (알아서 씀)'); pas.forEach(function (q) { row(q, q.name, q.desc, q.kind || '', WH, '#c9b48a'); }); }
     if (act.length) { sec('액티브 (스킬 칸을 눌러 씀)'); act.forEach(function (q) { row(q, q.name, q.desc, '마나 ' + q.cost + (q.cd ? ' · 대기 ' + q.cd + '초' : ''), WH, '#7fd6ff'); }); }
-    if (!rows) { ctx.font = '12px sans-serif'; ctx.fillStyle = GR; ctx.textAlign = 'center'; ctx.fillText('걸린 상태도, 가진 스킬도 없습니다', W / 2, yy + 4); }
-    ctx.font = 'bold 12px sans-serif'; ctx.fillStyle = '#ffd36e'; ctx.textAlign = 'center'; ctx.fillText('아무 곳이나 누르면 닫힙니다', W / 2, y + h - 16); ctx.textAlign = 'left';
+    if (!rows) { ctx.font = '12px MWFont,sans-serif'; ctx.fillStyle = GR; ctx.textAlign = 'center'; ctx.fillText('걸린 상태도, 가진 스킬도 없습니다', W / 2, yy + 4); }
+    ctx.font = 'bold 12px MWFont,sans-serif'; ctx.fillStyle = '#ffd36e'; ctx.textAlign = 'center'; ctx.fillText('아무 곳이나 누르면 닫힙니다', W / 2, y + h - 16); ctx.textAlign = 'left';
   };
   P._drawInfo = function () {
     var r = this.info; if (!r) return;
@@ -3552,11 +3552,11 @@
     this._plate(x, y, w, h, 6, false, 'dark');
     ctx.drawImage(this.assets.get('figs'), r.t.pid * 36, 0, 36, 43, x + 10, y + 9, 36, 43);
     ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
-    ctx.font = 'bold 14px sans-serif'; ctx.fillStyle = '#ffe9b0'; ctx.fillText(I.name, x + 54, y + 16);
-    var nw = ctx.measureText(I.name).width; ctx.font = 'bold 12px sans-serif'; ctx.fillStyle = '#8fc7ff'; ctx.fillText('마나 ' + I.cost, x + 54 + nw + 8, y + 16.5);
-    ctx.textAlign = 'right'; ctx.font = '10px sans-serif'; ctx.fillStyle = '#9aa3b8'; ctx.fillText(I.stat, x + w - 10, y + 16.5); ctx.textAlign = 'left';
-    ctx.font = '12px sans-serif'; ctx.fillStyle = '#ffffff'; ctx.fillText(this._fit(I.desc, w - 64), x + 54, y + 35);
-    ctx.font = '11px sans-serif';
+    ctx.font = 'bold 14px MWFont,sans-serif'; ctx.fillStyle = '#ffe9b0'; ctx.fillText(I.name, x + 54, y + 16);
+    var nw = ctx.measureText(I.name).width; ctx.font = 'bold 12px MWFont,sans-serif'; ctx.fillStyle = '#8fc7ff'; ctx.fillText('마나 ' + I.cost, x + 54 + nw + 8, y + 16.5);
+    ctx.textAlign = 'right'; ctx.font = '10px MWFont,sans-serif'; ctx.fillStyle = '#9aa3b8'; ctx.fillText(I.stat, x + w - 10, y + 16.5); ctx.textAlign = 'left';
+    ctx.font = '12px MWFont,sans-serif'; ctx.fillStyle = '#ffffff'; ctx.fillText(this._fit(I.desc, w - 64), x + 54, y + 35);
+    ctx.font = '11px MWFont,sans-serif';
     for (i = 0; i < I.lines.length; i++) { ctx.fillStyle = /^강함/.test(I.lines[i]) ? '#8fe89a' : /^약함|공중 공격 불가/.test(I.lines[i]) ? '#ffb08a' : '#c9d1e3'; ctx.fillText(this._fit(I.lines[i], w - 24), x + 12, y + 58 + i * lh); }
   };
 
@@ -3568,12 +3568,12 @@
     var ctx = this.ctx, W = this.W, H = this.H, rows = this._menuRows(), pw = Math.min(250, W - 40), rh = 44, ph = 52 + rows.length * (rh + 8) + 6, px = Math.round((W - pw) / 2), py = Math.round(Math.max(60, (H - ph) / 2 - 40));
     ctx.fillStyle = 'rgba(4,6,10,.72)'; ctx.fillRect(0, 0, W, H);
     this._plate(px, py, pw, ph, 8, false);
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = 'bold 16px sans-serif'; ctx.fillStyle = '#ffe9b0'; ctx.fillText('설정', W / 2, py + 26);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = 'bold 16px MWFont,sans-serif'; ctx.fillStyle = '#ffe9b0'; ctx.fillText('설정', W / 2, py + 26);
     this.menuBox = { x: px, y: py, w: pw, h: ph }; this.menuRowBoxes = [];
     for (var i = 0; i < rows.length; i++) {
       var b = { x: px + 14, y: py + 52 + i * (rh + 8), w: pw - 28, h: rh, act: rows[i][0] }, warn = b.act === 'title' || b.act === 'retry'; this.menuRowBoxes.push(b);
       ctx.fillStyle = warn ? 'rgba(122,40,34,.55)' : 'rgba(0,0,0,.5)'; ctx.fillRect(b.x, b.y, b.w, b.h); ctx.strokeStyle = warn ? '#ff9a8a' : '#c9b27a'; ctx.lineWidth = 1; ctx.strokeRect(b.x + 0.5, b.y + 0.5, b.w - 1, b.h - 1);
-      ctx.font = 'bold 15px sans-serif'; ctx.fillStyle = warn ? '#ffc4b8' : '#ffd36e'; ctx.fillText(rows[i][1], b.x + b.w / 2, b.y + b.h / 2);
+      ctx.font = 'bold 15px MWFont,sans-serif'; ctx.fillStyle = warn ? '#ffc4b8' : '#ffd36e'; ctx.fillText(rows[i][1], b.x + b.w / 2, b.y + b.h / 2);
     }
     ctx.textAlign = 'left';
   };
@@ -3591,13 +3591,13 @@
     var ctx = this.ctx, W = this.W, H = this.H, figs = this.assets.get('figs'), self = this, x0 = 8, w = W - 16, y0 = 44, foot = 78, h = H - y0 - 12, rh = Math.floor((h - 40 - foot) / 2), nw = Math.floor((w - 24 - 40) / 2), nh = Math.floor((rh - 44) / 2), r, k, AF = this._aff(), AFF_RINGS = AF.rings;
     ctx.fillStyle = 'rgba(4,6,10,.72)'; ctx.fillRect(0, 0, W, H);
     this._plate(x0, y0, w, h, 8, false);
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = 'bold 15px sans-serif'; ctx.fillStyle = '#ffe9b0'; ctx.fillText('유닛 상성 (적: ' + CONFIG.ENEMIES[this.enemy].name + ') — 화살표 방향으로 강합니다', W / 2, y0 + 20);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = 'bold 15px MWFont,sans-serif'; ctx.fillStyle = '#ffe9b0'; ctx.fillText('유닛 상성 (적: ' + CONFIG.ENEMIES[this.enemy].name + ') — 화살표 방향으로 강합니다', W / 2, y0 + 20);
     var node = function (q, nx, ny) {
       ctx.fillStyle = q.ally ? 'rgba(40,110,60,.35)' : 'rgba(140,40,34,.35)'; ctx.fillRect(nx, ny, nw, nh); ctx.strokeStyle = q.ally ? '#58e86a' : '#ff7a6a'; ctx.lineWidth = 1; ctx.strokeRect(nx + 0.5, ny + 0.5, nw - 1, nh - 1);
       var t = self.types[q.fig]; ctx.drawImage(figs, (t ? t.pid : q.fig) * 36, 0, 36, 43, nx + 6, ny + 6, 30, 36);
-      ctx.textAlign = 'left'; ctx.font = 'bold 13px sans-serif'; ctx.fillStyle = q.ally ? '#8fe89a' : '#ff9a8a'; ctx.fillText(q.n, nx + 42, ny + 16);
-      ctx.font = '10px sans-serif'; ctx.fillStyle = '#9aa3b8'; ctx.fillText(q.ally ? '아군' : '적', nx + 42, ny + 32);
-      ctx.font = '10px sans-serif'; ctx.fillStyle = '#dfe6f5'; var L = self._wrapAny(q.m, nw - 12); for (var i = 0; i < L.length && i < 3; i++) ctx.fillText(L[i], nx + 6, ny + 52 + i * 13);
+      ctx.textAlign = 'left'; ctx.font = 'bold 13px MWFont,sans-serif'; ctx.fillStyle = q.ally ? '#8fe89a' : '#ff9a8a'; ctx.fillText(q.n, nx + 42, ny + 16);
+      ctx.font = '10px MWFont,sans-serif'; ctx.fillStyle = '#9aa3b8'; ctx.fillText(q.ally ? '아군' : '적', nx + 42, ny + 32);
+      ctx.font = '10px MWFont,sans-serif'; ctx.fillStyle = '#dfe6f5'; var L = self._wrapAny(q.m, nw - 12); for (var i = 0; i < L.length && i < 3; i++) ctx.fillText(L[i], nx + 6, ny + 52 + i * 13);
     };
     var arrow = function (ax, ay, bx, by) { var a = Math.atan2(by - ay, bx - ax); ctx.strokeStyle = '#ffd36e'; ctx.fillStyle = '#ffd36e'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx - Math.cos(a) * 6, by - Math.sin(a) * 6); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx - Math.cos(a - 0.5) * 11, by - Math.sin(a - 0.5) * 11); ctx.lineTo(bx - Math.cos(a + 0.5) * 11, by - Math.sin(a + 0.5) * 11); ctx.closePath(); ctx.fill(); };
@@ -3606,9 +3606,9 @@
       node(R[0], lx, ty); node(R[1], rx, ty); node(R[2], rx, by); node(R[3], lx, by);
       arrow(lx + nw + 4, ty + nh / 2, rx - 4, ty + nh / 2); arrow(rx + nw / 2, ty + nh + 4, rx + nw / 2, by - 4); arrow(rx - 4, by + nh / 2, lx + nw + 4, by + nh / 2); if (!(AF.open && AF.open[r])) arrow(lx + nw / 2, by - 4, lx + nw / 2, ty + nh + 4);   // open = 사슬(마지막 묶음은 처음 묶음에 강하지 않다)
       if (r === 0) { ctx.strokeStyle = 'rgba(255,233,176,.18)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x0 + 16, ry + rh - 4.5); ctx.lineTo(x0 + w - 16, ry + rh - 4.5); ctx.stroke(); } }
-    var fy = y0 + h - foot + 4; ctx.textAlign = 'center'; ctx.font = '11px sans-serif'; ctx.fillStyle = '#c9d1e3';
+    var fy = y0 + h - foot + 4; ctx.textAlign = 'center'; ctx.font = '11px MWFont,sans-serif'; ctx.fillStyle = '#c9d1e3';
     AF.foot.forEach(function (t, i) { ctx.fillText(self._fit(t, w - 20), W / 2, fy + 8 + i * 16); });
-    ctx.font = 'bold 12px sans-serif'; ctx.fillStyle = '#ffd36e'; ctx.fillText('아무 곳이나 누르면 닫힙니다', W / 2, y0 + h - 14);
+    ctx.font = 'bold 12px MWFont,sans-serif'; ctx.fillStyle = '#ffd36e'; ctx.fillText('아무 곳이나 누르면 닫힙니다', W / 2, y0 + h - 14);
     ctx.textAlign = 'left';
   };
 
@@ -3691,7 +3691,7 @@
     var bh = Math.round(W * 188 / 560), by = Math.round(H * 0.45 - bh / 2);   // 눈 띠·막대 자리는 render/assets.js drawLoadingOrig 와 같다
     var sy = by + bh + Math.min(70, Math.round((H - by - bh) * 0.3)) + 18 + 74;   // 막대 아래 (MB·효과음 줄 다음)
     ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.font = 'bold 18px sans-serif'; ctx.fillStyle = '#000'; ctx.fillText('화면을 눌러 시작', W / 2 + 1, sy + 1); ctx.fillStyle = 'rgba(255,233,176,' + (0.6 + 0.4 * pulse) + ')'; ctx.fillText('화면을 눌러 시작', W / 2, sy);
+    ctx.font = 'bold 18px MWFont,sans-serif'; ctx.fillStyle = '#000'; ctx.fillText('화면을 눌러 시작', W / 2 + 1, sy + 1); ctx.fillStyle = 'rgba(255,233,176,' + (0.6 + 0.4 * pulse) + ')'; ctx.fillText('화면을 눌러 시작', W / 2, sy);
     ctx.restore();
   };
   /* 음악 끄고 켜기 단추 (2026-12-03 사용자 요청: "로딩 후에 나오는 음악을 인게임 페이지 제외하고 끄고 켜는 버튼을 조그맣고 잘 안 보이게 우측 상단에") — 모드·진영·스테이지·캐릭터 고르는 화면에서만 보인다.

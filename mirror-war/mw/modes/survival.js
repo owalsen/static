@@ -208,8 +208,8 @@
     var bg = ctx.createLinearGradient(0, cy - 56, 0, cy + 56); bg.addColorStop(0, 'rgba(0,0,0,0)'); bg.addColorStop(0.5, 'rgba(0,0,0,.66)'); bg.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = bg; ctx.fillRect(0, cy - 56, W, 112);
     var lw = W * Math.min(1, a / 0.25); ctx.fillStyle = 'rgba(' + K.rgb + ',.85)'; ctx.fillRect((W - lw) / 2, cy - 36, lw, 2); ctx.fillRect((W - lw) / 2, cy + 36, lw, 2);
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.translate(W / 2, cy - (F.tip ? 13 : 0)); ctx.scale(sc, sc);
-    ctx.font = 'bold 30px sans-serif'; ctx.lineWidth = 4; ctx.strokeStyle = '#000'; var ttl = '웨이브 ' + F.n + (F.name ? ' · ' + F.name : ''); ctx.font = 'bold ' + (F.name ? 24 : 30) + 'px sans-serif'; ctx.strokeText(ttl, 0, 0); ctx.fillStyle = K.col; ctx.fillText(ttl, 0, 0);
-    if (F.tip) { ctx.font = 'bold 14px sans-serif'; ctx.lineWidth = 3; ctx.strokeText(F.tip, 0, 27); ctx.fillStyle = '#fff'; ctx.fillText(F.tip, 0, 27); }
+    ctx.font = 'bold 30px MWFont,sans-serif'; ctx.lineWidth = 4; ctx.strokeStyle = '#000'; var ttl = '웨이브 ' + F.n + (F.name ? ' · ' + F.name : ''); ctx.font = 'bold ' + (F.name ? 24 : 30) + 'px MWFont,sans-serif'; ctx.strokeText(ttl, 0, 0); ctx.fillStyle = K.col; ctx.fillText(ttl, 0, 0);
+    if (F.tip) { ctx.font = 'bold 14px MWFont,sans-serif'; ctx.lineWidth = 3; ctx.strokeText(F.tip, 0, 27); ctx.fillStyle = '#fff'; ctx.fillText(F.tip, 0, 27); }
     ctx.restore(); };
   P._paceName = function () { var v = this._pace('rate'); return this._rage() ? '' : v >= 1.1 ? '적의 맹공' : v <= 0.8 ? '숨 고르기' : ''; };
   P._foeLv = function () { return 1 + (this.lv - 1) * this.scaleK; };   // 적 레벨 (레벨 스케일링)
@@ -493,7 +493,7 @@
     var D = this.D, ctx = D.ctx, W = D.W, H = D.H, Z = CFG.ZOOM, i;
     ctx.setTransform(D.rs, 0, 0, D.rs, 0, 0); ctx.imageSmoothingEnabled = !!D.look || Z !== 1; if (ctx.imageSmoothingEnabled) ctx.imageSmoothingQuality = 'high';
     ctx.fillStyle = '#0b0d12'; ctx.fillRect(0, 0, W, H);
-    if (!this.ready()) { ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = 'bold 15px sans-serif'; ctx.fillStyle = '#ffe9b0'; ctx.fillText('서바이벌 준비 중…', W / 2, H / 2); ctx.textAlign = 'left'; return; }
+    if (!this.ready()) { ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = 'bold 15px MWFont,sans-serif'; ctx.fillStyle = '#ffe9b0'; ctx.fillText('서바이벌 준비 중…', W / 2, H / 2); ctx.textAlign = 'left'; return; }
     var hx = W / 2, hy = Math.round(H * CFG.HERO_Y), vw = W / Z, vh = H / Z;          // 화면에서 도둑이 서는 자리, 전장 좌표로 본 화면 크기
     var ox = Math.round(this.cam.x - hx / Z), oy = Math.round(this.cam.y - hy / Z);   // 화면 왼쪽 위 = 전장의 어디
     if (D.time < (this.shakeUntil || 0)) { var shk = (this.shakeUntil - D.time) / this.shakeLen * this.shakeAmp; ox += Math.round(Math.sin(D.time * 95) * shk); oy += Math.round(Math.cos(D.time * 81) * shk); }   /* 화면 흔들림 (천지파열무의 마지막 폭발) */
@@ -568,7 +568,7 @@
     ctx.globalAlpha = 1;
     for (i = 0; i < this.effects.length; i++) { var e = this.effects[i]; if (e.sc) { ctx.save(); ctx.translate(e.x, e.y); ctx.scale(e.sc, e.sc); ctx.globalAlpha = e.al || 1; D._fxFrame(e.f[Math.floor((D.time - e.t0) * 15)], 0, 0, e.add); ctx.restore(); } else D._fxFrame(e.f[Math.floor((D.time - e.t0) * 15)], e.x, e.y, e.add); }   /* sc·al = 작게·옅게 (마법 포격의 폭발 — 여럿이 겹쳐도 전장을 덮지 않게) */
     this._drawNums();
-    ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = 'bold 14px MWFont,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     for (i = 0; i < this.texts.length; i++) { var tx = this.texts[i], tk = (D.time - tx.t0) / (tx.life || 0.7); ctx.globalAlpha = 1 - tk * tk; ctx.lineWidth = 3; ctx.strokeStyle = '#000'; ctx.strokeText(tx.s, tx.x, tx.y - tk * 20); ctx.fillStyle = tx.col || '#ffd23e'; ctx.fillText(tx.s, tx.x, tx.y - tk * 20); }
     ctx.textAlign = 'left'; ctx.globalAlpha = 1;
     if (h.state !== 'dead') D._drawHpBar(h, Math.round(h.x), Math.round(h.y));   /* 492번(사용자 "투사체들이 많으면 내 체력이 안 보임 — 체력이 제일 우선으로 보이게"): 주인공 체력 줄을 탄·이펙트·숫자를 다 그린 뒤 맨 위에 한 번 더 */
@@ -578,7 +578,7 @@
     var ht = 1 - (D.time - this.hurtT) / CFG.HURT.flash, low = h.hp > 0 && h.hp <= h.maxHp * 0.3 ? 0.35 + 0.15 * Math.sin(D.time * 6) : 0, va = Math.max(ht > 0 ? ht * 0.75 : 0, low);
     if (va > 0) { var vg = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.42, W / 2, H / 2, Math.max(W, H) * 0.72); vg.addColorStop(0, 'rgba(200,20,10,0)'); vg.addColorStop(1, 'rgba(200,20,10,' + va.toFixed(3) + ')'); ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H); }
     var bf = 1 - (D.time - this.flashT) / 0.3; if (bf > 0) { ctx.fillStyle = 'rgba(255,245,220,' + (0.55 * bf).toFixed(3) + ')'; ctx.fillRect(0, 0, W, H); }   // 폭탄: 화면이 번쩍
-    if (this.aim2 && !this.over && !this.cards) { var AD = this.D, ac = AD.ctx; ac.fillStyle = 'rgba(4,6,12,.5)'; ac.fillRect(0, 0, AD.W, AD.H); ac.font = 'bold 12px sans-serif'; ac.textAlign = 'center'; ac.textBaseline = 'middle'; ac.lineWidth = 3; ac.strokeStyle = 'rgba(0,0,0,.8)'; ac.strokeText('투룡 — 방향을 누르고, 떼면 발사', AD.W / 2, AD.H * 0.2); ac.fillStyle = '#ffb27a'; ac.fillText('투룡 — 방향을 누르고, 떼면 발사', AD.W / 2, AD.H * 0.2); this._drawAim(); ac.textAlign = 'left'; }   /* 투룡 조준 중: 전장을 어둡게 (371번, 사용자 "첫 번째 클릭 시 딤드 처리되고 적들과 투사체 멈춤. 방향을 찍어야 다시 풀림") */
+    if (this.aim2 && !this.over && !this.cards) { var AD = this.D, ac = AD.ctx; ac.fillStyle = 'rgba(4,6,12,.5)'; ac.fillRect(0, 0, AD.W, AD.H); ac.font = 'bold 12px MWFont,sans-serif'; ac.textAlign = 'center'; ac.textBaseline = 'middle'; ac.lineWidth = 3; ac.strokeStyle = 'rgba(0,0,0,.8)'; ac.strokeText('투룡 — 방향을 누르고, 떼면 발사', AD.W / 2, AD.H * 0.2); ac.fillStyle = '#ffb27a'; ac.fillText('투룡 — 방향을 누르고, 떼면 발사', AD.W / 2, AD.H * 0.2); this._drawAim(); ac.textAlign = 'left'; }   /* 투룡 조준 중: 전장을 어둡게 (371번, 사용자 "첫 번째 클릭 시 딤드 처리되고 적들과 투사체 멈춤. 방향을 찍어야 다시 풀림") */
     this._drawStick(); this._drawHud();
     if (this.hide && !this.over) this._drawHide();
     if (this.over) this._drawOver();
@@ -589,7 +589,7 @@
     if (this.charPick) this._drawChars(); else if (this.invite) this._drawInvite(); else if (this.guide) this._drawGuide();
     if (this.padH > 0 && !this.over) this._drawPad();
     if (this.bossAsk && !this.over) this._drawBossAsk();
-    if (this.menu) this._drawMenu();
+    if (this.menu) { if (this.dex) this._drawDex(); else this._drawMenu(); }
   };
   /* 천지파열무의 '칼을 꽂은 자세' (331번, 2026-11-20 사용자가 시안 A·B·C 중 "원래 C 안으로"): 마법전사의 앞쪽 대각선 방향 공격 프레임 1(칼을 정면에 곧게 든 자세)에서
      든 칼날과 코등이를 지우고, 손 아래에 코등이 → 뒤집은 칼날(발밑 아래는 잘라 땅에 박힌 것처럼)을 붙이고, 손 위로 자루를 올린다. 원작 시트의 픽셀을 옮긴 것이라 색·질감이 그대로다.
@@ -672,16 +672,29 @@
     try { var im = x.getImageData(0, 0, w, h), d = im.data, i, v, k; for (i = 0; i < d.length; i += 4) { if (!d[i + 3]) continue; v = Math.max(d[i], d[i + 1], d[i + 2]); k = PAS_W * Math.min(1, v / 200); d[i] += (v - d[i]) * k + (255 - v) * k * 0.5; d[i + 1] += (v - d[i + 1]) * k + (255 - v) * k * 0.5; d[i + 2] += (v - d[i + 2]) * k + (255 - v) * k * 0.5; } x.putImageData(im, 0, 0); }
     catch (e) { x.globalCompositeOperation = 'source-atop'; x.fillStyle = 'rgba(255,255,255,' + PAS_W * 0.7 + ')'; x.fillRect(0, 0, w, h); x.globalCompositeOperation = 'source-over'; } }
   function isPas(s) { return !!(s && (s.tree === 'pas' || s.pasv)); }
-  var artCv = null;
   function artOf(s, ev) { return s ? ((ev && s.evo && s.evo.art) || s.art || null) : null; }   /* ev = 전직해 이름이 바뀐 스킬(evo) — 그림도 따로 둘 수 있다 (검기 확장) */
-  function skArt(s, ctx, x, y, w, h, ev) {   /* 캔버스 그림(art)도 패시브면 초록으로: 작은 보조 캔버스에 그려 물들인 뒤 옮긴다 */
-    var AF = artOf(s, ev); s = { art: AF, tree: s.tree, pasv: s.pasv };
-    if (!isPas(s)) { s.art(ctx, x, y, w, h); return; }
-    try { var K = 3, c = artCv || (artCv = document.createElement('canvas')), cw = Math.ceil(w * K), ch = Math.ceil(h * K); if (c.width !== cw || c.height !== ch) { c.width = cw; c.height = ch; } var cx = c.getContext('2d');
-      cx.setTransform(1, 0, 0, 1, 0, 0); cx.globalCompositeOperation = 'source-over'; cx.clearRect(0, 0, cw, ch); cx.setTransform(K, 0, 0, K, 0, 0); s.art(cx, 0, 0, w, h);
-      cx.setTransform(1, 0, 0, 1, 0, 0); cx.globalAlpha = 1; whiten(cx, cw, ch);
-      ctx.drawImage(c, 0, 0, cw, ch, x, y, w, h); } catch (e) { s.art(ctx, x, y, w, h); }
+  /* 552번(546번 점검 — 직접 그린 아이콘이 매끈한 선·빛 번짐·반투명이라 원작 아이콘과 따로 논다): 그림을 원작 아이콘 크기(40×40)로 한 번 그려
+     ① 반투명을 없애고 ② 밝기에 따라 원작 아이콘의 노랑 네 단계로 굳히고 ③ 둘레에 검은 테 한 점 — 그 뒤 점이 보이게 키워 그린다. 패시브는 여기에 whiten. 그림 함수마다 한 번만 만든다 */
+  var PIX = [[255, 250, 65], [238, 218, 0], [172, 161, 0], [72, 64, 0]], pixMap = typeof Map === 'function' ? new Map() : null;
+  function pixArt(AF, pas, own, cut) {   /* own = 그림 함수의 주인(this — 투룡 그림이 this._D 를 본다), cut = 어두운 바탕을 걷어 낸다(궁극기 그림은 네모 바탕을 깔고 그려서 그대로 굳히면 노란 네모가 된다) */
+    var hit = pixMap && pixMap.get(AF); if (hit) return pas ? hit.p : hit.n;
+    var N = 40, mk = function () { var c = document.createElement('canvas'); c.width = c.height = N; return c; }, c = mk(), g = c.getContext('2d'), im, d, o, i, x, y, v, a, q;
+    AF.call(own, g, 0, 0, N, N); g.setTransform(1, 0, 0, 1, 0, 0); im = g.getImageData(0, 0, N, N); d = im.data; o = new Uint8Array(N * N);
+    for (i = 0; i < N * N; i++) { a = d[i * 4 + 3]; if (a < 96 || (cut && Math.max(d[i * 4], d[i * 4 + 1], d[i * 4 + 2]) < 96)) { d[i * 4 + 3] = 0; continue; } o[i] = 1; v = Math.max(d[i * 4], d[i * 4 + 1], d[i * 4 + 2]) * (0.55 + 0.45 * a / 255); q = PIX[v > 200 ? 0 : v > 140 ? 1 : v > 80 ? 2 : 3]; d[i * 4] = q[0]; d[i * 4 + 1] = q[1]; d[i * 4 + 2] = q[2]; d[i * 4 + 3] = 255; }
+    for (y = 0; y < N; y++) for (x = 0; x < N; x++) { i = y * N + x; if (o[i]) continue; if ((x && o[i - 1]) || (x < N - 1 && o[i + 1]) || (y && o[i - N]) || (y < N - 1 && o[i + N])) { d[i * 4] = 8; d[i * 4 + 1] = 8; d[i * 4 + 2] = 0; d[i * 4 + 3] = 255; } }
+    g.putImageData(im, 0, 0); var c2 = mk(), g2 = c2.getContext('2d'); g2.drawImage(c, 0, 0); whiten(g2, N, N); hit = { n: c, p: c2 }; var any = 0; for (i = 0; i < N * N; i++) any += o[i]; if (pixMap && any) pixMap.set(AF, hit);   /* 빈 그림은 기억하지 않는다 — 유닛 그림을 물들여 쓰는 아이콘(디코이·백스텝)은 그 그림이 오기 전에는 빈 칸이라, 기억해 두면 끝까지 빈 칸이 된다 */ return pas ? hit.p : hit.n;
   }
+  function skArt(s, ctx, x, y, w, h, ev, cut) {
+    var AF = artOf(s, ev), sm = ctx.imageSmoothingEnabled;
+    try { if (s.unit) throw 0;   /* 원작 유닛 그림을 그대로 쓰는 아이콘(투룡 = 드래곤)은 굳히지 않는다 — 해 보니 노란 덩어리가 됐다. 원작 그림이라 그대로가 낫다 */
+      var pc = pixArt(AF, isPas(s), s, cut); ctx.imageSmoothingEnabled = false; ctx.drawImage(pc, x, y, w, h); } catch (e) { try { AF.call(s, ctx, x, y, w, h); } catch (e2) {} }
+    ctx.imageSmoothingEnabled = sm;
+  }
+  var MENU_T = null; function menuTex(D) {   /* 원작 HUD(hud0.png)의 금빛 MENU 글자만 오려 낸 그림 (552번) */
+    if (MENU_T) return MENU_T; var A = D.assets, im = A.img.hud0; if (!im) { A.load('hud0', 'hud0.png'); return null; } if (!im.complete || !im.naturalWidth) return null;
+    try { var c = document.createElement('canvas'), g, id, d, i; c.width = 38; c.height = 15; g = c.getContext('2d'); g.drawImage(im, 357, 18, 38, 15, 0, 0, 38, 15); id = g.getImageData(0, 0, 38, 15); d = id.data;
+      for (i = 0; i < d.length; i += 4) { if (d[i] > 170 && d[i + 1] > 90 && d[i + 2] < 90) continue; if (d[i] < 70 && d[i + 1] < 60 && d[i + 2] < 50) { d[i + 3] = 200; continue; } d[i + 3] = 0; }   /* 금빛 글자와 그 검은 그림자만 남긴다 */
+      g.putImageData(id, 0, 0); return (MENU_T = c); } catch (e) { return null; } }
   function greenSheet(img) {
     if (!img || !img.width) return img; if (img._mwGreen) return img._mwGreen;   /* (393번부터 흰색 사본) */
     try { var c = document.createElement('canvas'); c.width = img.width; c.height = img.height; var x = c.getContext('2d'); x.drawImage(img, 0, 0); whiten(x, c.width, c.height); img._mwGreen = c; return c; }   /* 393번(2026-11-26 사용자 "패시브를 초록색으로 하니까 더 눈에 띄는 것 같아서 흰색으로"): 초록 → 흰색(원래 그림의 명암이 살짝 비친다). 이름(greenSheet·_mwGreen)은 그대로 둔다 */ catch (e) { return img; }
@@ -691,14 +704,14 @@
   function devPanel(game) {
     if (!/[?&]dev=1(&|$)/.test(root.location.search || '') || !root.document) return;
     var doc = root.document, old = doc.getElementById('mw-dev'); if (old && old.parentNode) old.parentNode.removeChild(old);
-    var box = doc.createElement('div'); box.id = 'mw-dev'; box.style.cssText = 'position:fixed;left:6px;top:6px;z-index:40;display:flex;flex-wrap:wrap;gap:3px;align-items:center;max-width:230px;padding:5px 6px;border-radius:7px;background:rgba(10,14,22,.82);border:1px solid #3a4152;font:11px sans-serif;color:#9aa3b8;-webkit-user-select:none;user-select:none;touch-action:manipulation;';
+    var box = doc.createElement('div'); box.id = 'mw-dev'; box.style.cssText = 'position:fixed;left:6px;top:6px;z-index:40;display:flex;flex-wrap:wrap;gap:3px;align-items:center;max-width:230px;padding:5px 6px;border-radius:7px;background:rgba(10,14,22,.82);border:1px solid #3a4152;font:11px MWFont,sans-serif;color:#9aa3b8;-webkit-user-select:none;user-select:none;touch-action:manipulation;';
     var lab = doc.createElement('span'); lab.style.cssText = 'width:100%;color:#ffd36e;font-weight:bold;'; box.appendChild(lab);
     var cur = game.devSpeed != null ? game.devSpeed : CFG.TS, btns = [], say = function () { lab.textContent = 'DEV · 빠르기 ' + (cur === 0 ? '멈춤' : cur + '×'); btns.forEach(function (b) { var on = b._v === cur; b.style.background = on ? '#3a2f17' : '#181c26'; b.style.color = on ? '#ffe9b0' : '#9aa3b8'; b.style.borderColor = on ? '#c9a44a' : '#3a4152'; }); };
-    [0, 0.25, 0.5, 1, 2, 4, 8].forEach(function (v) { var b = doc.createElement('button'); b._v = v; b.textContent = v === 0 ? '❚❚' : v + '×'; b.style.cssText = 'font:11px sans-serif;padding:4px 6px;border-radius:5px;border:1px solid #3a4152;background:#181c26;color:#9aa3b8;cursor:pointer;';
+    [0, 0.25, 0.5, 1, 2, 4, 8].forEach(function (v) { var b = doc.createElement('button'); b._v = v; b.textContent = v === 0 ? '❚❚' : v + '×'; b.style.cssText = 'font:11px MWFont,sans-serif;padding:4px 6px;border-radius:5px;border:1px solid #3a4152;background:#181c26;color:#9aa3b8;cursor:pointer;';
       b.onclick = function () { cur = v; game.devSpeed = v; say(); }; btns.push(b); box.appendChild(b); });
     ['pointerdown', 'pointerup', 'pointermove', 'touchstart', 'keydown', 'keyup'].forEach(function (t) { box.addEventListener(t, function (e) { e.stopPropagation(); }); });
     /* 각성 확인용 (404번, 사용자 "모든 액티브 스킬이 각성된 채 잘 발동이 되는지 실제 게임에서 확인"): 지금 갈래의 액티브를 스킬 칸 가득 5단계로 — 각성이 있는 것부터 채운다. 전직 전이면 아무 일도 안 한다 */
-    var mx = doc.createElement('button'); mx.textContent = '액티브 전부 5단계'; mx.style.cssText = 'font:11px sans-serif;padding:4px 6px;border-radius:5px;border:1px solid #6b5a33;background:#2a2418;color:#ffd36e;cursor:pointer;width:100%;';
+    var mx = doc.createElement('button'); mx.textContent = '액티브 전부 5단계'; mx.style.cssText = 'font:11px MWFont,sans-serif;padding:4px 6px;border-radius:5px;border:1px solid #6b5a33;background:#2a2418;color:#ffd36e;cursor:pointer;width:100%;';
     mx.onclick = function () { var L = { venom: ['dagger', 'double', 'fever', 'surprise', 'mouse', 'explo'], shadow: ['slash', 'shadow', 'whirl', 'dash', 'combo', 'after'] }[game.cls]; if (!L) { mx.textContent = '전직한 뒤에 누르세요'; return; }
       Object.keys(game.sk).forEach(function (k) { if (SK[k] && SK[k].slot && L.indexOf(k) < 0) delete game.sk[k]; }); L.forEach(function (k) { game.sk[k] = 5; if (game.tm[k] == null || game.tm[k] > 3) game.tm[k] = 0.6; }); game.order = L.slice(); if (game.cls === 'shadow') { delete game.sk.sidestep; game.sk.blood = 5; }
       mx.textContent = '액티브 전부 5단계 ✓'; };
@@ -742,29 +755,29 @@
     var D = this.D, ctx = D.ctx, W = D.W, H = D.H, I = this.invite, a = I.t, k = Math.min(1, a / INVITE.inn) * Math.min(1, Math.max(0, (INVITE.sec - a) / INVITE.out)), e = 1 - Math.pow(1 - k, 3), pw = Math.min(W - 28, 330), ph = 74, px = Math.round((W - pw) / 2), py = Math.round(-ph + (ph + Math.max(64, H * 0.16)) * e);
     ctx.fillStyle = 'rgba(4,6,10,' + (0.45 * k).toFixed(3) + ')'; ctx.fillRect(0, 0, W, H);
     ctx.globalAlpha = Math.min(1, k * 1.5); D._plate(px, py, pw, ph, 8, true); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.font = 'bold 17px sans-serif'; ctx.fillStyle = '#ffd36e'; ctx.fillText(I.who + INVITE.josa[I.k], W / 2, py + 27, pw - 28);
-    ctx.font = '13px sans-serif'; ctx.fillStyle = '#e6ecf8'; ctx.fillText('당신을 초대했습니다', W / 2, py + 51);
+    ctx.font = 'bold 17px MWFont,sans-serif'; ctx.fillStyle = '#ffd36e'; ctx.fillText(I.who + INVITE.josa[I.k], W / 2, py + 27, pw - 28);
+    ctx.font = '13px MWFont,sans-serif'; ctx.fillStyle = '#e6ecf8'; ctx.fillText('당신을 초대했습니다', W / 2, py + 51);
     ctx.globalAlpha = 1; ctx.textAlign = 'left';
   };
   /* 끝난 화면 = 결과 리포트: 생존 시간·웨이브·처치·레벨·전직 / 준 피해·최고 한 방·치명타·받은 피해 / 가진 스킬 */
-  P._drawShareMsg = function (y) { var D = this.D, ctx = D.ctx, W = D.W; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; var SM = this.shareMsg; if (SM && D.time - SM.t0 < 2.6) { var sk2 = Math.min(1, (D.time - SM.t0) / 0.15) * Math.min(1, (2.6 - (D.time - SM.t0)) / 0.4), sw2; ctx.font = 'bold 12px sans-serif'; sw2 = ctx.measureText(SM.s).width + 28; ctx.globalAlpha = sk2; ctx.fillStyle = 'rgba(10,14,22,.92)'; ctx.fillRect(Math.round(W / 2 - sw2 / 2), y, sw2, 26); ctx.strokeStyle = '#a8823a'; ctx.lineWidth = 1; ctx.strokeRect(Math.round(W / 2 - sw2 / 2) + 0.5, y + 0.5, sw2 - 1, 25); ctx.fillStyle = '#ffe9b0'; ctx.fillText(SM.s, W / 2, y + 13); ctx.globalAlpha = 1; }   /* 공유 결과 알림(링크 복사됨 등) — 버튼 위에 잠깐 */ };
+  P._drawShareMsg = function (y) { var D = this.D, ctx = D.ctx, W = D.W; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; var SM = this.shareMsg; if (SM && D.time - SM.t0 < 2.6) { var sk2 = Math.min(1, (D.time - SM.t0) / 0.15) * Math.min(1, (2.6 - (D.time - SM.t0)) / 0.4), sw2; ctx.font = 'bold 12px MWFont,sans-serif'; sw2 = ctx.measureText(SM.s).width + 28; ctx.globalAlpha = sk2; ctx.fillStyle = 'rgba(10,14,22,.92)'; ctx.fillRect(Math.round(W / 2 - sw2 / 2), y, sw2, 26); ctx.strokeStyle = '#a8823a'; ctx.lineWidth = 1; ctx.strokeRect(Math.round(W / 2 - sw2 / 2) + 0.5, y + 0.5, sw2 - 1, 25); ctx.fillStyle = '#ffe9b0'; ctx.fillText(SM.s, W / 2, y + 13); ctx.globalAlpha = 1; }   /* 공유 결과 알림(링크 복사됨 등) — 버튼 위에 잠깐 */ };
   P._drawOver = function () {
     var D = this.D, ctx = D.ctx, W = D.W, H = D.H, self = this, win = this.over === 'win', al = Math.min(1, this.overT / 0.6), ST = this.stat, pw = Math.min(330, W - 28), px = Math.round((W - pw) / 2), i;
     var all = this._skList(), per = Math.floor((pw - 28) / 40), srows = Math.ceil(all.length / per), ph = 280 + srows * 46 + 216 + (this._canRevive() ? 50 : 0), py = Math.max(24, Math.round((H - ph) / 2));
     ctx.fillStyle = 'rgba(4,6,10,' + (0.74 * al).toFixed(3) + ')'; ctx.fillRect(0, 0, W, H); if (this.overT < 0.6) { this.overBtns = null; return; }
     D._plate(px, py, pw, ph, 8, false); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.font = 'bold 22px sans-serif'; ctx.fillStyle = win ? '#ffd36e' : '#ffb4a8'; ctx.fillText(this.bossKill ? '보스전 클리어' : win ? '10분을 버텼습니다' : this.cleared ? '보스전에서 쓰러졌습니다' : '쓰러졌습니다', W / 2, py + 34);
+    ctx.font = 'bold 22px MWFont,sans-serif'; ctx.fillStyle = win ? '#ffd36e' : '#ffb4a8'; ctx.fillText(this.bossKill ? '보스전 클리어' : win ? '10분을 버텼습니다' : this.cleared ? '보스전에서 쓰러졌습니다' : '쓰러졌습니다', W / 2, py + 34);
     var BO = this.bossF, rows = [BO && BO.u ? (this.bossKill ? ['보스전 클리어', mmss(BO.sec || 0)] : ['보스전 피해', Math.round(BO.u.life0 - Math.max(0, BO.u.life)).toLocaleString() + '  (' + Math.round((1 - Math.max(0, BO.u.life) / BO.u.life0) * 100) + '%)']) : ['생존 시간', mmss(Math.floor(this.t))], ['웨이브', this._shown() + ' / ' + CFG.SHOWN],   /* 410번(2026-11-26 사용자 "쓰러졌습니다에서 웨이브 다음 '적 레벨 85%' 의미가 뭐야? 빼면 안 됨?"): 결과 카드에서 적 레벨 계수 표시를 뺐다 */ ['처치', this.kills + (ST.boss ? '  (우두머리 ' + ST.boss + ')' : '')], ['레벨', this.lv + (this.cls ? '  ·  ' + CLS[this.cls].name : '')],
       ['준 피해', Math.round(ST.dealt).toLocaleString()], ['최고 한 방', ST.maxHit.toLocaleString()], ['치명타 / 더블', ST.crit + ' / ' + ST.dbl], ['받은 피해', Math.round(ST.taken).toLocaleString()]];
-    ctx.font = '13px sans-serif';
+    ctx.font = '13px MWFont,sans-serif';
     for (i = 0; i < rows.length; i++) { var ry = py + 68 + i * 24; ctx.textAlign = 'left'; ctx.fillStyle = '#9aa3b8'; ctx.fillText(rows[i][0], px + 24, ry); ctx.textAlign = 'right'; ctx.fillStyle = i < 4 ? '#ffe9b0' : '#dfe6f5'; ctx.fillText(rows[i][1], px + pw - 24, ry);
       if (i === 3) { ctx.fillStyle = 'rgba(168,130,58,.5)'; ctx.fillRect(px + 20, ry + 12, pw - 40, 1); } }
     var sy = py + 68 + rows.length * 24 + 10, IC = D.data.fx.icon, icons = D.assets.get('acticons');
-    ctx.textAlign = 'left'; ctx.fillStyle = '#9aa3b8'; ctx.fillText('스킬', px + 24, sy); ctx.textAlign = 'right'; ctx.font = '11px sans-serif'; ctx.fillStyle = '#6f7890'; ctx.fillText('길게 누르면 설명', px + pw - 24, sy); ctx.font = '13px sans-serif'; this.overSk = [];   /* 380번: 스킬 그림을 길게 누르면 단계·설명(_drawInfo) */
+    ctx.textAlign = 'left'; ctx.fillStyle = '#9aa3b8'; ctx.fillText('스킬', px + 24, sy); ctx.textAlign = 'right'; ctx.font = '11px MWFont,sans-serif'; ctx.fillStyle = '#6f7890'; ctx.fillText('길게 누르면 설명', px + pw - 24, sy); ctx.font = '13px MWFont,sans-serif'; this.overSk = [];   /* 380번: 스킬 그림을 길게 누르면 단계·설명(_drawInfo) */
     all.forEach(function (k, n) { var bx = px + 16 + (n % per) * 40, by = sy + 14 + Math.floor(n / per) * 46, fi = SK[k].icon * 2; self.overSk.push({ x: bx, y: by, w: 36, h: 40, key: k }); if (artOf(SK[k], self._evo(k))) skArt(SK[k], ctx, bx, by + 1, 34, 34, self._evo(k)); else if (icons && IC) ctx.drawImage(isPas(SK[k]) ? greenSheet(icons) : icons, (fi % IC.cols) * IC.w, Math.floor(fi / IC.cols) * IC.h, IC.w, IC.h, bx, by, 34, 37);
-      ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'right'; ctx.lineWidth = 3; ctx.strokeStyle = '#000'; ctx.strokeText(self.sk[k], bx + 34, by + 32); ctx.fillStyle = self._evo(k) ? '#ffd36e' : '#fff'; ctx.fillText(self.sk[k], bx + 34, by + 32); });
+      ctx.font = 'bold 10px MWFont,sans-serif'; ctx.textAlign = 'right'; ctx.lineWidth = 3; ctx.strokeStyle = '#000'; ctx.strokeText(self.sk[k], bx + 34, by + 32); ctx.fillStyle = self._evo(k) ? '#ffd36e' : '#fff'; ctx.fillText(self.sk[k], bx + 34, by + 32); });
     var rk = D._rankShow && D.constructor.RANK && D.constructor.RANK.surv ? this._rankRes() : null, bts = (this._canRevive() ? [['revive', '공유하고 부활하기 (1회)']] : []).concat(rk ? [['rank', rk.res ? '기록 올리기 · 명예의 전당' : '명예의 전당 보기']] : []).concat([['share', '친구 초대 · 공유하기'], ['retry', '다시 하기'], ['exit', '모드 선택으로']]), by0 = py + ph - 12 - bts.length * 50; this.overBtns = []; ctx.textAlign = 'center';
-    for (i = 0; i < bts.length; i++) { var b = { x: px + 14, y: by0 + i * 50, w: pw - 28, h: 42, act: bts[i][0] }; this.overBtns.push(b); D._plate(b.x, b.y, b.w, b.h, 5, b.act === 'rank' && !!rk.res); ctx.font = 'bold 14px sans-serif'; ctx.fillStyle = b.act === 'rank' && rk.res ? '#ffd36e' : b.act === 'share' ? '#ffe08a' : b.act === 'revive' ? '#9fe08a' : '#dfe6f5'; ctx.fillText(bts[i][1], b.x + b.w / 2, b.y + b.h / 2); }
+    for (i = 0; i < bts.length; i++) { var b = { x: px + 14, y: by0 + i * 50, w: pw - 28, h: 42, act: bts[i][0] }; this.overBtns.push(b); D._plate(b.x, b.y, b.w, b.h, 5, b.act === 'rank' && !!rk.res); ctx.font = 'bold 14px MWFont,sans-serif'; ctx.fillStyle = b.act === 'rank' && rk.res ? '#ffd36e' : b.act === 'share' ? '#ffe08a' : b.act === 'revive' ? '#9fe08a' : '#dfe6f5'; ctx.fillText(bts[i][1], b.x + b.w / 2, b.y + b.h / 2); }
     this._drawShareMsg(by0 - 34);
     ctx.textAlign = 'left';
   };
@@ -772,7 +785,7 @@
      보통 = 흰색 · 치명타 = 노랑 · 더블 크리티컬 = 붉은색. 뜨는 순간 크게 튀었다가 제 크기로 줄고, 위로 떠오르며 사라진다. 그림은 이 게임에서 그린 것(붉은보석의 그림이 아니다) */
   P._numSheet = function (k) {
     var N = NUM[k]; if (N.cv) return N;
-    var K = 3, fs = N.size * K, cv = document.createElement('canvas'), g = cv.getContext('2d'), font = 'italic 900 ' + fs + 'px "Arial Black", Impact, "Helvetica Neue", sans-serif', i;
+    var K = 3, fs = N.size * K, cv = document.createElement('canvas'), g = cv.getContext('2d'), font = 'italic 900 ' + fs + 'px "Arial Black", Impact, "Helvetica Neue", MWFont,sans-serif', i;
     g.font = font; var cw = 0; for (i = 0; i < 10; i++) cw = Math.max(cw, g.measureText(String(i)).width); cw = Math.ceil(cw + K * 4); var ch = Math.ceil(fs * 1.25);
     cv.width = cw * 10; cv.height = ch; g.font = font; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
     for (i = 0; i < 10; i++) { var x = i * cw + cw / 2, y = ch / 2 + K, gr = g.createLinearGradient(0, ch * 0.18, 0, ch * 0.88); gr.addColorStop(0, N.top); gr.addColorStop(0.55, N.mid); gr.addColorStop(1, N.bot);
@@ -787,7 +800,7 @@
       var pop = (t < 0.09 ? 1.9 - 10 * t : 1) * n.sc, adv = N.cw * 0.6 * pop, w = adv * (s.length - 1) + N.cw * pop;
       var y = n.y - n.ly - N.rise * k - N.ch * pop / 2, x = n.x - w / 2; ctx.globalAlpha = (k > 0.7 ? Math.max(0, (1 - k) / 0.3) : 1) * (n.old ? 0.85 : 1);
       for (j = 0; j < s.length; j++) { var dg = s.charCodeAt(j) - 48; ctx.drawImage(N.cv, dg * N.cw * N.K, 0, N.cw * N.K, N.ch * N.K, x + j * adv, y, N.cw * pop, N.ch * pop); }
-      if (N.label) { var lp = n.old ? 0.8 : 1; ctx.font = 'italic 900 ' + Math.round((N.lsz || 9) * lp) + 'px "Arial Black", Impact, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineWidth = N.lw || 2.5; ctx.strokeStyle = N.lstk || 'rgba(80,0,20,.9)'; ctx.strokeText(N.label, n.x, y + N.ch * pop + 4); ctx.fillStyle = N.lcol || '#ffd6e6'; ctx.fillText(N.label, n.x, y + N.ch * pop + 4); ctx.textAlign = 'left'; } }   // "Double Critical!!" 은 숫자 아래에 작게
+      if (N.label) { var lp = n.old ? 0.8 : 1; ctx.font = 'italic 900 ' + Math.round((N.lsz || 9) * lp) + 'px "Arial Black", Impact, MWFont,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineWidth = N.lw || 2.5; ctx.strokeStyle = N.lstk || 'rgba(80,0,20,.9)'; ctx.strokeText(N.label, n.x, y + N.ch * pop + 4); ctx.fillStyle = N.lcol || '#ffd6e6'; ctx.fillText(N.label, n.x, y + N.ch * pop + 4); ctx.textAlign = 'left'; } }   // "Double Critical!!" 은 숫자 아래에 작게
     ctx.globalAlpha = 1;
   };
   P._drawStick = function () {
@@ -800,25 +813,35 @@
   /* HUD: 위 = 경험치 막대(폭 전체) + [남은 시간 · 처치 수 · 설정], 아래 = 가진 스킬 칸 6 + 축지법 칸. 가운데는 비운다 (전장을 가리지 않게) */
   P._layout = function () {
     var D = this.D, W = D.W, H = D.H - Math.round(this.padH || 0), S = CFG.SAFE, sw = 34, gap = 4, by = H - (this.padH ? 6 : S.bottom) - sw - 4, i;   /* 보스전의 방향키 판(padH)이 올라오면 스킬 줄·단추가 그만큼 위로 */
-    this.xpBox = { x: 8, y: S.top, w: W - 16, h: 7 };
-    this.menuBtn = { x: W - 8 - 34, y: S.top + 12, w: 34, h: 28 };
+    this.xpBox = { x: 8, y: S.top, w: W - 16, h: 13 };
+    this.menuBtn = { x: W - 8 - 46, y: S.top + 19, w: 46, h: 25 };   /* 551번: 경험치 막대가 두꺼워져(13) 붙어 보여 6 내림 — 글자 줄(ty)도 같이 */
     this.slots = []; for (i = 0; i < CFG.SLOTS; i++) this.slots.push({ x: 8 + i * (sw + gap), y: by, w: sw, h: sw });
     this.blinkBtn = { x: W - 8 - 44, y: by - 10, w: 44, h: 44 };
     this.ultBtn = { x: W - 8 - 44 - 50, y: by - 10, w: 44, h: 44 }; this.ult2Btn = { x: W - 8 - 44 - 100, y: by - 10, w: 44, h: 44 };   /* 둘째 궁극기 칸 (그 왼쪽) */   // 궁극기 칸 (축지법 칸 왼쪽)
     this.hudBot = by - 36;   // 스킬 줄 + 그 위의 패시브 작은 칸                                   // 이 아래는 조작 영역이 아니다 (스킬 줄)
   };
+  /* 경험치 줄의 채움 그림(551번, 사용자가 붉은보석 HUD 의 초록 줄을 보여 주며 "그림자나 질감 같은 느낌"): 위는 빛나고 아래는 그늘진 둥근 줄 + 세로로 고르지 않은 결. 한 번 만들어 이어 붙인다 */
+  var XPT = null; function xpTex(h) { if (XPT && XPT.height === h) return XPT; var c = document.createElement('canvas'), g, gr, x, r = 7; c.width = 160; c.height = h; g = c.getContext('2d'); gr = g.createLinearGradient(0, 0, 0, h);
+    gr.addColorStop(0, '#2f6fd0'); gr.addColorStop(0.22, '#c9ecff'); gr.addColorStop(0.45, '#4f9cf0'); gr.addColorStop(0.75, '#1f4fa8'); gr.addColorStop(1, '#0b2358'); g.fillStyle = gr; g.fillRect(0, 0, 160, h);
+    for (x = 0; x < 160; x++) { r = (r * 73 + 41) % 251; var a = (r / 251 - 0.5) * 0.34; g.fillStyle = a > 0 ? 'rgba(255,255,255,' + a.toFixed(3) + ')' : 'rgba(0,0,20,' + (-a).toFixed(3) + ')'; g.fillRect(x, 0, 1, h); }
+    return (XPT = c); }
+  var SKULL = ['.#####.', '#######', '#.###.#', '#.###.#', '###.###', '.#####.', '.#.#.#.'];   /* HUD 처치 수 옆의 해골 (7×7 점 그림) */
   P._drawHud = function () {
     var D = this.D, ctx = D.ctx, W = D.W, X = (this._layout(), this.xpBox), i;
     var g = ctx.createLinearGradient(0, 0, 0, 62); g.addColorStop(0, 'rgba(5,6,10,.7)'); g.addColorStop(1, 'rgba(5,6,10,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, 62);
     // 경험치 막대 + 레벨
-    ctx.fillStyle = 'rgba(0,0,0,.65)'; ctx.fillRect(X.x, X.y, X.w, X.h); ctx.fillStyle = '#5fb0ff'; ctx.fillRect(X.x + 1, X.y + 1, Math.round((X.w - 2) * Math.min(1, this.exp / this.expNeed)), X.h - 2);
-    ctx.strokeStyle = '#a8823a'; ctx.lineWidth = 1; ctx.strokeRect(X.x + 0.5, X.y + 0.5, X.w - 1, X.h - 1);
-    ctx.textBaseline = 'middle'; ctx.font = 'bold 15px sans-serif';
-    var ty = X.y + 26, txt = function (s, x, al, col) { ctx.textAlign = al; ctx.fillStyle = '#000'; ctx.fillText(s, x + 1, ty + 1); ctx.fillStyle = col; ctx.fillText(s, x, ty); };
-    txt(this.bossF ? mmss(Math.floor(D.time - this.bossF.in0)) : mmss(CFG.TIME - this.t), 10, 'left', '#ffe9b0'); txt('처치 ' + this.kills, W / 2, 'center', '#dfe6f5');
-    ctx.font = 'bold 11px sans-serif'; txt((this.bossF ? '보스전' : this._rage() ? '최후 3분' : '웨이브 ' + this._shown() + '/' + CFG.SHOWN) + (this.scaleK > 0 && !this.bossF ? '  적 Lv ' + Math.round(this._foeLv()) : ''), 66, 'left', '#c9b48a');
+    /* 551번(사용자 "인게임 상단의 경험치 바도 게임스러운 아트로"): 원작 창의 청동 테(_plate) 안에 검은 홈 + 이어진 푸른 줄(토막 낸 것은 사용자가 "점선 느낌"이라 반려) — 전에는 얇은 금색 선 네모에 단색 파랑 */
+    D._plate(X.x, X.y, X.w, X.h, 3, false); var xi = X.x + 3, yi = X.y + 3, wi = X.w - 6, hi = X.h - 6, xf = Math.round(wi * Math.min(1, this.exp / this.expNeed)), xg = ctx.createLinearGradient(0, yi, 0, yi + hi);
+    xg.addColorStop(0, '#020305'); xg.addColorStop(1, '#141a26'); ctx.fillStyle = xg; ctx.fillRect(xi, yi, wi, hi);   /* 빈 홈: 위가 더 어둡다(안으로 파인 느낌) */
+    if (xf > 0) { ctx.save(); ctx.beginPath(); ctx.rect(xi, yi, xf, hi); ctx.clip(); var xt = xpTex(hi); for (i = 0; i < xf; i += xt.width) ctx.drawImage(xt, xi + i, yi); ctx.restore();
+      ctx.fillStyle = 'rgba(210,240,255,.9)'; ctx.fillRect(xi + xf - 1, yi, 1, hi); ctx.fillStyle = 'rgba(120,190,255,.35)'; ctx.fillRect(xi + xf - 3, yi, 2, hi); }   /* 찬 곳의 끝: 밝은 날 */
+    ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fillRect(xi, yi, wi, 1);   /* 테가 드리우는 그림자 */
+    ctx.textBaseline = 'middle'; ctx.font = 'bold 15px MWFont,sans-serif';
+    var ty = X.y + 32, txt = function (s, x, al, col) { ctx.textAlign = al; ctx.fillStyle = '#000'; ctx.fillText(s, x + 1, ty + 1); ctx.fillStyle = col; ctx.fillText(s, x, ty); };
+    txt(this.bossF ? mmss(Math.floor(D.time - this.bossF.in0)) : mmss(CFG.TIME - this.t), 10, 'left', '#ffe9b0'); var kx = Math.round(W / 2 - (ctx.measureText(this.kills).width - 13) / 2); ctx.fillStyle = '#000';   /* 552번: 해골+숫자 묶음을 가운데로 */ for (i = 0; i < 2; i++) { SKULL.forEach(function (r, y) { for (var x = 0; x < 7; x++) if (r.charAt(x) === '#') ctx.fillRect(kx - 13 + x * 1.5 + (1 - i), ty - 6 + y * 1.5 + (1 - i), 1.5, 1.5); }); ctx.fillStyle = '#dfe6f5'; } txt(this.kills, kx, 'left', '#dfe6f5');   /* 546번: '처치' 글자 대신 해골 그림 + 숫자 */
+    var wn = this._shown(), wr = this.bossF || this._rage(); for (i = 0; i < CFG.SHOWN; i++) { var px = 70 + i * 9, on = wr || i < wn; ctx.fillStyle = '#000'; ctx.beginPath(); ctx.moveTo(px, ty - 5); ctx.lineTo(px + 5, ty); ctx.lineTo(px, ty + 5); ctx.lineTo(px - 5, ty); ctx.closePath(); ctx.fill(); ctx.fillStyle = wr ? '#ff5a3a' : on ? '#e6c476' : '#4a3f2a'; ctx.beginPath(); ctx.moveTo(px, ty - 3.5); ctx.lineTo(px + 3.5, ty); ctx.lineTo(px, ty + 3.5); ctx.lineTo(px - 3.5, ty); ctx.closePath(); ctx.fill(); }   /* 546번: '웨이브 n/7'·'적 Lv' 글자 대신 마름모 일곱 — 지나온 만큼 금빛, 최후 3분·보스전은 전부 붉게. 적 레벨 숫자는 뺐다 */
     // 알림 한 줄 (웨이브·우두머리): 위쪽 띠 바로 아래에 작고 짧게
-    var BN = this.banner, bt = BN ? D.time - BN.t0 : 9; if (BN && bt < 2.2) { ctx.globalAlpha = Math.min(1, bt / 0.2, (2.2 - bt) / 0.5); ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = '#000'; ctx.strokeText(BN.s, W / 2, X.y + 54); ctx.fillStyle = BN.col; ctx.fillText(BN.s, W / 2, X.y + 54); ctx.globalAlpha = 1; }
+    var BN = this.banner, bt = BN ? D.time - BN.t0 : 9; if (BN && bt < 2.2) { ctx.globalAlpha = Math.min(1, bt / 0.2, (2.2 - bt) / 0.5); ctx.font = 'bold 14px MWFont,sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = '#000'; ctx.strokeText(BN.s, W / 2, X.y + 60); ctx.fillStyle = BN.col; ctx.fillText(BN.s, W / 2, X.y + 60); ctx.globalAlpha = 1; }
     // 화면 밖 우두머리: 가장자리에 붉은 화살표
     var Zm = CFG.ZOOM, hx0 = W / 2, hy0 = D.H * CFG.HERO_Y, F = this.foes;
     for (i = 0; i < F.length; i++) { var bo = F[i]; if (!bo.boss || bo.state === 'dead') continue; var sx = hx0 + (bo.x - this.cam.x) * Zm, sy = hy0 + (bo.y - this.cam.y) * Zm;
@@ -826,13 +849,13 @@
       ctx.save(); ctx.translate(ax, ay); ctx.rotate(an); ctx.globalAlpha = pu; ctx.fillStyle = '#ff5a3a'; ctx.strokeStyle = '#000'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(10, 0); ctx.lineTo(-6, -8); ctx.lineTo(-2, 0); ctx.lineTo(-6, 8); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); }
     var SH3 = this.shrine; if (SH3) { var s3x = hx0 + (SH3.x - this.cam.x) * Zm, s3y = hy0 + (SH3.y - this.cam.y) * Zm; if (!(s3x > 16 && s3x < W - 16 && s3y > 70 && s3y < this.hudBot - 10)) { var a3x = Math.max(18, Math.min(W - 18, s3x)), a3y = Math.max(74, Math.min(this.hudBot - 14, s3y)), a3 = Math.atan2(s3y - a3y, s3x - a3x);   /* 화면 밖 성소: 가장자리에 종류 색 화살표 */
         ctx.save(); ctx.translate(a3x, a3y); ctx.rotate(a3); ctx.globalAlpha = 0.75 + 0.25 * Math.sin(D.time * 5); ctx.fillStyle = CFG.SHRINE.kinds[SH3.k].col; ctx.strokeStyle = '#000'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(10, 0); ctx.lineTo(-6, -8); ctx.lineTo(-2, 0); ctx.lineTo(-6, 8); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); } }
-    var BF3 = this.buff, b3 = ['war', 'magic', 'guard'].filter(function (k) { return D.time < BF3[k]; }); for (i = 0; i < b3.length; i++) { var K3 = CFG.SHRINE.kinds[b3[i]], bx3 = 8, by3 = X.y + 64 + i * 11, r3 = Math.max(0, Math.min(1, (BF3[b3[i]] - D.time) / CFG.SHRINE.sec));   /* 성소 강화: 왼쪽 위에 이름과 남은 시간 줄 (작게) */
-      ctx.globalAlpha = 0.9; ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(bx3, by3, 40, 4); ctx.fillStyle = K3.col; ctx.fillRect(bx3, by3, Math.round(40 * r3), 4); ctx.font = 'bold 9px sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.lineWidth = 2; ctx.strokeStyle = '#000'; ctx.strokeText(K3.name.slice(0, 2), bx3 + 44, by3 + 2); ctx.fillText(K3.name.slice(0, 2), bx3 + 44, by3 + 2); ctx.globalAlpha = 1; }
+    var BF3 = this.buff, b3 = ['war', 'magic', 'guard'].filter(function (k) { return D.time < BF3[k]; }); for (i = 0; i < b3.length; i++) { var K3 = CFG.SHRINE.kinds[b3[i]], bx3 = 8, by3 = X.y + 70 + i * 11, r3 = Math.max(0, Math.min(1, (BF3[b3[i]] - D.time) / CFG.SHRINE.sec));   /* 성소 강화: 왼쪽 위에 이름과 남은 시간 줄 (작게) */
+      ctx.globalAlpha = 0.9; ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(bx3, by3, 40, 4); ctx.fillStyle = K3.col; ctx.fillRect(bx3, by3, Math.round(40 * r3), 4); ctx.font = 'bold 9px MWFont,sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.lineWidth = 2; ctx.strokeStyle = '#000'; ctx.strokeText(K3.name.slice(0, 2), bx3 + 44, by3 + 2); ctx.fillText(K3.name.slice(0, 2), bx3 + 44, by3 + 2); ctx.globalAlpha = 1; }
     var RW2 = this.rushWarn; if (RW2) { var ex = hx0 - Math.cos(RW2.a) * 900, ey = hy0 - Math.sin(RW2.a) * 900, qx = Math.max(22, Math.min(W - 22, ex)), qy = Math.max(78, Math.min(this.hudBot - 18, ey)), pq = 0.55 + 0.45 * Math.sin(D.time * 12);   // 돌진이 오는 쪽 가장자리: 붉은 겹화살표
       ctx.save(); ctx.translate(qx, qy); ctx.rotate(RW2.a); ctx.globalAlpha = pq; ctx.fillStyle = '#ff4a2a'; ctx.strokeStyle = '#000'; ctx.lineWidth = 1.5; for (i = 0; i < 3; i++) { var cx3 = i * 11 - 6; ctx.beginPath(); ctx.moveTo(cx3 + 9, 0); ctx.lineTo(cx3 - 4, -10); ctx.lineTo(cx3, 0); ctx.lineTo(cx3 - 4, 10); ctx.closePath(); ctx.fill(); ctx.stroke(); } ctx.restore(); }
-    ctx.textBaseline = 'middle'; ctx.font = 'bold 15px sans-serif';
-    ctx.font = 'bold 12px sans-serif'; txt('Lv ' + this.lv, this.menuBtn.x - 8, 'right', '#9cc0ff');
-    var M = this.menuBtn; D._plate(M.x, M.y, M.w, M.h, 5, false); ctx.fillStyle = '#e6c476'; for (i = 0; i < 3; i++) ctx.fillRect(M.x + 10, M.y + 8 + i * 5, M.w - 20, 2);
+    ctx.textBaseline = 'middle'; ctx.font = 'bold 15px MWFont,sans-serif';
+    txt('Lv ' + this.lv, this.menuBtn.x - 8, 'right', '#9cc0ff');   /* 552번: 시간과 같은 15px */
+    var M = this.menuBtn, mt = menuTex(D); D._plate(M.x, M.y, M.w, M.h, 5, false); if (mt) { var ms = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false; ctx.drawImage(mt, M.x + Math.round((M.w - mt.width) / 2), M.y + Math.round((M.h - mt.height) / 2)); ctx.imageSmoothingEnabled = ms; } else { ctx.fillStyle = '#e6c476'; for (i = 0; i < 3; i++) ctx.fillRect(M.x + 10, M.y + 7 + i * 5, M.w - 20, 2); }   /* 552번: 가로줄 셋(웹식) → 원작 HUD 의 MENU 글자. 그림이 오기 전에는 전 모양 */
     // 스킬 칸: 얻은 순서대로 (아이콘 + 레벨, 주기 스킬은 남은 대기만큼 어둡게 덮인다). 누르는 버튼이 아니라 지금 빌드의 표시
     var IC = D.data.fx.icon, icons = D.assets.get('acticons'), self = this, icon = function (ic, b, pad, pas) { var fi = ic * 2; if (icons && IC) ctx.drawImage(pas ? greenSheet(icons) : icons, (fi % IC.cols) * IC.w, Math.floor(fi / IC.cols) * IC.h, IC.w, IC.h, b.x + pad, b.y + pad, b.w - pad * 2, b.h - pad * 2); }, skIcon = function (k, b, pad) { if (artOf(SK[k], self._evo(k))) skArt(SK[k], ctx, b.x + pad, b.y + pad, b.w - pad * 2, b.h - pad * 2, self._evo(k)); else icon(SK[k].icon, b, pad, isPas(SK[k])); };   // 캔버스 그림(art)이 있는 스킬은 그것으로
     var cool = function (key, b) { var s = SK[key], l = self.sk[key], r = s.cd && self.tm[key] > 0 ? Math.min(1, self.tm[key] / (s.cd(l) * (1 - self._pv('haste')) * (self.ult === key ? GROW.ultCd : 1))) : 0; if (r > 0) { ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(b.x + 3, b.y + 3 + (b.h - 6) * (1 - r), b.w - 6, (b.h - 6) * r); } };
@@ -840,36 +863,92 @@
     if (this.order.some(function (k) { return !SK[k] || !SK[k].slot; })) this.order = this.order.filter(function (k) { return SK[k] && SK[k].slot; });   /* 스킬 칸에는 칸을 차지하는 스킬만 (안전망) */
     for (i = 0; i < this.slots.length; i++) { var b = this.slots[i], key = this.order[i], isU = key && this.ult === key, ak = key && this._awk(key); ctx.globalAlpha = key ? (isU ? 0.6 : 1) : 0.6 /* 520번: 빈 칸 0.4 → 0.6 — 몇 칸 남았는지 보이게 */; D._plate(b.x, b.y, b.w, b.h, 4, false);
       if (key) { this.hit.push({ x: b.x, y: b.y, w: b.w, h: b.h, key: key }); skIcon(key, b, 4); if (!isU) cool(key, b);
-        if (isU) { ctx.globalAlpha = 1; ctx.font = 'bold 8px sans-serif'; ctx.textAlign = 'left'; ctx.fillStyle = '#000'; ctx.fillRect(b.x + 2, b.y + 2, 11, 10); ctx.fillStyle = '#ffd36e'; ctx.fillText('궁', b.x + 3, b.y + 8); }
+        if (isU) { ctx.globalAlpha = 1; ctx.fillStyle = '#000'; ctx.beginPath(); ctx.moveTo(b.x + 8, b.y + 2); ctx.lineTo(b.x + 14, b.y + 8); ctx.lineTo(b.x + 8, b.y + 14); ctx.lineTo(b.x + 2, b.y + 8); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#ffd36e'; ctx.beginPath(); ctx.moveTo(b.x + 8, b.y + 4); ctx.lineTo(b.x + 12, b.y + 8); ctx.lineTo(b.x + 8, b.y + 12); ctx.lineTo(b.x + 4, b.y + 8); ctx.closePath(); ctx.fill();   /* 552번: '궁' 글자 → 금빛 마름모 */ }
         if (ak) { ctx.strokeStyle = '#7fe0ff'; ctx.lineWidth = 1.5; ctx.strokeRect(b.x + 1.5, b.y + 1.5, b.w - 3, b.h - 3); }   // 각성한 스킬: 하늘색 테
-        ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'right'; ctx.lineWidth = 3; ctx.strokeStyle = '#000'; ctx.strokeText(this.sk[key], b.x + b.w - 3, b.y + b.h - 7); ctx.fillStyle = ak ? '#7fe0ff' : this._evo(key) ? '#ffd36e' : '#fff'; ctx.fillText(this.sk[key], b.x + b.w - 3, b.y + b.h - 7); } }
+        ctx.font = 'bold 10px MWFont,sans-serif'; ctx.textAlign = 'right'; ctx.lineWidth = 3; ctx.strokeStyle = '#000'; ctx.strokeText(this.sk[key], b.x + b.w - 3, b.y + b.h - 7); ctx.fillStyle = ak ? '#7fe0ff' : this._evo(key) ? '#ffd36e' : '#fff'; ctx.fillText(this.sk[key], b.x + b.w - 3, b.y + b.h - 7); } }
     var pas = Object.keys(this.sk).filter(function (k) { return SK[k].tree === 'pas' || SK[k].trait; }); ctx.globalAlpha = 1;   // 패시브: 스킬 줄 위에 작은 칸
     for (i = 0; i < pas.length; i++) { var pb = { x: 8 + i * 28, y: this.slots[0].y - 28, w: 24, h: 24, key: pas[i] }; this.hit.push(pb); D._plate(pb.x, pb.y, pb.w, pb.h, 3, false); skIcon(pas[i], pb, 3);
-      ctx.font = 'bold 9px sans-serif'; ctx.textAlign = 'right'; ctx.lineWidth = 2.5; ctx.strokeStyle = '#000'; ctx.strokeText(this.sk[pas[i]], pb.x + pb.w - 2, pb.y + pb.h - 5); ctx.fillStyle = '#fff'; ctx.fillText(this.sk[pas[i]], pb.x + pb.w - 2, pb.y + pb.h - 5); }
+      ctx.font = 'bold 9px MWFont,sans-serif'; ctx.textAlign = 'right'; ctx.lineWidth = 2.5; ctx.strokeStyle = '#000'; ctx.strokeText(this.sk[pas[i]], pb.x + pb.w - 2, pb.y + pb.h - 5); ctx.fillStyle = '#fff'; ctx.fillText(this.sk[pas[i]], pb.x + pb.w - 2, pb.y + pb.h - 5); }
     var pfree = (this.char === 'archer' ? AR.pas : GROW.pasMax) - pas.filter(function (k) { return SK[k].tree === 'pas'; }).length; ctx.globalAlpha = 0.5; for (i = 0; i < pfree; i++) D._plate(8 + (pas.length + i) * 28, this.slots[0].y - 28, 24, 24, 3, false); ctx.globalAlpha = 1;   /* 520번(2026-12-03 사용자 "스킬의 빈칸을 미리 만들어 줘 — 그냥 봐서는 스킬이 몇 개까지 등록될 수 있는지 모르겠음"): 패시브 줄도 남은 칸 수만큼 빈 칸을 미리 그린다(도둑 계열 4·궁수 계열 6, 갈래 특성 trait 은 칸을 안 먹는다) */
     this.hit.push({ x: this.blinkBtn.x, y: this.blinkBtn.y, w: this.blinkBtn.w, h: this.blinkBtn.h, key: 'blink' });
     // 궁극기 칸: 고급 스킬 하나를 올려 직접 쓴다 (설명 카드에서 올린다). 준비되면 금빛으로 맥박친다. 올릴 수 있는 스킬이 하나도 없으면 칸을 그리지 않는다
     var B = this.blinkBtn; ctx.globalAlpha = 1; D._plate(B.x, B.y, B.w, B.h, 6, !(this.tm.blink > 0)); icon(SK.blink.icon, B, 6); cool('blink', B);   // 축지법 칸
     var U = this.ultBtn, UD = this.cls && ULT[this.cls];   // 궁극기 칸: 전직한 뒤에만 보인다
-    if (UD) { var urdy = !(this.tm.ult > 0), ucd = ULT.cd * (1 - this._pv('haste')); ctx.globalAlpha = 1; D._plate(U.x, U.y, U.w, U.h, 6, urdy); this.hit.push({ x: U.x, y: U.y, w: U.w, h: U.h, key: 'ult' }); if (UD.art) UD.art(ctx, U.x + 5, U.y + 5, U.w - 10, U.h - 10); else icon(UD.icon, U, 6);
-      if (!urdy) { var ur = Math.min(1, this.tm.ult / ucd); ctx.fillStyle = 'rgba(0,0,0,.62)'; ctx.fillRect(U.x + 3, U.y + 3 + (U.h - 6) * (1 - ur), U.w - 6, (U.h - 6) * ur); ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = '#000'; ctx.strokeText(Math.ceil(this.tm.ult), U.x + U.w / 2, U.y + U.h / 2); ctx.fillStyle = '#fff'; ctx.fillText(Math.ceil(this.tm.ult), U.x + U.w / 2, U.y + U.h / 2); }
+    if (UD) { var urdy = !(this.tm.ult > 0), ucd = ULT.cd * (1 - this._pv('haste')); ctx.globalAlpha = 1; D._plate(U.x, U.y, U.w, U.h, 6, urdy); this.hit.push({ x: U.x, y: U.y, w: U.w, h: U.h, key: 'ult' }); if (UD.art) skArt(UD, ctx, U.x + 5, U.y + 5, U.w - 10, U.h - 10, false, 1); else icon(UD.icon, U, 6);
+      if (!urdy) { var ur = Math.min(1, this.tm.ult / ucd); ctx.fillStyle = 'rgba(0,0,0,.62)'; ctx.fillRect(U.x + 3, U.y + 3 + (U.h - 6) * (1 - ur), U.w - 6, (U.h - 6) * ur); ctx.font = 'bold 13px MWFont,sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = '#000'; ctx.strokeText(Math.ceil(this.tm.ult), U.x + U.w / 2, U.y + U.h / 2); ctx.fillStyle = '#fff'; ctx.fillText(Math.ceil(this.tm.ult), U.x + U.w / 2, U.y + U.h / 2); }
       else { ctx.strokeStyle = 'rgba(255,225,110,' + (0.55 + 0.45 * Math.sin(D.time * 9)).toFixed(3) + ')'; ctx.lineWidth = 2.5; ctx.strokeRect(U.x + 1, U.y + 1, U.w - 2, U.h - 2); } }
     var U2 = this.ult2Btn, UD2 = this.cls && ULT2[this.cls];   /* 둘째 궁극기 칸 (무사의 투룡) */
-    if (UD2) { var u2rdy = !(this.tm.ult2 > 0), u2cd = UD2.cd * (1 - this._pv('haste')); ctx.globalAlpha = 1; D._plate(U2.x, U2.y, U2.w, U2.h, 6, u2rdy); this.hit.push({ x: U2.x, y: U2.y, w: U2.w, h: U2.h, key: 'ult2' }); UD2.art(ctx, U2.x + 5, U2.y + 5, U2.w - 10, U2.h - 10);
-      if (!u2rdy) { var u2r = Math.min(1, this.tm.ult2 / u2cd); ctx.fillStyle = 'rgba(0,0,0,.62)'; ctx.fillRect(U2.x + 3, U2.y + 3 + (U2.h - 6) * (1 - u2r), U2.w - 6, (U2.h - 6) * u2r); ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineWidth = 3; ctx.strokeStyle = '#000'; ctx.strokeText(Math.ceil(this.tm.ult2), U2.x + U2.w / 2, U2.y + U2.h / 2); ctx.fillStyle = '#fff'; ctx.fillText(Math.ceil(this.tm.ult2), U2.x + U2.w / 2, U2.y + U2.h / 2); }
+    if (UD2) { var u2rdy = !(this.tm.ult2 > 0), u2cd = UD2.cd * (1 - this._pv('haste')); ctx.globalAlpha = 1; D._plate(U2.x, U2.y, U2.w, U2.h, 6, u2rdy); this.hit.push({ x: U2.x, y: U2.y, w: U2.w, h: U2.h, key: 'ult2' }); skArt(UD2, ctx, U2.x + 5, U2.y + 5, U2.w - 10, U2.h - 10, false, 1);
+      if (!u2rdy) { var u2r = Math.min(1, this.tm.ult2 / u2cd); ctx.fillStyle = 'rgba(0,0,0,.62)'; ctx.fillRect(U2.x + 3, U2.y + 3 + (U2.h - 6) * (1 - u2r), U2.w - 6, (U2.h - 6) * u2r); ctx.font = 'bold 13px MWFont,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineWidth = 3; ctx.strokeStyle = '#000'; ctx.strokeText(Math.ceil(this.tm.ult2), U2.x + U2.w / 2, U2.y + U2.h / 2); ctx.fillStyle = '#fff'; ctx.fillText(Math.ceil(this.tm.ult2), U2.x + U2.w / 2, U2.y + U2.h / 2); }
       else { ctx.strokeStyle = this.aim2 ? '#fff2b0' : 'rgba(255,150,90,' + (0.55 + 0.45 * Math.sin(D.time * 9 + 1.5)).toFixed(3) + ')'; ctx.lineWidth = this.aim2 ? 4 : 2.5; ctx.strokeRect(U2.x + 1, U2.y + 1, U2.w - 2, U2.h - 2);
-        if (this.aim2) { ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineWidth = 3; ctx.strokeStyle = '#000'; ctx.strokeText('조준', U2.x + U2.w / 2, U2.y - 8); ctx.fillStyle = '#fff2b0'; ctx.fillText('조준', U2.x + U2.w / 2, U2.y - 8); } } }
+        if (this.aim2) { ctx.font = 'bold 10px MWFont,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineWidth = 3; ctx.strokeStyle = '#000'; ctx.strokeText('조준', U2.x + U2.w / 2, U2.y - 8); ctx.fillStyle = '#fff2b0'; ctx.fillText('조준', U2.x + U2.w / 2, U2.y - 8); } } }
     ctx.globalAlpha = 1; ctx.textAlign = 'left'; if (this.bossF) this._bossHud();
   };
-  P._menuRows = function () { var D = this.D, rk = D._rankShow && D.constructor.RANK && D.constructor.RANK.surv; return [['resume', '계속하기'], ['sound', '소리: ' + (D.soundOn ? '켬' : '끔')]].concat(rk ? [['rank', '명예의 전당 보기']] : []).concat(this.charPick ? [] : [['share', '친구 초대 · 공유하기']]).concat([['retry', '다시 하기'], ['exit', '모드 선택으로']]); };   /* 485번(2026-12-03 사용자 "죽지 않아도 메인 메뉴에서 공유하기") — 캐릭터를 고르기 전에는 없다(보낼 캐릭터가 없음) */   // 명예의 전당 보기 (377번, 2026-11-26 사용자 "서바이벌 메뉴에 명예의 전당 보기 기능") — 보기만(기록 올리기는 결과 화면에서), 지금 갈래의 판이 먼저 열린다
+  P._menuRows = function () { var D = this.D, rk = D._rankShow && D.constructor.RANK && D.constructor.RANK.surv; return [['resume', '계속하기'], ['sound', '소리: ' + (D.soundOn ? '켬' : '끔')]].concat(this.charPick ? [] : [['dex', '스킬 도감']]).concat(rk ? [['rank', '명예의 전당 보기']] : []).concat(this.charPick ? [] : [['share', '친구 초대 · 공유하기']]).concat([['retry', '다시 하기'], ['exit', '모드 선택으로']]); };   /* 485번(2026-12-03 사용자 "죽지 않아도 메인 메뉴에서 공유하기") — 캐릭터를 고르기 전에는 없다(보낼 캐릭터가 없음) */   // 명예의 전당 보기 (377번, 2026-11-26 사용자 "서바이벌 메뉴에 명예의 전당 보기 기능") — 보기만(기록 올리기는 결과 화면에서), 지금 갈래의 판이 먼저 열린다
   P._drawMenu = function () {
     var D = this.D, ctx = D.ctx, W = D.W, H = D.H, rows = this._menuRows(), pw = Math.min(250, W - 40), rh = 44, ph = 52 + rows.length * (rh + 8) + 6, px = Math.round((W - pw) / 2), py = Math.round(Math.max(60, (H - ph) / 2 - 40)), i;
     ctx.fillStyle = 'rgba(4,6,10,.72)'; ctx.fillRect(0, 0, W, H); D._plate(px, py, pw, ph, 8, false);
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = 'bold 16px sans-serif'; ctx.fillStyle = '#ffe9b0'; ctx.fillText('일시정지', W / 2, py + 26);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = 'bold 16px MWFont,sans-serif'; ctx.fillStyle = '#ffe9b0'; ctx.fillText('일시정지', W / 2, py + 26);
     this.menuBox = { x: px, y: py, w: pw, h: ph }; this.menuRowBoxes = [];
     for (i = 0; i < rows.length; i++) { var b = { x: px + 14, y: py + 52 + i * (rh + 8), w: pw - 28, h: rh, act: rows[i][0] }; this.menuRowBoxes.push(b);
-      D._plate(b.x, b.y, b.w, b.h, 5, false); ctx.font = 'bold 14px sans-serif'; ctx.fillStyle = b.act === 'exit' || b.act === 'retry' ? '#ffb4a8' : b.act === 'rank' ? '#ffd36e' : b.act === 'share' ? '#ffe08a' : '#dfe6f5'; ctx.fillText(rows[i][1], b.x + b.w / 2, b.y + b.h / 2); }
+      D._plate(b.x, b.y, b.w, b.h, 5, false); ctx.font = 'bold 14px MWFont,sans-serif'; ctx.fillStyle = b.act === 'exit' || b.act === 'retry' ? '#ffb4a8' : b.act === 'rank' ? '#ffd36e' : b.act === 'share' ? '#ffe08a' : '#dfe6f5'; ctx.fillText(rows[i][1], b.x + b.w / 2, b.y + b.h / 2); }
     this._drawShareMsg(py + ph + 10); ctx.textAlign = 'left';
+  };
+  /* 스킬 도감 (553번, 2026-12-04 사용자 "스킬 도감 기능을 넣어서 아무 때나 스킬에 대한 설명과 레벨업당 수치 같은 걸 보게", "마름모 방식으로", "캐릭터 고르는 화면엔 없어도"):
+     일시정지 메뉴 → 한 화면에 직업 탭 · 아이콘 격자(액티브/패시브/궁극기) · 아래 설명 판. 설명 판의 마름모 다섯 = 레벨 — 누르면 그 레벨의 설명, 앞 레벨과 달라진 숫자는 금빛.
+     탭의 스킬 목록은 카드 뽑기(_roll)와 같은 조건(캐릭터·갈래 전용·drop·검술)으로 거른다 — 가진 스킬 수·칸 수 같은 판 상태 조건은 뺀다 */
+  var DEX_TABS = [{ k: 'thief', ch: 'thief', cls: null, name: '도둑' }, { k: 'venom', ch: 'thief', cls: 'venom' }, { k: 'shadow', ch: 'thief', cls: 'shadow' }, { k: 'archer', ch: 'archer', cls: null, name: '궁수' }, { k: 'marcher', ch: 'archer', cls: 'marcher' }, { k: 'lancer', ch: 'archer', cls: 'lancer' }];
+  function dexList(T) {
+    var act = [], pas = [], ult = [];
+    Object.keys(SK).forEach(function (k) { var s = SK[k]; if (s.off || !s.desc) return;
+      if (T.ch === 'archer' ? !(s.ch || k === 'blink' || k === 'regen') : s.ch) return; if (k === 'bow' && T.cls === 'lancer') return;
+      if (s.only && T.cls !== s.only) return; if (k === 'fever' && T.cls && T.cls !== 'venom') return; if (T.cls && CLS[T.cls].drop && CLS[T.cls].drop.indexOf(k) >= 0) return;
+      if (s.tree === 'blade' ? T.cls !== 'shadow' : (T.cls === 'shadow' && s.tree !== 'pas' && k !== 'blink' && k !== 'shadow')) return;
+      (isPas(s) || s.trait ? pas : act).push(k); });
+    if (T.cls && ULT[T.cls]) ult.push('ult'); if (T.cls && ULT2[T.cls]) ult.push('ult2');
+    return [['액티브', act], ['패시브', pas], ['궁극기', ult]].filter(function (g) { return g[1].length; });
+  }
+  P._dexOpen = function () { var self = this, ti = 0; DEX_TABS.forEach(function (T, i) { if (T.ch === (self.char === 'archer' ? 'archer' : 'thief') && T.cls === (self.cls || null)) ti = i; }); arcType(this.D); this._need([ARC_ID]);   /* 디코이·백스텝 아이콘은 마법궁수 그림을 쓴다 — 도둑 계열로 하는 판에서는 안 받아 둔 그림 */ this.dex = { tab: ti, key: null, lv: 1, t: 0 }; this._dexPick(dexList(DEX_TABS[ti])[0][1][0]); };
+  P._dexMine = function () { var T = DEX_TABS[this.dex.tab]; return T.ch === (this.char === 'archer' ? 'archer' : 'thief') && T.cls === (this.cls || null); };   /* 지금 내 직업의 탭인가 — 가진 스킬·레벨 표시는 여기서만 */
+  P._dexPick = function (k) { this.dex.key = k; this.dex.lv = (this._dexMine() && this.sk[k]) || 1; };
+  P._dexTap = function (x, y) {
+    var X = this.dex, B = X.boxes || [], i; if (X.t < 0.15) return;
+    for (i = 0; i < B.length; i++) if (inBox(B[i], x, y)) { var b = B[i]; if (b.close) this.dex = null; else if (b.tab != null) { X.tab = b.tab; this._dexPick(dexList(DEX_TABS[b.tab])[0][1][0]); } else if (b.key) this._dexPick(b.key); else if (b.lv) X.lv = b.lv; return; }
+    if (X.box && !inBox(X.box, x, y)) this.dex = null;
+  };
+  P._drawDex = function () {   /* 554번: 검토 뒤 손질 — 제목 가운데·묶음 이름 대신 금빛 줄·설명 판도 갈색 틀·판 높이는 그 탭에서 가장 긴 설명에 맞춤·고른 레벨은 큰 마름모 + 'Lv n'·왼쪽 줄 통일 */
+    var D = this.D, ctx = D.ctx, W = D.W, H = D.H, X = this.dex, T = DEX_TABS[X.tab], G = dexList(T), mine = this._dexMine(), self = this, IC = D.data.fx.icon, icons = D.assets.get('acticons'), pw = Math.min(W - 12, 372), px = Math.round((W - pw) / 2), L = px + 14, cell = 40, gap = 6, per = Math.floor((pw - 28 + gap) / (cell + gap)), dw = pw - 28, i, y;
+    X.t += 1 / 60; X.boxes = [];
+    var defOf = function (k) { return k === 'ult' ? ULT[T.cls] : k === 'ult2' ? ULT2[T.cls] : SK[k]; }, evOf = function (k) { var e = SK[k] && SK[k].evo; return !!(e && T.cls === e.cls); }, awkOf = function (k) { var s0 = SK[k]; return s0 && s0.awk && !(s0.awk.not && s0.awk.not.indexOf(T.cls) >= 0) ? s0.awk : null; },
+      sheet = function (ic, pas, bx, by, sz) { var fi = ic * 2; if (icons && IC) ctx.drawImage(pas ? greenSheet(icons) : icons, (fi % IC.cols) * IC.w, Math.floor(fi / IC.cols) * IC.h, IC.w, IC.h, bx, by, sz, sz); },
+      drawIc = function (k, bx, by, sz) { var s0 = defOf(k), ev = evOf(k), u = k === 'ult' || k === 'ult2'; if (artOf(s0, ev)) skArt(s0, ctx, bx, by, sz, sz, ev, u); else sheet(s0.icon, !u && isPas(s0), bx, by, sz); };
+    ctx.font = '12px MWFont,sans-serif';
+    if (X.dhTab !== X.tab) { var mxl = 2; G.forEach(function (g) { g[1].forEach(function (k) { var s0 = defOf(k), A0 = awkOf(k), n = 0, lv; for (lv = 1; lv <= 5; lv++) n = Math.max(n, Math.min(4, D._wrap(String(s0.desc(lv, evOf(k))), dw - 24).length)); if (A0) n += Math.min(2, D._wrap('각성 「' + A0.name + '」 ' + A0.text, dw - 24).length); mxl = Math.max(mxl, n); }); }); X.dh = 66 + mxl * 17 + 14; X.dhTab = X.tab; }   /* 설명 판 높이: 이 탭에서 가장 긴 설명 — 스킬을 바꿔도 창이 출렁이지 않고 빈 자리도 적다 */
+    var rowsN = G.reduce(function (a, g) { return a + Math.ceil(g[1].length / per); }, 0), gh = (G.length - 1) * 10 + rowsN * (cell + gap) - gap, dh = X.dh, ph = 44 + 34 + 10 + gh + 12 + dh + 14, py = Math.round(Math.max(8, (H - ph) / 2));
+    ctx.fillStyle = 'rgba(4,6,10,.8)'; ctx.fillRect(0, 0, W, H); D._plate(px, py, pw, ph, 8, false); X.box = { x: px, y: py, w: pw, h: ph };
+    ctx.textBaseline = 'middle'; ctx.textAlign = 'center'; ctx.font = 'bold 16px MWFont,sans-serif'; ctx.fillStyle = '#ffe9b0'; ctx.fillText('스킬 도감', W / 2, py + 24);
+    var cb = { x: px + pw - 14 - 48, y: py + 11, w: 48, h: 26, close: 1 }; X.boxes.push(cb); D._plate(cb.x, cb.y, cb.w, cb.h, 4, false); ctx.font = 'bold 12px MWFont,sans-serif'; ctx.fillStyle = '#ffd36e'; ctx.fillText('닫기', cb.x + cb.w / 2, cb.y + cb.h / 2);
+    var tw = Math.floor((dw + 4) / DEX_TABS.length); y = py + 44;   /* 직업 탭: 이름 글자 — 그림으로 해 봤으나 단검·화살·창이 모두 비스듬한 한 줄이라 구분이 안 됐다 */
+    for (i = 0; i < DEX_TABS.length; i++) { var Ti = DEX_TABS[i], tb = { x: L + i * tw, y: y, w: tw - 4, h: 32, tab: i }, on = i === X.tab; X.boxes.push(tb); ctx.globalAlpha = on ? 1 : 0.6; D._plate(tb.x, tb.y, tb.w, tb.h, 4, on); ctx.globalAlpha = 1; ctx.font = '11px MWFont,sans-serif'; ctx.fillStyle = on ? '#ffe9b0' : '#a08f6c'; ctx.fillText(Ti.name || CLS[Ti.cls].name, tb.x + tb.w / 2, tb.y + tb.h / 2); }
+    y += 32 + 12;
+    G.forEach(function (g, gi) { if (gi) { ctx.fillStyle = 'rgba(201,164,74,.45)'; ctx.fillRect(L, y - 8, dw, 1); }   /* 묶음(액티브·패시브·궁극기) 사이: 금빛 줄 */
+      g[1].forEach(function (k, n) { var b = { x: L + (n % per) * (cell + gap), y: y + Math.floor(n / per) * (cell + gap), w: cell, h: cell, key: k }, own = mine && self.sk[k]; X.boxes.push(b); D._plate(b.x, b.y, b.w, b.h, 4, k === X.key); drawIc(k, b.x + 4, b.y + 4, cell - 8);
+        if (own) { ctx.font = 'bold 10px MWFont,sans-serif'; ctx.textAlign = 'right'; ctx.lineWidth = 3; ctx.strokeStyle = '#000'; ctx.strokeText(own, b.x + b.w - 3, b.y + b.h - 7); ctx.fillStyle = '#fff'; ctx.fillText(own, b.x + b.w - 3, b.y + b.h - 7); }
+        if (k === X.key) { ctx.strokeStyle = '#ffd36e'; ctx.lineWidth = 1.5; ctx.strokeRect(b.x + 1.5, b.y + 1.5, b.w - 3, b.h - 3); } });
+      y += Math.ceil(g[1].length / per) * (cell + gap) + 10; });
+    /* 설명 판: 그림 · 이름 · 레벨 마름모(고른 레벨은 크게 + 'Lv n') · 그 레벨의 설명(앞 레벨과 달라진 숫자는 금빛) · 각성 */
+    var k = X.key, s = defOf(k), isU = k === 'ult' || k === 'ult2', ev = evOf(k), l = isU ? 5 : X.lv, dx = L, dy = y - 4, tx = dx + 58, dia = function (mx, my, r, col) { ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(mx, my - r); ctx.lineTo(mx + r, my); ctx.lineTo(mx, my + r); ctx.lineTo(mx - r, my); ctx.closePath(); ctx.fill(); };
+    D._plate(dx, dy, dw, dh, 5, false); drawIc(k, dx + 14, dy + 14, 36);
+    ctx.textAlign = 'left'; ctx.font = 'bold 15px MWFont,sans-serif'; ctx.fillStyle = '#ffe9b0'; ctx.fillText(isU ? s.name : ev ? s.evo.name : s.name, tx, dy + 24);
+    if (!isU) { for (i = 1; i <= 5; i++) { var mx = tx + 8 + (i - 1) * 18, my = dy + 44, r = i === l ? 8 : 5; X.boxes.push({ x: mx - 9, y: my - 13, w: 18, h: 26, lv: i }); dia(mx, my, r + 2, '#000'); dia(mx, my, r, i === l ? '#fff2b0' : i < l ? '#e6c476' : '#4a3f2a'); }
+      ctx.font = 'bold 12px MWFont,sans-serif'; ctx.fillStyle = '#ffd36e'; ctx.fillText('Lv ' + l, tx + 8 + 5 * 18, dy + 44); }
+    else { ctx.font = '12px MWFont,sans-serif'; ctx.fillStyle = '#9cc0ff'; ctx.fillText('대기 ' + Math.round(s.cd || ULT.cd) + '초', tx, dy + 44); }
+    ctx.font = '12px MWFont,sans-serif'; var NUM = /\d+(?:\.\d+)?/g, cur = String(s.desc(l, ev)), old = !isU && l > 1 ? (String(s.desc(l - 1, ev)).match(NUM) || []) : null, ni = 0, ly = dy + 72;
+    D._wrap(cur, dw - 24).slice(0, 4).forEach(function (ln) { var lx = dx + 14, last = 0, m; NUM.lastIndex = 0;
+      while ((m = NUM.exec(ln))) { var pre = ln.slice(last, m.index); ctx.fillStyle = '#dfe6f5'; ctx.fillText(pre, lx, ly); lx += ctx.measureText(pre).width; ctx.fillStyle = old && old[ni] !== m[0] ? '#ffd36e' : '#dfe6f5'; ctx.fillText(m[0], lx, ly); lx += ctx.measureText(m[0]).width; last = m.index + m[0].length; ni++; }
+      ctx.fillStyle = '#dfe6f5'; ctx.fillText(ln.slice(last), lx, ly); ly += 17; });
+    var A = !isU ? awkOf(k) : null; if (A) { ctx.fillStyle = l >= 5 ? '#7fe0ff' : '#8fa3b5'; D._wrap('각성 「' + A.name + '」 ' + A.text, dw - 24).slice(0, 2).forEach(function (ln) { ctx.fillText(ln, dx + 14, ly); ly += 17; }); }
+    ctx.textAlign = 'left';
   };
   P._menuTap = function (x, y, pid) {
     if (this.menuT < 0.15) return;
@@ -877,11 +956,12 @@
     if (!hit) { if (!inBox(this.menuBox, x, y)) this.menu = false; return; }
     if (hit === 'share') { this.sharePend = { id: pid, b: B[i] }; return; }   /* 손을 뗄 때 공유 시트를 연다(결과 화면과 같은 길) */
     if (hit === 'sound') { this.D.toggleSound(); return; }
+    if (hit === 'dex') { this._dexOpen(); return; }   /* 메뉴는 열어 둔다 — 도감을 닫으면 일시정지 메뉴로 돌아온다 */
     if (hit === 'rank') { this.D._rankShow(false, { stage: this.char === 'archer' ? (this.cls === 'lancer' ? 4 : 3) : this.cls === 'shadow' ? 1 : 0, res: null }); return; }   // 메뉴는 열어 둔다 — 순위 창을 닫으면 일시정지 메뉴로 돌아온다
     this.menu = false;
     if (hit === 'retry') this.reset(); else if (hit === 'exit') this.exit();
   };
-  P.openMenu = function () { this.menu = true; this.menuT = 0; this.stick = null; this.keys = {}; };
+  P.openMenu = function () { this.dex = null; this.menu = true; this.menuT = 0; this.stick = null; this.keys = {}; };
 
   /* 모드 선택으로 돌아간다: 캔버스와 입력을 디펜스에 돌려준다 */
   P.exit = function () {
@@ -898,7 +978,7 @@
       if (self.invite) { if (self.invite.t > 0.4 && self.invite.t < INVITE.sec - INVITE.out) self.invite.t = INVITE.sec - INVITE.out; return; }   /* 초대 토스트: 누르면 바로 들어간다 */
       if (self.guide) { if (self.guideT > 0.4) { self.guide = false; if (D._raceSnd) D._raceSnd('click'); } return; }   // 시작 안내: 아무 데나 누르면 시작
       D.sfx.unlock(); D.bgm.resume();
-      if (self.menu) { self._menuTap(x, y, e.pointerId); return; }
+      if (self.menu) { if (self.dex) self._dexTap(x, y); else self._menuTap(x, y, e.pointerId); return; }
       if (self.bossAsk) { self._bossAskTap(x, y); return; }
       if (self.cards) { self._cardTap(x, y); return; }
       if (self.info) { self._infoTap(x, y); return; }
@@ -923,7 +1003,7 @@
       var PR = self.press; if (PR && PR.id === e.pointerId) { self.press = null; if (e.type === 'pointerup' && on() && !self.cards && !self.menu && !self.over) self._slotTap(PR.key); } };
     cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
     root.addEventListener('keydown', function (e) { if (!on()) return;
-      if (e.key === 'Escape') { if (self.menu) self.menu = false; else self.openMenu(); return; }
+      if (e.key === 'Escape') { if (self.dex) self.dex = null; else if (self.menu) self.menu = false; else self.openMenu(); return; }
       if (e.code === 'KeyM' && !e.repeat) { D.sfx.unlock(); D.toggleSound(); return; }
       if (e.code === 'Space' && !e.repeat) { e.preventDefault(); self._blink(0, 0); return; }
       if (e.code === 'KeyE' && !e.repeat) { self._slotTap('ult'); return; } if (e.code === 'KeyR' && !e.repeat) { self._slotTap('ult2'); return; }
@@ -1080,14 +1160,14 @@
   var arc0Type = function (D) { return mkType(D, ARC0_ID, '궁수', ARC0, ARC02); };
   var lanType = function (D) { var T = mkType(D, LAN_ID, '마법창병', LAN, LAN2); if (!T.thrustA) { var m = LAN.anim.more['돌리기']; T.thrustA = T.anim.atk; T.spinA = { n: m.n, hit: m.hit != null ? m.hit : 3, f: m.f }; } return T; };   /* 공격 동작 둘: 찌르기(thrustA) · 돌리기(spinA) — 쓸 때마다 anim.atk 를 갈아 끼운다 (_lanPose) */
   var CHARS = { on: !/[?&]chars=0/.test(root.location.search),   /* 478번(2026-12-03 사용자 "캐릭터 선택 창까지 정식으로 배포하자"): 고르는 화면이 늘 뜬다(?chars=0 이면 예전처럼 바로 도둑) */ hero: (/[?&]hero=([a-z]+)/.exec(root.location.search) || [])[1] || null,
-    list: [{ k: 'thief', name: '도둑', unit: 55, col: '#9cc0ff', lines: ['단검을 던지는 날랜 도둑', '레벨 8에 대도의 길·무사의 길로 전직'] }, { k: 'archer', name: '궁수', unit: ARC0_ID, col: '#ff9db0', lines: ['활을 쏘는 궁수', '레벨 8에 마법궁수·마법창병으로 전직'] }] };
+    list: [{ k: 'thief', name: '도둑', unit: 55, col: '#9cc0ff', h: 75 /* 고르는 화면의 키: 기본 88 에서 궁수 머리 하나(약 13)만큼 작게 — 같은 키면 도둑이 비대해 보인다(사용자, 549번) */, lines: ['단검을 던지는 날랜 도둑', '대도·무사로 전직'] }, { k: 'archer', name: '궁수', unit: ARC0_ID, col: '#ff9db0', lines: ['활을 쏘는 궁수', '마법궁수·마법창병으로 전직'] }] };
   var CLS = {
     /* lines = 전직 카드의 설명 — 짧고 쉬운 말로 세 줄(무엇을 하는 갈래인지 · 특징 · 궁극기). 2026-11-20 사용자 "사람이 읽기 쉬운 형태로 길지 않게". 자세한 수치는 스킬 칸을 꾹 눌러 본다 */
-    venom: { name: '대도의 길', icon: 61, hp: 20, hpLv: 5, armor: 1.12,   /* 365번(2026-11-23 사용자 "대도의 생명력과 방어력을 무사보다 약하게"): 전직 때 체력 +50 → +hp, 레벨마다 체력 +6 → +hpLv, 받는 피해 × armor (무사는 +50 · +6 · ×0.92) */ drop: ['poison', 'gas'],   // 쓰로워는 물리 공격만 — 독 단도·유독가스를 못 쓴다 (2026-11-20 사용자 "쓰로워의 독 단도 제거, 물리 공격만으로 승부"). 출혈은 물리라 그대로
+    venom: { name: '대도', icon: 61, hp: 20, hpLv: 5, armor: 1.12,   /* 365번(2026-11-23 사용자 "대도의 생명력과 방어력을 무사보다 약하게"): 전직 때 체력 +50 → +hp, 레벨마다 체력 +6 → +hpLv, 받는 피해 × armor (무사는 +50 · +6 · ×0.92) */ drop: ['poison', 'gas'],   // 쓰로워는 물리 공격만 — 독 단도·유독가스를 못 쓴다 (2026-11-20 사용자 "쓰로워의 독 단도 제거, 물리 공격만으로 승부"). 출혈은 물리라 그대로
    // 이름 (2026-11-19 사용자): 베놈 쓰로워 → 쓰로워 · 사일런트 트래퍼 → 트래퍼 · 섀도우 인필트레이터 → 어쌔신
- col: '#ffcf7a', lines: ['단검을 가장 많이, 가장 넓게 던집니다', '맞은 적은 피를 흘리고 다팅 피버가 강해집니다', '궁극기: 무차별 난사 — 화면의 모든 적에게 단검을 퍼붓습니다'] },
+ col: '#ffcf7a', lines: ['단검을 가장 많이, 가장 넓게 던집니다', '적은 피를 흘리고 다팅 피버 강화', '궁극기 「무차별 난사」: 화면 전체에 단검'] },
     /* 전직은 두 갈래로 확정 (319번, 2026-11-20 사용자: "전직을 두 갈래로 확정. 네이밍은 대도의 길, 무사의 길. 기존의 함정 전문가 전직은 없애자"). 트래퍼의 정의는 CLS_OFF 로 옮겨 두었다 — 폭탄 던지기·독 폭탄·암흑 폭탄·폭탄 다발·폭탄 개미 코드는 남아 있지만 고를 수 없다 */
-    shadow: { name: '무사의 길', icon: 80, col: '#c9a8ff', unit: 15, hp: q('bhp', 70), hpLv: q('bhplv', 8), lines: ['마법전사가 되어 칼로 가까이서 벱니다', '그림자에 숨었다가 적을 눌러 기습합니다', '궁극기 「천지파열무」: 대지를 갈라 화면의 모든 적을 칩니다', '한 명씩 베는 길 — 대도의 길보다 어렵습니다'] }
+    shadow: { name: '무사', icon: 80, col: '#c9a8ff', unit: 15, hp: q('bhp', 70), hpLv: q('bhplv', 8), lines: ['마법전사가 되어 칼로 가까이서 벱니다', '그림자에 숨었다가 적을 눌러 기습합니다', '궁극기 「천지파열무」: 대지를 가릅니다', '한 명씩 베는 길 — 대도보다 어렵습니다'] }
   };
   var CLS_OFF = {
     trapper: { name: '트래퍼', icon: 64, unit: 59, stat: 56,   /* 모습 = 확장판 환술사(59) 그대로 (2026-11-20 사용자 "이제부터 트래퍼의 아트는 확장판의 환술사의 아트를 그대로"). 능력치·단도 던지기는 대도(stat 56) 것 — 그림만 바뀐다. 전에는 대도 그림의 보라색만 녹색으로 돌렸다 */ drop: ['fever', 'scatter', 'double', 'surprise', 'assassin'],   /* 단도 흩뿌리기·더블 드로잉도 못 쓴다 (2026-11-20 사용자 "트래퍼는 단도 흩뿌리기 스킬 없어야 함" · "더블 드로잉도 없어야 해") */ col: '#7fe36a', lines: ['단검 대신 폭탄 — 한 발은 약하지만 둘레까지 터집니다', '독 폭탄·암흑 폭탄과 더 많은 함정(+3개씩)', '궁극기: 폭탄 개미 떼가 화면 곳곳으로 달려가 터집니다'] }
@@ -1194,7 +1274,7 @@
     while (this.exp >= this.expNeed) { this.exp -= this.expNeed; this.lv++; this.expNeed = GROW.need(this.lv); if (this.lv % GROW.cardLv === 0 && !this.noCards) this.pend++;   /* 382번(2026-11-26 사용자 "스킬 레벨업을 레벨 2당 1업으로"): 카드는 cardLv 레벨마다 한 장(짝수 레벨). 체력은 레벨마다 그대로 오른다 */ var h = this.hero, hl = this.cls && CLS[this.cls] && CLS[this.cls].hpLv ? CLS[this.cls].hpLv : GROW.hpLv; h.level = this.lv; h.maxHp += hl; h.hp = Math.min(h.maxHp, h.hp + hl + Math.round(h.maxHp * GROW.lvHeal)); }   /* 390번(사용자 "렙업하면 체력 50% 채워 줘"): 레벨이 오를 때마다 최대 체력의 lvHeal 만큼 회복 */
     if (this.lv > gl0) {   /* 레벨이 오를 때마다 오른 능력치를 보여 준다 (382번, 사용자 "레벨업당 스탯이 오르게 하고 렙업 때 스탯이 올랐다는 표시 — 스탯은 모든 렙업마다"): 체력·공격·방어는 원래 레벨마다 오른다(카드만 두 레벨에 한 장) — 주인공 머리 위에 1.6초, 카드가 뜨는 레벨에는 카드 제목 아래에도 */
       var gn = function (v) { return Math.round(v * 10) / 10; }, gp = ['체력 +' + (gh.maxHp - gm0), '회복 ' + Math.round(GROW.lvHeal * 100) + '%'], ga = gn(gR.attackValue(gh) - ga0), gd = gn(gdef() - gd0); if (ga > 0) gp.push('공격 +' + ga); if (gd > 0) gp.push('방어 +' + gd);
-      this.lvGain = { lv: this.lv, s: gp.join('  ·  ') }; this.texts.push({ x: gh.x, y: gh.y - gh.headY - 38, s: 'Lv ' + this.lv + '  ' + gp.join(' · '), t0: this.D.time, col: '#8fe89a', life: 1.6 }); }
+      this.lvGain = { lv: this.lv, s: gp.join('  ·  ') }; this.texts.push({ x: gh.x, y: gh.y - gh.headY - 38, s: 'Lv ' + this.lv /* 548번: 오른 능력치는 카드 화면 제목 아래에 나온다 — 여기 붙이면 새 글꼴 폭으로는 화면 밖으로 잘린다 */, t0: this.D.time, col: '#8fe89a', life: 1.6 }); }
   };
   /* 레벨업 카드 3장 (전직 레벨이면 전직 3갈래) */
   P._roll = function () {
@@ -1226,19 +1306,19 @@
     this.cards = null; this.stick = null; this.keys = {};
   };
   P._drawCards = function () {
-    var D = this.D, ctx = D.ctx, W = D.W, H = D.H, C = this.cards, self = this, cls = !!C[0].cls, al = Math.min(1, this.cardT / 0.25), cw = Math.min(W - 32, 340), ch = cls ? q('clsch', 150) : q('cardch', 118), gap = 12,   /* 455번(2026-12-01 사용자 "전직설명도 삐져나오던데 차라리 스킬칸과 전직설명칸을 조금씩 더 늘려줘"): 122·100 → 150·118 — 스킬 설명 네 줄, 전직 설명은 폭에 맞춰 접어 여섯 줄까지 */ x = Math.round((W - cw) / 2), tot = C.length * ch + (C.length - 1) * gap, y0 = Math.round((H - tot) / 2) + 14, IC = D.data.fx.icon, icons = D.assets.get('acticons');
+    var D = this.D, ctx = D.ctx, W = D.W, H = D.H, C = this.cards, self = this, cls = !!C[0].cls, al = Math.min(1, this.cardT / 0.25), cw = Math.min(W - 32, 340), ch = cls ? q('clsch', 128) /* 548번: 전직 설명이 서너 줄로 줄어 150 → 128 (아래 빈 자리) */ : q('cardch', 118), gap = 12,   /* 455번(2026-12-01 사용자 "전직설명도 삐져나오던데 차라리 스킬칸과 전직설명칸을 조금씩 더 늘려줘"): 122·100 → 150·118 — 스킬 설명 네 줄, 전직 설명은 폭에 맞춰 접어 여섯 줄까지 */ x = Math.round((W - cw) / 2), tot = C.length * ch + (C.length - 1) * gap, y0 = Math.round((H - tot) / 2) + 14, IC = D.data.fx.icon, icons = D.assets.get('acticons');
     ctx.fillStyle = 'rgba(4,6,10,' + (0.72 * al).toFixed(3) + ')'; ctx.fillRect(0, 0, W, H);
-    ctx.globalAlpha = al; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = 'bold 20px sans-serif'; ctx.fillStyle = cls ? '#ffd36e' : '#9cc0ff'; ctx.fillText(cls ? '전직' : '레벨 ' + this.lv + ' — 하나를 고르세요', W / 2, y0 - 30); if (this.lvGain && this.lvGain.lv === this.lv) { ctx.font = 'bold 12px sans-serif'; ctx.fillStyle = '#8fe89a'; ctx.fillText('레벨 업 — ' + this.lvGain.s, W / 2, y0 - 9); }   /* 이번 레벨에 오른 능력치 */
+    ctx.globalAlpha = al; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = 'bold 20px MWFont,sans-serif'; ctx.fillStyle = cls ? '#ffd36e' : '#9cc0ff'; ctx.fillText(cls ? '전직' : '레벨 ' + this.lv, W / 2, y0 - 30); if (this.lvGain && this.lvGain.lv === this.lv) { ctx.font = 'bold 12px MWFont,sans-serif'; ctx.fillStyle = '#8fe89a'; ctx.fillText(D._fit(this.lvGain.s.replace(/ {2}·  /g, ' '), W - 16), W / 2, y0 - 9); }   /* 이번 레벨에 오른 능력치 */
     C.forEach(function (c, i) { var b = c.box = { x: x, y: y0 + i * (ch + gap), w: cw, h: ch }, s = c.k && SK[c.k], l = c.k ? self._lvOf(c.k) : 0, ev = c.k && self._evo(c.k);
       D._plate(b.x, b.y, b.w, b.h, 7, false);
-      var M = c.m && MAST[c.m], mn = M ? self.mast[c.m] || 0 : 0, ic = c.cls ? CLS[c.cls].icon : c.heal ? 2 : M ? M.icon : s.icon, fi = ic * 2; if (c.cls && CLS[c.cls].art) CLS[c.cls].art(ctx, b.x + 16, b.y + 20, 40, 40);   /* 전직 카드도 직접 그린 그림(art)이 있으면 그것으로 (536번) */ else if (c.k && !c.cls && !c.heal && artOf(s, ev)) skArt(s, ctx, b.x + 16, b.y + 20, 40, 40, ev); else if (icons && IC) ctx.drawImage(M || (c.k && s && isPas(s)) ? greenSheet(icons) : icons, (fi % IC.cols) * IC.w, Math.floor(fi / IC.cols) * IC.h, IC.w, IC.h, b.x + 16, b.y + 18, 40, 44);
-      ctx.textAlign = 'left'; ctx.font = 'bold 16px sans-serif'; ctx.fillStyle = c.cls ? CLS[c.cls].col : '#ffe9b0'; ctx.fillText(c.cls ? CLS[c.cls].name : c.heal ? '응급처치' : M ? M.name : self._name(c.k), b.x + 68, b.y + 24);
-      if (M) { ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'right'; ctx.fillStyle = '#ffd36e'; ctx.fillText(mn + ' → ' + (mn + 1) + ' / ' + M.max, b.x + b.w - 16, b.y + 24); }   // 숙련: 쌓인 수
-      ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'right'; ctx.fillStyle = l ? '#9cc0ff' : '#9fe08a'; if (c.k) ctx.fillText(l ? 'Lv ' + l + ' → ' + (l + 1) : '새 스킬', b.x + b.w - 16, b.y + 24);
+      var M = c.m && MAST[c.m], mn = M ? self.mast[c.m] || 0 : 0, ic = c.cls ? CLS[c.cls].icon : c.heal ? 2 : M ? M.icon : s.icon, fi = ic * 2; if (c.cls && CLS[c.cls].art) skArt(CLS[c.cls], ctx, b.x + 16, b.y + 20, 40, 40, false, 1);   /* 전직 카드도 직접 그린 그림(art)이 있으면 그것으로 (536번) */ else if (c.k && !c.cls && !c.heal && artOf(s, ev)) skArt(s, ctx, b.x + 16, b.y + 20, 40, 40, ev); else if (icons && IC) ctx.drawImage(M || (c.k && s && isPas(s)) ? greenSheet(icons) : icons, (fi % IC.cols) * IC.w, Math.floor(fi / IC.cols) * IC.h, IC.w, IC.h, b.x + 16, b.y + 18, 40, 44);
+      ctx.textAlign = 'left'; ctx.font = 'bold 16px MWFont,sans-serif'; ctx.fillStyle = c.cls ? CLS[c.cls].col : '#ffe9b0'; ctx.fillText(c.cls ? CLS[c.cls].name : c.heal ? '응급처치' : M ? M.name : self._name(c.k), b.x + 68, b.y + 24);
+      if (M) { ctx.font = 'bold 11px MWFont,sans-serif'; ctx.textAlign = 'right'; ctx.fillStyle = '#ffd36e'; ctx.fillText(mn + ' → ' + (mn + 1) + ' / ' + M.max, b.x + b.w - 16, b.y + 24); }   // 숙련: 쌓인 수
+      ctx.font = 'bold 11px MWFont,sans-serif'; ctx.textAlign = 'right'; ctx.fillStyle = l ? '#9cc0ff' : '#9fe08a'; if (c.k) ctx.fillText(l ? 'Lv ' + l + ' → ' + (l + 1) : '새 스킬', b.x + b.w - 16, b.y + 24);
       if (c.k) { var wk = null; Object.keys(SK).forEach(function (q2) { var a2 = SK[q2].awk; if (!a2 || (a2.not && a2.not.indexOf(self.cls) >= 0) || self._awk(q2)) return; if (q2 === c.k && l === 4) wk = a2.name; });   // 이 카드를 고르면 각성이 완성된다
-        if (wk) { var wks = '각성 「' + wk + '」', wkw, wtx, wlv; ctx.font = 'bold 16px sans-serif'; wtx = b.x + 68 + ctx.measureText(self._name(c.k)).width + 7; ctx.font = 'bold 11px sans-serif'; wlv = b.x + b.w - 16 - ctx.measureText('Lv ' + l + ' → ' + (l + 1)).width - 6; wkw = ctx.measureText(wks).width + 10; if (wtx + wkw > wlv) { wks = '각성'; wkw = ctx.measureText(wks).width + 10; }   /* 458번(사용자 "각성 라벨을 스킬 제목의 바로 우측에 — 현재는 애매하게 걸쳐 있어서"): 카드 위 가장자리의 꼬리표 → 제목 바로 오른쪽. 자리가 모자라면 이름을 빼고 '각성' 만 */
+        if (wk) { var wks = '각성 「' + wk + '」', wkw, wtx, wlv; ctx.font = 'bold 16px MWFont,sans-serif'; wtx = b.x + 68 + ctx.measureText(self._name(c.k)).width + 7; ctx.font = 'bold 11px MWFont,sans-serif'; wlv = b.x + b.w - 16 - ctx.measureText('Lv ' + l + ' → ' + (l + 1)).width - 6; wkw = ctx.measureText(wks).width + 10; if (wtx + wkw > wlv) { wks = '각성'; wkw = ctx.measureText(wks).width + 10; }   /* 458번(사용자 "각성 라벨을 스킬 제목의 바로 우측에 — 현재는 애매하게 걸쳐 있어서"): 카드 위 가장자리의 꼬리표 → 제목 바로 오른쪽. 자리가 모자라면 이름을 빼고 '각성' 만 */
           ctx.fillStyle = 'rgba(8,20,30,.95)'; ctx.fillRect(wtx, b.y + 15, wkw, 17); ctx.strokeStyle = '#7fe0ff'; ctx.lineWidth = 1; ctx.strokeRect(wtx + 0.5, b.y + 15.5, wkw - 1, 16); ctx.fillStyle = '#7fe0ff'; ctx.textAlign = 'left'; ctx.fillText(wks, wtx + 5, b.y + 24); } }   /* 391번: 각성 표시를 카드 위 가장자리의 꼬리표로 — 전에는 설명 첫 줄 자리(y+40)에 써서 설명이 긴 카드에서 글자가 겹쳤다 */
-      ctx.textAlign = 'left'; ctx.font = '12px sans-serif'; ctx.fillStyle = '#c9d1e3';
+      ctx.textAlign = 'left'; ctx.font = '12px MWFont,sans-serif'; ctx.fillStyle = '#c9d1e3';
       var lines = c.cls ? [].concat.apply([], CLS[c.cls].lines.map(function (ln) { return D._wrap(ln, b.w - 84); })) : D._wrap(c.heal ? '체력을 ' + GROW.heal + ' 회복합니다' : M ? M.desc(mn) : s.desc(l + 1, ev), b.w - 84);
       var mx = c.cls ? 6 : 4; if (lines.length > mx) lines[mx - 1] += ' …';   /* 그래도 넘치면(글꼴이 넓은 기기) 끝에 줄임표 */ lines.slice(0, mx).forEach(function (ln, n) { ctx.fillText(ln, b.x + 68, b.y + 48 + n * 17, b.w - 80); }); });
     ctx.globalAlpha = 1; ctx.textAlign = 'left';
@@ -1252,47 +1332,47 @@
     var bg = ctx.createLinearGradient(0, cy - 62, 0, cy + 62); bg.addColorStop(0, 'rgba(60,0,0,0)'); bg.addColorStop(0.5, 'rgba(40,0,0,.82)'); bg.addColorStop(1, 'rgba(60,0,0,0)'); ctx.fillStyle = bg; ctx.fillRect(0, cy - 62, W, 124);
     ctx.fillStyle = 'rgba(255,70,50,.9)'; ctx.fillRect(0, cy - 44, W, 2); ctx.fillRect(0, cy + 42, W, 2);
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.translate(W / 2 + sh, cy - 12); ctx.scale(sc, sc);
-    ctx.font = 'bold 12px sans-serif'; ctx.fillStyle = '#ffb0a0'; ctx.fillText('— 경 고 —', 0, -24);
-    ctx.font = '900 34px sans-serif'; ctx.lineWidth = 6; ctx.strokeStyle = '#1a0000'; ctx.strokeText('최후의 3분', 0, 4); ctx.fillStyle = '#ff4a34'; ctx.fillText('최후의 3분', 0, 4); ctx.fillStyle = 'rgba(255,220,200,.9)'; ctx.fillText('최후의 3분', 0, 3);
+    ctx.font = 'bold 12px MWFont,sans-serif'; ctx.fillStyle = '#ffb0a0'; ctx.fillText('— 경 고 —', 0, -24);
+    ctx.font = '900 34px MWFont,sans-serif'; ctx.lineWidth = 6; ctx.strokeStyle = '#1a0000'; ctx.strokeText('최후의 3분', 0, 4); ctx.fillStyle = '#ff4a34'; ctx.fillText('최후의 3분', 0, 4); ctx.fillStyle = 'rgba(255,220,200,.9)'; ctx.fillText('최후의 3분', 0, 3);
     ctx.fillStyle = '#ff4a34'; ctx.globalCompositeOperation = 'source-atop'; ctx.globalCompositeOperation = 'source-over';
-    ctx.font = 'bold 12px sans-serif'; ctx.fillStyle = '#ffe2d8'; ctx.fillText('적이 광폭해졌다 — 1분마다 더 강해진다', 0, 34);   // "한 대만 맞아도 체력의 20% 가 사라진다" 줄은 뺐다 (343번, 사용자 — 규칙 자체는 그대로)
+    ctx.font = 'bold 12px MWFont,sans-serif'; ctx.fillStyle = '#ffe2d8'; ctx.fillText('적이 광폭해졌다 — 1분마다 더 강해진다', 0, 34);   // "한 대만 맞아도 체력의 20% 가 사라진다" 줄은 뺐다 (343번, 사용자 — 규칙 자체는 그대로)
     ctx.restore(); ctx.textAlign = 'left';
   };
   P._drawChars = function () {   /* 캐릭터 고르는 화면 (주소에 ?chars=1 이 있을 때만) — 칸마다 서 있는 모습·이름·한두 줄 */
     var D = this.D, ctx = D.ctx, W = D.W, H = D.H, L = CHARS.list, bw = Math.min(160, Math.floor((W - 40) / L.length)), bh = 230, x0 = Math.round((W - bw * L.length - 12 * (L.length - 1)) / 2), y0 = Math.round(H * 0.3), i;
-    arc0Type(D); this._need([ARC0_ID]); ctx.fillStyle = 'rgba(4,6,10,.8)'; ctx.fillRect(0, 0, W, H); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = 'bold 20px sans-serif'; ctx.fillStyle = '#ffe9b0'; ctx.fillText('캐릭터 선택', W / 2, y0 - 34);
+    arc0Type(D); this._need([ARC0_ID]); ctx.fillStyle = 'rgba(4,6,10,.8)'; ctx.fillRect(0, 0, W, H); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = 'bold 20px MWFont,sans-serif'; ctx.fillStyle = '#ffe9b0'; ctx.fillText('캐릭터 선택', W / 2, y0 - 34);
     this.charBtns = [];
     for (i = 0; i < L.length; i++) { var c = L[i], bx = x0 + i * (bw + 12), t = D.types[c.unit], im = D.assets.img['u' + c.unit], f = t && t.frames[t.anim.idle[3]]; this.charBtns.push({ x: bx, y: y0, w: bw, h: bh, k: c.k }); D._plate(bx, y0, bw, bh, 7, false);
-      if (f && im && im.complete && im.naturalWidth) { var sm = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false; ctx.save(); ctx.translate(bx + bw / 2, y0 + 112); ctx.scale(1.5, 1.5); ctx.drawImage(im, f[0], f[1], f[2], f[3], -f[4], -f[5], f[2], f[3]); ctx.restore(); ctx.imageSmoothingEnabled = sm; }
-      ctx.font = 'bold 16px sans-serif'; ctx.fillStyle = c.col; ctx.fillText(c.name, bx + bw / 2, y0 + 138); ctx.font = '11px sans-serif'; ctx.fillStyle = '#c9cfdd'; var ly = y0 + 160; c.lines.forEach(function (ln) { D._wrap(ln, bw - 16).forEach(function (w2) { ctx.fillText(w2, bx + bw / 2, ly); ly += 15; }); }); }
+      if (f && im && im.complete && im.naturalWidth) { var sm = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false; if (!c.bb) { var tc = document.createElement('canvas'), tg, td, tx, ty2, x1 = f[2], x2 = -1, y1 = f[3], y2 = -1; tc.width = f[2]; tc.height = f[3]; tg = tc.getContext('2d'); tg.drawImage(im, f[0], f[1], f[2], f[3], 0, 0, f[2], f[3]); td = tg.getImageData(0, 0, f[2], f[3]).data; for (ty2 = 0; ty2 < f[3]; ty2++) for (tx = 0; tx < f[2]; tx++) if (td[(ty2 * f[2] + tx) * 4 + 3] > 40) { if (tx < x1) x1 = tx; if (tx > x2) x2 = tx; if (ty2 < y1) y1 = ty2; if (ty2 > y2) y2 = ty2; } c.bb = x2 < 0 ? [0, 0, f[2], f[3]] : [x1, y1, x2 - x1 + 1, y2 - y1 + 1]; }   /* 549번(사용자 "캐릭터 고르기에서 키와 비율을 맞춰줘"): 그림의 실제 몸(투명 아닌 곳)을 재서 모든 캐릭터를 같은 키(88px)·같은 발 높이·가운데로 — 전에는 원본 크기 × 1.5 라 궁수가 도둑보다 훨씬 컸다 */ var ck = (c.h || 88) / c.bb[3]; ctx.save(); ctx.translate(bx + bw / 2, y0 + 118); ctx.scale(ck, ck); ctx.drawImage(im, f[0] + c.bb[0], f[1] + c.bb[1], c.bb[2], c.bb[3], -c.bb[2] / 2, -c.bb[3], c.bb[2], c.bb[3]); ctx.restore(); ctx.imageSmoothingEnabled = sm; }
+      ctx.font = 'bold 16px MWFont,sans-serif'; ctx.fillStyle = c.col; ctx.fillText(c.name, bx + bw / 2, y0 + 138); ctx.font = '11px MWFont,sans-serif'; ctx.fillStyle = '#c9cfdd'; var ly = y0 + 160; c.lines.forEach(function (ln) { D._wrap(ln, bw - 16).forEach(function (w2) { ctx.fillText(w2, bx + bw / 2, ly); ly += 15; }); }); }
     ctx.textAlign = 'left';
   };
   P._drawGuide = function () {
     var D = this.D, ctx = D.ctx, W = D.W, H = D.H, pw = Math.min(W - 28, 330), px = Math.round((W - pw) / 2), mins = Math.round(CFG.TIME / 60), rmin = Math.round(CFG.RAGE.at / 60), k = Math.min(1, this.guideT / 0.25),
-      L = [['목표', '사방에서 몰려오는 적을 ' + mins + '분 동안 버티세요. ' + rmin + '분부터는 적이 훨씬 강해지고, 끝까지 버티면 보스전입니다.'], ['조작', '화면을 끌어 움직입니다. 공격은 자동입니다.'], ['성장', '적을 잡아 경험치를 모으면 스킬 카드를 고릅니다.'], ['전직', '레벨 ' + GROW.classLv + (this.char === 'archer' ? '에 마법궁수·마법창병 중 하나로.' : '에 대도의 길·무사의 길 중 하나로.')], ['버튼', '오른쪽 아래 축지법, 전직 뒤에는 궁극기.']], rows = [], i;
-    ctx.font = '13px sans-serif'; L.forEach(function (e) { D._wrap(e[1], pw - 86).forEach(function (ln, n) { rows.push([n ? '' : e[0], ln]); }); });
+      L = [['목표', mins + '분 버티면 보스전'], ['조작', '끌어서 이동, 공격은 자동'], ['성장', '경험치 → 스킬 카드'], ['전직', (this.char === 'archer' ? '마법궁수·마법창병' : '대도·무사')], ['버튼', '오른쪽 아래 — 축지법·궁극기']]   /* 552번: 문장 → 한 줄씩(546번 방침). rmin(최후 3분 안내)은 뺐다 */, rows = [], i;
+    ctx.font = '13px MWFont,sans-serif'; L.forEach(function (e) { D._wrap(e[1], pw - 86).forEach(function (ln, n) { rows.push([n ? '' : e[0], ln]); }); });
     var ph = 74 + rows.length * 21 + 40, py = Math.round((H - ph) / 2);
     ctx.globalAlpha = k; ctx.fillStyle = 'rgba(4,6,10,.62)'; ctx.fillRect(0, 0, W, H); D._plate(px, py, pw, ph, 7, false);
-    ctx.textBaseline = 'middle'; ctx.textAlign = 'center'; ctx.font = 'bold 20px sans-serif'; ctx.fillStyle = '#ffe9b0'; ctx.fillText('서바이벌', W / 2, py + 30);
-    ctx.font = '12px sans-serif'; ctx.fillStyle = '#9cc0ff'; ctx.fillText('영웅 한 명으로 살아남기', W / 2, py + 52);   /* 503번(사용자 "도둑 한 명으로 살아남기를 범용으로 바꾸든가 없애든가"): 캐릭터가 여럿이라 '도둑' → '영웅' */
-    ctx.textAlign = 'left'; for (i = 0; i < rows.length; i++) { var ry = py + 82 + i * 21; if (rows[i][0]) { ctx.font = 'bold 12px sans-serif'; ctx.fillStyle = '#ffcf7a'; ctx.fillText(rows[i][0], px + 22, ry); } ctx.font = '13px sans-serif'; ctx.fillStyle = '#dfe5f2'; ctx.fillText(rows[i][1], px + 64, ry); }
-    ctx.textAlign = 'center'; ctx.font = 'bold 13px sans-serif'; ctx.fillStyle = 'rgba(255,233,176,' + (0.55 + 0.45 * Math.sin(this.guideT * 4)).toFixed(2) + ')'; ctx.fillText('화면을 누르면 시작', W / 2, py + ph - 22);
+    ctx.textBaseline = 'middle'; ctx.textAlign = 'center'; ctx.font = 'bold 20px MWFont,sans-serif'; ctx.fillStyle = '#ffe9b0'; ctx.fillText('서바이벌', W / 2, py + 30);
+    ctx.font = '12px MWFont,sans-serif'; ctx.fillStyle = '#9cc0ff'; ctx.fillText('영웅 한 명으로 살아남기', W / 2, py + 52);   /* 503번(사용자 "도둑 한 명으로 살아남기를 범용으로 바꾸든가 없애든가"): 캐릭터가 여럿이라 '도둑' → '영웅' */
+    ctx.textAlign = 'left'; for (i = 0; i < rows.length; i++) { var ry = py + 82 + i * 21; if (rows[i][0]) { ctx.font = 'bold 12px MWFont,sans-serif'; ctx.fillStyle = '#ffcf7a'; ctx.fillText(rows[i][0], px + 22, ry); } ctx.font = '13px MWFont,sans-serif'; ctx.fillStyle = '#dfe5f2'; ctx.fillText(rows[i][1], px + 64, ry); }
+    ctx.textAlign = 'center'; ctx.font = 'bold 13px MWFont,sans-serif'; ctx.fillStyle = 'rgba(255,233,176,' + (0.55 + 0.45 * Math.sin(this.guideT * 4)).toFixed(2) + ')'; ctx.fillText('화면을 누르면 시작', W / 2, py + ph - 22);
     ctx.globalAlpha = 1; ctx.textAlign = 'left';
   };
   /* 스킬 설명 카드 (칸을 꾹 누르면): 이름·단계·지금 효과·다음 단계. 각성 조건. 고급 스킬(SK.man)은 [궁극기 칸에 올리기] — 올리면 자동으로 안 나가고 궁극기 칸을 눌러 쓴다(위력 ×1.5·대기 −25%) */
   P._drawInfo = function () {
     if (STATE[this.info.key]) { this._drawStInfo(this.info.key); return; }
-    var D = this.D, ctx = D.ctx, W = D.W, H = D.H, k = this.info.key, isU = k === 'ult' || k === 'ult2', s = k === 'ult2' ? ULT2[this.cls] : isU ? ULT[this.cls] : SK[k], l = isU ? 5 : (this.sk[k] || 1), A = s.awk && !(s.awk.not && s.awk.not.indexOf(this.cls) >= 0) ? s.awk : null, akl = A ? (ctx.font = '12px sans-serif' /* 513번: 줄 나눔을 그릴 글꼴로 잰다 — 전에는 앞서 쓰던 글꼴(HUD 의 작은 굵은 글씨 등)로 재서 각성 줄이 판 밖으로 나갈 수 있었다 */, D._wrap('각성 「' + A.name + '」 — ' + A.text + '  (5단계에서 각성)', Math.min(W - 24, 350) - 36)) : [], ev = !isU && this._evo(k), IC = D.data.fx.icon, icons = D.assets.get('acticons'), pw = Math.min(W - 24, 350), px = Math.round((W - pw) / 2), y;
-    ctx.fillStyle = 'rgba(4,6,10,.6)'; ctx.fillRect(0, 0, W, H); ctx.font = '12px sans-serif';
+    var D = this.D, ctx = D.ctx, W = D.W, H = D.H, k = this.info.key, isU = k === 'ult' || k === 'ult2', s = k === 'ult2' ? ULT2[this.cls] : isU ? ULT[this.cls] : SK[k], l = isU ? 5 : (this.sk[k] || 1), A = s.awk && !(s.awk.not && s.awk.not.indexOf(this.cls) >= 0) ? s.awk : null, akl = A ? (ctx.font = '12px MWFont,sans-serif' /* 513번: 줄 나눔을 그릴 글꼴로 잰다 — 전에는 앞서 쓰던 글꼴(HUD 의 작은 굵은 글씨 등)로 재서 각성 줄이 판 밖으로 나갈 수 있었다 */, D._wrap('각성 「' + A.name + '」 — ' + A.text + '  (5단계에서 각성)', Math.min(W - 24, 350) - 36)) : [], ev = !isU && this._evo(k), IC = D.data.fx.icon, icons = D.assets.get('acticons'), pw = Math.min(W - 24, 350), px = Math.round((W - pw) / 2), y;
+    ctx.fillStyle = 'rgba(4,6,10,.6)'; ctx.fillRect(0, 0, W, H); ctx.font = '12px MWFont,sans-serif';
     var cur = D._wrap(s.desc(l, ev), pw - 36), nxt = l < 5 ? D._wrap(s.desc(l + 1, ev), pw - 36) : [], ph = 70 + cur.length * 17 + (nxt.length ? 26 + nxt.length * 17 : 0) + (akl.length ? 10 + akl.length * 17 : 0) + 30, py = Math.round(this.slots[0].y - 44 - ph);
-    D._plate(px, py, pw, ph, 7, false); var fi = s.icon * 2; if (artOf(s, ev)) skArt(s, ctx, px + 16, py + 14, 38, 38, ev); else if (icons && IC) ctx.drawImage(isPas(s) ? greenSheet(icons) : icons, (fi % IC.cols) * IC.w, Math.floor(fi / IC.cols) * IC.h, IC.w, IC.h, px + 16, py + 14, 36, 40);
-    ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; ctx.font = 'bold 17px sans-serif'; ctx.fillStyle = '#ffe9b0'; ctx.fillText(isU ? s.name : this._name(k), px + 62, py + 26);
-    var TREE = { 'throw': '투척', trap: '함정', shadow: '암살', blade: '검술', pas: '패시브', bow: '활', marc: '마법궁수', lance: '창술' };   /* 496번: 궁수 계열 갈래 이름이 없어 스킬 정보 창에 'undefined · Lv n' 으로 나왔다 */ ctx.font = 'bold 11px sans-serif'; ctx.fillStyle = '#9cc0ff'; ctx.fillText(isU ? '궁극기  ·  대기 ' + Math.round((s.cd || ULT.cd) * (1 - this._pv('haste'))) + '초  ·  ' + CLS[this.cls].name : TREE[s.tree] + '  ·  Lv ' + l + (l >= 5 ? ' (최대)' : ''), px + 62, py + 46);
-    ctx.font = '12px sans-serif'; ctx.fillStyle = '#dfe6f5'; y = py + 74; cur.forEach(function (ln) { ctx.fillText(ln, px + 18, y); y += 17; });
-    if (nxt.length) { y += 8; ctx.font = 'bold 11px sans-serif'; ctx.fillStyle = '#9fe08a'; ctx.fillText('다음 단계', px + 18, y); y += 18; ctx.font = '12px sans-serif'; ctx.fillStyle = '#aab3c7'; nxt.forEach(function (ln) { ctx.fillText(ln, px + 18, y); y += 17; }); }
-    if (akl.length) { y += 8; ctx.font = '12px sans-serif'; ctx.fillStyle = this._awk(k) ? '#7fe0ff' : '#7b93a8'; akl.forEach(function (ln) { ctx.fillText(ln, px + 18, y); y += 17; }); }
+    D._plate(px, py, pw, ph, 7, false); var fi = s.icon * 2; if (artOf(s, ev)) skArt(s, ctx, px + 16, py + 14, 38, 38, ev, isU); else if (icons && IC) ctx.drawImage(isPas(s) ? greenSheet(icons) : icons, (fi % IC.cols) * IC.w, Math.floor(fi / IC.cols) * IC.h, IC.w, IC.h, px + 16, py + 14, 36, 40);
+    ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; ctx.font = 'bold 17px MWFont,sans-serif'; ctx.fillStyle = '#ffe9b0'; ctx.fillText(isU ? s.name : this._name(k), px + 62, py + 26);
+    var TREE = { 'throw': '투척', trap: '함정', shadow: '암살', blade: '검술', pas: '패시브', bow: '활', marc: '마법궁수', lance: '창술' };   /* 496번: 궁수 계열 갈래 이름이 없어 스킬 정보 창에 'undefined · Lv n' 으로 나왔다 */ ctx.font = 'bold 11px MWFont,sans-serif'; ctx.fillStyle = '#9cc0ff'; ctx.fillText(isU ? '궁극기  ·  대기 ' + Math.round((s.cd || ULT.cd) * (1 - this._pv('haste'))) + '초  ·  ' + CLS[this.cls].name : TREE[s.tree] + '  ·  Lv ' + l + (l >= 5 ? ' (최대)' : ''), px + 62, py + 46);
+    ctx.font = '12px MWFont,sans-serif'; ctx.fillStyle = '#dfe6f5'; y = py + 74; cur.forEach(function (ln) { ctx.fillText(ln, px + 18, y); y += 17; });
+    if (nxt.length) { y += 8; ctx.font = 'bold 11px MWFont,sans-serif'; ctx.fillStyle = '#9fe08a'; ctx.fillText('다음 단계', px + 18, y); y += 18; ctx.font = '12px MWFont,sans-serif'; ctx.fillStyle = '#aab3c7'; nxt.forEach(function (ln) { ctx.fillText(ln, px + 18, y); y += 17; }); }
+    if (akl.length) { y += 8; ctx.font = '12px MWFont,sans-serif'; ctx.fillStyle = this._awk(k) ? '#7fe0ff' : '#7b93a8'; akl.forEach(function (ln) { ctx.fillText(ln, px + 18, y); y += 17; }); }
     this.infoBtns = null;
-    ctx.textAlign = 'center'; ctx.font = '11px sans-serif'; ctx.fillStyle = '#7b8397'; ctx.fillText('아무 곳이나 누르면 닫힙니다', W / 2, py + ph - 16); ctx.textAlign = 'left';
+    ctx.textAlign = 'center'; ctx.font = '11px MWFont,sans-serif'; ctx.fillStyle = '#7b8397'; ctx.fillText('아무 곳이나 누르면 닫힙니다', W / 2, py + ph - 16); ctx.textAlign = 'left';
   };
   P._infoTap = function (x, y) {
     if (this.infoT < 0.2) return; var k = this.info.key, B = this.infoBtns || [], i;
@@ -1370,7 +1450,7 @@
   };
   P._drawHide = function () {
     var D = this.D, ctx = D.ctx, W = D.W, T = D.time, mk = this.hideMiss && T - this.hideMiss < 0.6;
-        ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = 'bold 13px sans-serif'; ctx.lineWidth = 3; ctx.strokeStyle = '#000';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = 'bold 13px MWFont,sans-serif'; ctx.lineWidth = 3; ctx.strokeStyle = '#000';
     var tx = '숨는 중 — 적을 눌러 기습  ' + Math.max(0, Math.ceil(this.stealthUntil - T)) + '초'; ctx.globalAlpha = 0.75 + 0.25 * Math.sin(T * 5); ctx.strokeText(tx, W / 2, 96); ctx.fillStyle = mk ? '#ff9a8a' : '#d9c4ff'; ctx.fillText(tx, W / 2, 96); ctx.globalAlpha = 1; ctx.textAlign = 'left';
   };
   P._nearest = function (n, range, skip) { var h = this.hero, L = [], F = this.foes, i; for (i = 0; i < F.length; i++) { var u = F[i]; if (u.state === 'dead' || u === skip || u.rush) continue; var d = Math.hypot(u.x - h.x, u.y - h.y) - (u.bf ? CFG.BOSSF.bodyR : 0); if (d <= range) L.push([d, u]); } L.sort(function (a, b) { return a[0] - b[0]; }); return L.slice(0, n).map(function (e) { return e[1]; }); };
@@ -1890,27 +1970,27 @@
     ctx.globalAlpha = k; ctx.fillStyle = 'rgba(4,6,10,.7)'; ctx.fillRect(0, 0, W, H); D._plate(px, py, pw, ph, 8, false);
     /* 축하: 금빛 제목 + 반짝이는 빛 알갱이 (422번, 2026-11-27 사용자 "10분 클리어 시 축하 메시지창과 함께 보스전 여부 — 지금은 너무 UI 가 단촐해" + 참고 화면: 리본 제목·정보 칸·보스 그림 칸·아래 두 단추) */
     ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (i = 0; i < 14; i++) { var ga = i * 2.4 + 0.7, gx = cx + Math.cos(ga) * (pw * 0.2 + (i * 37) % (pw * 0.26)), gy = py + 34 + Math.sin(ga * 1.7) * 22, gt = (A.t * 1.3 + i * 0.37) % 1, gs = Math.sin(gt * 3.1416) * (2.5 + (i % 3)); ctx.fillStyle = 'rgba(255,225,130,' + (0.8 * Math.sin(gt * 3.1416)).toFixed(3) + ')'; ctx.fillRect(gx - gs, gy - 0.5, gs * 2, 1); ctx.fillRect(gx - 0.5, gy - gs, 1, gs * 2); } ctx.restore();
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,.75)'; ctx.font = 'bold 25px sans-serif'; ctx.strokeText('축하합니다!', cx, py + 32); ctx.fillStyle = '#ffd36e'; ctx.fillText('축하합니다!', cx, py + 32);
-    ctx.font = 'bold 15px sans-serif'; ctx.fillStyle = '#ffe9b0'; ctx.fillText('10분 생존 완주', cx, py + 60);
-    ctx.font = '12px sans-serif'; ctx.fillStyle = '#c9cfdd'; ctx.fillText('처치 ' + this.kills + '   ·   레벨 ' + this.lv + (this.cls ? '   ·   ' + CLS[this.cls].name : ''), cx, py + 82);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,.75)'; ctx.font = 'bold 25px MWFont,sans-serif'; ctx.strokeText('축하합니다!', cx, py + 32); ctx.fillStyle = '#ffd36e'; ctx.fillText('축하합니다!', cx, py + 32);
+    ctx.font = 'bold 15px MWFont,sans-serif'; ctx.fillStyle = '#ffe9b0'; ctx.fillText('10분 생존 완주', cx, py + 60);
+    ctx.font = '12px MWFont,sans-serif'; ctx.fillStyle = '#c9cfdd'; ctx.fillText('처치 ' + this.kills + '   ·   레벨 ' + this.lv + (this.cls ? '   ·   ' + CLS[this.cls].name : ''), cx, py + 82);
     /* 보스전 안내 칸 */
     var ix = px + 14, iy = py + 112, iw = pw - 28, ih = 176; ctx.fillStyle = 'rgba(0,0,0,.42)'; ctx.fillRect(ix, iy, iw, ih); ctx.strokeStyle = '#a8823a'; ctx.lineWidth = 1; ctx.strokeRect(ix + 0.5, iy + 0.5, iw - 1, ih - 1);
     var rw = 132, rh = 26, rx = Math.round(cx - rw / 2), ry = iy - 13, rg = ctx.createLinearGradient(0, ry, 0, ry + rh); rg.addColorStop(0, '#c8301e'); rg.addColorStop(1, '#7c1408'); ctx.fillStyle = rg; ctx.beginPath(); ctx.moveTo(rx - 10, ry); ctx.lineTo(rx + rw + 10, ry); ctx.lineTo(rx + rw + 2, ry + rh / 2); ctx.lineTo(rx + rw + 10, ry + rh); ctx.lineTo(rx - 10, ry + rh); ctx.lineTo(rx - 2, ry + rh / 2); ctx.closePath(); ctx.fill(); ctx.strokeStyle = '#e6b25a'; ctx.lineWidth = 1.5; ctx.stroke();   /* 리본 제목 */
-    ctx.font = 'bold 15px sans-serif'; ctx.fillStyle = '#fff2c8'; ctx.fillText('보 스 전', cx, ry + rh / 2 + 1);
-    ctx.font = '12px sans-serif'; ctx.fillStyle = '#dfe5f2'; ctx.fillText('세 형태로 변하는 보스가 기다립니다', cx, iy + 30);
+    ctx.font = 'bold 15px MWFont,sans-serif'; ctx.fillStyle = '#fff2c8'; ctx.fillText('보 스 전', cx, ry + rh / 2 + 1);
+    ctx.font = '12px MWFont,sans-serif'; ctx.fillStyle = '#dfe5f2'; ctx.fillText('세 형태로 변하는 보스가 기다립니다', cx, iy + 30);
     var tw = Math.floor((iw - 20 - 2 * 16) / 3), th = 92, ty = iy + 46, ref = BFORM[2].fr[D.types[51].anim.idle[4]], sc = 70 / ref[3];
     for (i = 0; i < 3; i++) { var tx = ix + 10 + i * (tw + 16), F = BFORM[i], T = bossType(D, i), im = D.assets.img['u' + F.id], f = T.frames[T.anim.idle[4]], last = i === 2; ctx.fillStyle = 'rgba(20,10,8,.85)'; ctx.fillRect(tx, ty, tw, th); ctx.strokeStyle = last ? '#ff6a4a' : '#8a6a2e'; ctx.lineWidth = last ? 2 : 1; ctx.strokeRect(tx + 0.5, ty + 0.5, tw - 1, th - 1);
       var tg = ctx.createRadialGradient(tx + tw / 2, ty + th - 14, 2, tx + tw / 2, ty + th - 14, tw * 0.6); tg.addColorStop(0, ['rgba(60,150,255,.35)', 'rgba(170,80,255,.35)', 'rgba(255,60,40,.4)'][i]); tg.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = tg; ctx.fillRect(tx + 1, ty + 1, tw - 2, th - 2);
       if (im && im.complete && im.naturalWidth && f) { var dw = f[2] * sc, dh = f[3] * sc, bob = Math.sin(A.t * 2 + i) * 2; ctx.drawImage(im, f[0], f[1], f[2], f[3], Math.round(tx + tw / 2 - dw / 2), Math.round(ty + th - 8 - dh + bob), Math.round(dw), Math.round(dh)); }
-      ctx.font = 'bold 10px sans-serif'; ctx.fillStyle = '#c9b48a'; ctx.textAlign = 'left'; ctx.fillText((i + 1) + '단계', tx + 5, ty + 10); ctx.textAlign = 'center';
-      if (last) { ctx.fillStyle = '#d8281a'; ctx.fillRect(tx + tw - 36, ty + 3, 33, 14); ctx.font = 'bold 10px sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText('BOSS', tx + tw - 19.5, ty + 10.5); }
-      if (i < 2) { ctx.font = 'bold 14px sans-serif'; ctx.fillStyle = '#e6b25a'; ctx.fillText('▶', tx + tw + 8, ty + th / 2); } }
-    ctx.font = '11px sans-serif'; ctx.fillStyle = '#9aa3b8'; ctx.fillText('쓰러져도 10분 완주는 기록됩니다', cx, iy + ih - 16);
+      ctx.font = 'bold 10px MWFont,sans-serif'; ctx.fillStyle = '#c9b48a'; ctx.textAlign = 'left'; ctx.fillText((i + 1) + '단계', tx + 5, ty + 10); ctx.textAlign = 'center';
+      if (last) { ctx.fillStyle = '#d8281a'; ctx.fillRect(tx + tw - 36, ty + 3, 33, 14); ctx.font = 'bold 10px MWFont,sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText('BOSS', tx + tw - 19.5, ty + 10.5); }
+      if (i < 2) { ctx.font = 'bold 14px MWFont,sans-serif'; ctx.fillStyle = '#e6b25a'; ctx.fillText('▶', tx + tw + 8, ty + th / 2); } }
+    ctx.font = '11px MWFont,sans-serif'; ctx.fillStyle = '#9aa3b8'; ctx.fillText('쓰러져도 10분 완주는 기록됩니다', cx, iy + ih - 16);
     /* 단추: 왼쪽 그만하기 · 오른쪽 보스전 진입 */
     var by = py + ph - 68, b2 = A.stop = { x: px + 14, y: by, w: Math.round((pw - 38) * 0.42), h: 50 }, b1 = A.go = { x: b2.x + b2.w + 10, y: by, w: pw - 28 - b2.w - 10, h: 50 };
-    D._plate(b2.x, b2.y, b2.w, b2.h, 6, false); ctx.font = 'bold 15px sans-serif'; ctx.fillStyle = '#ffe9b0'; ctx.fillText('그만하기', b2.x + b2.w / 2, b2.y + b2.h / 2);
+    D._plate(b2.x, b2.y, b2.w, b2.h, 6, false); ctx.font = 'bold 15px MWFont,sans-serif'; ctx.fillStyle = '#ffe9b0'; ctx.fillText('그만하기', b2.x + b2.w / 2, b2.y + b2.h / 2);
     D._plate(b1.x, b1.y, b1.w, b1.h, 6, true); ctx.strokeStyle = 'rgba(255,90,60,' + (0.55 + 0.45 * Math.sin(A.t * 6)).toFixed(3) + ')'; ctx.lineWidth = 2.5; ctx.strokeRect(b1.x + 1, b1.y + 1, b1.w - 2, b1.h - 2);
-    ctx.font = 'bold 17px sans-serif'; ctx.fillStyle = '#ff8a7a'; ctx.fillText('보스전 진입', b1.x + b1.w / 2, b1.y + b1.h / 2);
+    ctx.font = 'bold 17px MWFont,sans-serif'; ctx.fillStyle = '#ff8a7a'; ctx.fillText('보스전 진입', b1.x + b1.w / 2, b1.y + b1.h / 2);
     ctx.globalAlpha = 1; ctx.textAlign = 'left';
   };
   P._bossAskTap = function (x, y) {
@@ -1969,13 +2049,13 @@
   /* 상태 이상 설명 판 (스킬 칸을 꾹 눌렀을 때의 판과 같은 모양·자리): 보스 체력 줄 왼쪽의 아이콘을 누르면 뜬다. 떠 있는 동안 게임은 멈춘다 */
   P._drawStInfo = function (k) {
     var D = this.D, ctx = D.ctx, W = D.W, H = D.H, ST = STATE[k], B = this.bossF, u = B && B.u, left = u ? Math.max(0, Math.ceil(u[ST.until] - D.time)) : 0, pw = Math.min(W - 24, 350), px = Math.round((W - pw) / 2);
-    ctx.fillStyle = 'rgba(4,6,10,.6)'; ctx.fillRect(0, 0, W, H); ctx.font = '12px sans-serif';
+    ctx.fillStyle = 'rgba(4,6,10,.6)'; ctx.fillRect(0, 0, W, H); ctx.font = '12px MWFont,sans-serif';
     var cur = D._wrap(ST.text(u), pw - 36), ph = 70 + cur.length * 17 + 30, py = Math.round(this.slots[0].y - 44 - ph), y;
     D._plate(px, py, pw, ph, 7, false); this._stIcon(ST.ic, px + 16, py + 15, 36);
-    ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; ctx.font = 'bold 17px sans-serif'; ctx.fillStyle = '#ffe9b0'; ctx.fillText(ST.name, px + 62, py + 26);
-    ctx.font = 'bold 11px sans-serif'; ctx.fillStyle = '#ff9a6a'; ctx.fillText('상태 이상  ·  남은 시간 ' + left + '초', px + 62, py + 46);
-    ctx.font = '12px sans-serif'; ctx.fillStyle = '#dfe6f5'; y = py + 74; cur.forEach(function (ln) { ctx.fillText(ln, px + 18, y); y += 17; });
-    ctx.textAlign = 'center'; ctx.font = '11px sans-serif'; ctx.fillStyle = '#7b8397'; ctx.fillText('아무 곳이나 누르면 닫힙니다', W / 2, py + ph - 16); ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; ctx.font = 'bold 17px MWFont,sans-serif'; ctx.fillStyle = '#ffe9b0'; ctx.fillText(ST.name, px + 62, py + 26);
+    ctx.font = 'bold 11px MWFont,sans-serif'; ctx.fillStyle = '#ff9a6a'; ctx.fillText('상태 이상  ·  남은 시간 ' + left + '초', px + 62, py + 46);
+    ctx.font = '12px MWFont,sans-serif'; ctx.fillStyle = '#dfe6f5'; y = py + 74; cur.forEach(function (ln) { ctx.fillText(ln, px + 18, y); y += 17; });
+    ctx.textAlign = 'center'; ctx.font = '11px MWFont,sans-serif'; ctx.fillStyle = '#7b8397'; ctx.fillText('아무 곳이나 누르면 닫힙니다', W / 2, py + ph - 16); ctx.textAlign = 'left';
   };
   P._bossDmgIn = function (u, dmg) {
     var B = this.bossF, C = CFG.BOSSF, h = this.hero; if (!B || B.st === 'intro' || B.st === 'shift' || B.st === 'dead') return 0;
@@ -2166,14 +2246,14 @@
   P._padFoldSet = function (v) { this.padFold = !!v; this.padV = null; this.padPt = null; this.padI = -1; try { root.localStorage.setItem('mwPadFold', v ? '1' : '0'); } catch (e) {} if (this.D._raceSnd) this.D._raceSnd('click'); };   /* 접기·펴기 — 고른 것은 기기에 남는다 */
   P._drawPad = function () {
     var D = this.D, ctx = D.ctx, W = D.W, H = D.H, P2 = CFG.BOSSF.dpad, y0 = H - this.padH, c = this._padCenter(), R = P2.r, i;
-    if (this.padFold) { var gf = ctx.createLinearGradient(0, y0, 0, H); gf.addColorStop(0, '#2a2018'); gf.addColorStop(1, '#15100c'); ctx.fillStyle = gf; ctx.fillRect(0, y0, W, this.padH + 2); ctx.fillStyle = '#a8823a'; ctx.fillRect(0, y0, W, 2); if (this.padH <= P2.fold + 1) { ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#e6c476'; ctx.fillText('▲  방향키 펴기', W / 2, y0 + P2.fold / 2 + 1); ctx.textAlign = 'left'; } this.padFoldBtn = null; return; }   /* 접힌 띠: 누르면 펴진다 */
+    if (this.padFold) { var gf = ctx.createLinearGradient(0, y0, 0, H); gf.addColorStop(0, '#2a2018'); gf.addColorStop(1, '#15100c'); ctx.fillStyle = gf; ctx.fillRect(0, y0, W, this.padH + 2); ctx.fillStyle = '#a8823a'; ctx.fillRect(0, y0, W, 2); if (this.padH <= P2.fold + 1) { ctx.font = 'bold 11px MWFont,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#e6c476'; ctx.fillText('▲  방향키 펴기', W / 2, y0 + P2.fold / 2 + 1); ctx.textAlign = 'left'; } this.padFoldBtn = null; return; }   /* 접힌 띠: 누르면 펴진다 */
     var g = ctx.createLinearGradient(0, y0, 0, y0 + P2.h); g.addColorStop(0, '#2a2018'); g.addColorStop(1, '#15100c'); ctx.fillStyle = g; ctx.fillRect(0, y0, W, P2.h + 2); ctx.fillStyle = '#a8823a'; ctx.fillRect(0, y0, W, 2); ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fillRect(0, y0 + 2, W, 2);
     ctx.fillStyle = '#0e0b09'; ctx.beginPath(); ctx.arc(c[0], c[1], R + 4, 0, 6.2832); ctx.fill(); ctx.strokeStyle = '#a8823a'; ctx.lineWidth = 1.5; ctx.stroke();
     for (i = 0; i < 8; i++) { var a = i * 0.7854, on = this.padI === i; ctx.beginPath(); ctx.moveTo(c[0] + Math.cos(a - 0.36) * 18, c[1] + Math.sin(a - 0.36) * 18); ctx.arc(c[0], c[1], R, a - 0.36, a + 0.36); ctx.lineTo(c[0] + Math.cos(a + 0.36) * 18, c[1] + Math.sin(a + 0.36) * 18); ctx.closePath(); ctx.fillStyle = on ? '#c8462a' : '#3a2e24'; ctx.fill(); ctx.strokeStyle = on ? '#ffd9a0' : '#8a6a2e'; ctx.lineWidth = 1; ctx.stroke();
       var ax = c[0] + Math.cos(a) * R * 0.72, ay = c[1] + Math.sin(a) * R * 0.72, s2 = 6; ctx.fillStyle = on ? '#fff2c8' : '#e6c476'; ctx.beginPath(); ctx.moveTo(ax + Math.cos(a) * s2, ay + Math.sin(a) * s2); ctx.lineTo(ax + Math.cos(a + 2.5) * s2, ay + Math.sin(a + 2.5) * s2); ctx.lineTo(ax + Math.cos(a - 2.5) * s2, ay + Math.sin(a - 2.5) * s2); ctx.closePath(); ctx.fill(); }
     ctx.fillStyle = '#1a1410'; ctx.beginPath(); ctx.arc(c[0], c[1], 15, 0, 6.2832); ctx.fill(); ctx.strokeStyle = '#8a6a2e'; ctx.lineWidth = 1; ctx.stroke();
-    ctx.font = '11px sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = 'rgba(201,180,138,.55)'; ctx.fillText('방향키 — 누르고 있는 쪽으로 이동', c[0] + R + 22, c[1] + 8);
-    var fb = this.padFoldBtn = { x: W - 70, y: y0 + 8, w: 62, h: 24 }; D._plate(fb.x, fb.y, fb.w, fb.h, 4, false); ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#e6c476'; ctx.fillText('▼ 접기', fb.x + fb.w / 2, fb.y + fb.h / 2 + 1); ctx.textAlign = 'left';   /* 접기 단추 */
+    ctx.font = '11px MWFont,sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = 'rgba(201,180,138,.55)'; ctx.fillText('방향키 — 누르고 있는 쪽으로 이동', c[0] + R + 22, c[1] + 8);
+    var fb = this.padFoldBtn = { x: W - 70, y: y0 + 8, w: 62, h: 24 }; D._plate(fb.x, fb.y, fb.w, fb.h, 4, false); ctx.font = 'bold 11px MWFont,sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#e6c476'; ctx.fillText('▼ 접기', fb.x + fb.w / 2, fb.y + fb.h / 2 + 1); ctx.textAlign = 'left';   /* 접기 단추 */
   };
   /* 보스전 직전의 경고 (README 419, 2026-11-27 사용자 "보스전 직전 'WARNING' 경고 연출 — 메가맨과 비슷하게" + 참고 화면 둘, "굳이 소리까진 안 해 줘도 됨"): 화면이 붉게 어두워지고 두 줄의 붉은 띠 사이에서 붉은 WARNING 이 깜빡인다. warn 초 뒤에 보스가 나타난다 */
   P._bossWarn = function () {
@@ -2182,7 +2262,7 @@
     ctx.save(); ctx.globalAlpha = k; ctx.fillStyle = 'rgba(40,0,0,' + (0.38 + 0.12 * Math.sin(a * 14)).toFixed(3) + ')'; ctx.fillRect(0, 0, W, H);
     ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(0, cy - bh - 8, W, bh * 2 + 16);
     ctx.fillStyle = '#e8140c'; ctx.fillRect(0, cy - bh - 8, W * sl, 5); ctx.fillRect(W * (1 - sl), cy + bh + 3, W * sl, 5);   /* 위아래 붉은 띠: 양쪽에서 그어진다 */
-    ctx.globalAlpha = k * bl; ctx.font = '900 ' + fs + 'px "Arial Black", Impact, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.transform(1, 0, -0.12, 1, 0, 0);
+    ctx.globalAlpha = k * bl; ctx.font = '900 ' + fs + 'px "Arial Black", Impact, MWFont,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.transform(1, 0, -0.12, 1, 0, 0);
     var tx = W / 2 + cy * 0.12, tw = ctx.measureText('WARNING').width, sc = Math.min(1, W * 0.86 / tw); ctx.translate(tx, cy); ctx.scale(sc, 1.25); ctx.shadowColor = 'rgba(255,40,20,.8)'; ctx.shadowBlur = 14; ctx.fillStyle = '#e8140c'; ctx.fillText('WARNING', 0, 0); ctx.shadowBlur = 0;
     ctx.restore(); ctx.textAlign = 'left';
   };
@@ -2192,7 +2272,7 @@
      줄 아래 왼쪽에는 걸려 있는 상태 이상(원작 아이콘 + 남은 초)을 나란히 — 누르면 설명 판. 실드가 켜져 있으면 그 뒤에 글자 */
   P._bossHud = function () {
     var B = this.bossF, C = CFG.BOSSF, D = this.D, ctx = D.ctx, W = D.W, u = B.u, X = this.xpBox; if (!u || B.st === 'intro' && u.ghostA != null && u.ghostA < 0.3) return;
-    var SL = u.state !== 'dead' ? this._stList(u) : [], x = 10, y = X.y + 66, w = W - 20, hgt = 9, FM = C.forms, fm = Math.min(B.form || 0, FM.length), hi = fm ? FM[fm - 1] : 1, lo = fm < FM.length ? FM[fm] : 0;
+    var SL = u.state !== 'dead' ? this._stList(u) : [], x = 10, y = X.y + 72, w = W - 20, hgt = 9, FM = C.forms, fm = Math.min(B.form || 0, FM.length), hi = fm ? FM[fm - 1] : 1, lo = fm < FM.length ? FM[fm] : 0;
     var fr = Math.max(0, Math.min(1, (Math.max(0, u.life) / u.life0 - lo) / (hi - lo))), col = C.fcols[fm] || C.fcols[0], ry = y + hgt + 12, sx = x, si;
     ctx.globalAlpha = 1; ctx.fillStyle = 'rgba(0,0,0,.7)'; ctx.fillRect(x - 1, y - 1, w + 2, hgt + 2);
     ctx.fillStyle = col; ctx.fillRect(x, y, Math.round(w * fr), hgt); ctx.fillStyle = 'rgba(255,255,255,.28)'; ctx.fillRect(x, y, Math.round(w * fr), 3);
@@ -2204,9 +2284,9 @@
         ctx.fillStyle = 'rgba(255,255,255,.2)'; for (var gi = -1; gi < 9; gi++) { var gx = fx0 + ((gi * 52 + D.time * 26) % (w + 60)) - 20; ctx.beginPath(); ctx.moveTo(gx, fy0 + fh); ctx.lineTo(gx + 9, fy0); ctx.lineTo(gx + 20, fy0); ctx.lineTo(gx + 11, fy0 + fh); ctx.closePath(); ctx.fill(); }   /* 비닐의 번들거림 */
         ctx.restore(); ctx.strokeStyle = 'rgba(210,240,255,.8)'; ctx.lineWidth = 1; ctx.strokeRect(fx0 + 0.5, fy0 + 0.5, sw - 1, fh - 1); } }
     ctx.textBaseline = 'middle'; ctx.strokeStyle = '#000'; this.stBoxes = [];
-    for (si = 0; si < SL.length; si++) { var se = SL[si], lmn = se.k === 'lmark' ? Math.max(1, u.lmN || 1) : 0, sec = lmn ? '' : String(Math.ceil(se.left)); ctx.font = 'bold 10px sans-serif'; var cw = lmn ? lmn * (ST_SZ + 1) + 5 : ST_SZ + 4 + ctx.measureText(sec).width + 6, sj; this.stBoxes.push({ x: sx - 2, y: y + hgt, w: cw, h: 26, key: se.k });   /* 459번: 랜드 마커는 남은 초·n/3 대신 붙은 개수만큼 아이콘을 나란히 */
+    for (si = 0; si < SL.length; si++) { var se = SL[si], lmn = se.k === 'lmark' ? Math.max(1, u.lmN || 1) : 0, sec = lmn ? '' : String(Math.ceil(se.left)); ctx.font = 'bold 10px MWFont,sans-serif'; var cw = lmn ? lmn * (ST_SZ + 1) + 5 : ST_SZ + 4 + ctx.measureText(sec).width + 6, sj; this.stBoxes.push({ x: sx - 2, y: y + hgt, w: cw, h: 26, key: se.k });   /* 459번: 랜드 마커는 남은 초·n/3 대신 붙은 개수만큼 아이콘을 나란히 */
       if (!(se.left < 1.5 && Math.floor(D.time * 8) % 2)) { if (lmn) { for (sj = 0; sj < lmn; sj++) this._stIcon(se.ic, sx + sj * (ST_SZ + 1), ry - Math.round(ST_SZ / 2), ST_SZ, true); } else { this._stIcon(se.ic, sx, ry - Math.round(ST_SZ / 2), ST_SZ, STATE[se.k].red); ctx.textAlign = 'left'; ctx.lineWidth = 2.5; ctx.strokeText(sec, sx + ST_SZ + 3, ry + 1); ctx.fillStyle = '#ffb27a'; ctx.fillText(sec, sx + ST_SZ + 3, ry + 1); } } sx += cw; }
-    ctx.font = 'bold 11px sans-serif'; ctx.lineWidth = 3;
+    ctx.font = 'bold 11px MWFont,sans-serif'; ctx.lineWidth = 3;
     var pt = (fr > 0 ? Math.max(1, Math.ceil(fr * 100)) : 0) + '%'; ctx.textAlign = 'right'; ctx.strokeText(pt, x + w - 2, ry); ctx.fillStyle = B.raged ? '#ff6a5a' : col; ctx.fillText(pt, x + w - 2, ry); ctx.textAlign = 'left';
   };
 
@@ -2349,9 +2429,17 @@
       ctx.fillStyle = Y; ctx.strokeStyle = K; ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(0.5 * w, 0); ctx.lineTo(0.32 * w, -0.1 * w); ctx.lineTo(0.36 * w, 0); ctx.lineTo(0.32 * w, 0.1 * w); ctx.closePath(); ctx.fill(); ctx.stroke();   /* 촉 */
       ctx.beginPath(); ctx.moveTo(-0.3 * w, 0); ctx.lineTo(-0.4 * w, -0.08 * w); ctx.lineTo(-0.3 * w, -0.08 * w); ctx.lineTo(-0.2 * w, 0); ctx.lineTo(-0.3 * w, 0.08 * w); ctx.lineTo(-0.4 * w, 0.08 * w); ctx.closePath(); ctx.fill(); ctx.stroke();   /* 깃 */ ctx.restore();
       ctx.fillStyle = Y; for (i = 0; i < st.length; i++) { sx = st[i][0] * w; sy = st[i][1] * h; sr = st[i][2] * w; ctx.beginPath(); ctx.moveTo(sx, sy - sr); ctx.quadraticCurveTo(sx, sy, sx + sr, sy); ctx.quadraticCurveTo(sx, sy, sx, sy + sr); ctx.quadraticCurveTo(sx, sy, sx - sr, sy); ctx.quadraticCurveTo(sx, sy, sx, sy - sr); ctx.fill(); }   /* 마법의 반짝임 (네 갈래 별) */
-      ctx.restore(); }, col: '#ff9db0', unit: ARC_ID, hp: 50, hpLv: 6, armor: 0.9,   /* 479번: 전직 체력 +30 → +50, 레벨마다 +5 → +6, 받는 피해 ×1.05 → ×0.9 — 버프를 올려도 마법궁수만 무사에 못 미쳐서 */ lines: ['활에 마법을 실어 더 멀리, 더 세게 쏩니다', '기본 공격이 적을 꿰뚫고, 저격·얼음 화살·미끼를 씁니다', '궁극기 「화염 폭우」: 화면 전체에 불화살이 쏟아집니다'] };
-  CLS.lancer = { name: '마법창병', of: 'archer', icon: 95, col: '#8fd0ff', unit: LAN_ID, hp: 90, hpLv: 8, armor: 0.85, drop: ['spread', 'dshot', 'machine', 'astorm', 'bstep'],   /* 475번(2026-12-03 사용자 "보우 스트라이킹은 마법창병에서 사라지는 게 낫고 신규 스킬을 줘야 할 듯"): 활 패시브도 전직 때 사라지고 그 단계만큼 카드로 — 대신 마법창병 전용 패시브 블러드 스피어(ldrain) */ lines: ['활을 내려놓고 긴 창으로 가까이서 찌릅니다', '적을 밀어내고 기절시키며 버팁니다', '궁극기 「가디언 포스트」: 번개 기둥이 둘레를 지킵니다'] };   /* 487번(2026-12-03 사용자 "전직 설명을 윤문, 너무 길어 — '활 스킬은~'부터 빼 줘") */
-  ULT.marcher = { name: '화염 폭우', icon: 97, cd: q('raincd', 45), cast: 1, n: q('rainn', 40), gap: 0.045, r: 46, mul: q('rainmul', 2.5), burn: 0.6, sea: 5,
+      ctx.restore(); }, col: '#ff9db0', unit: ARC_ID, hp: 50, hpLv: 6, armor: 0.9,   /* 479번: 전직 체력 +30 → +50, 레벨마다 +5 → +6, 받는 피해 ×1.05 → ×0.9 — 버프를 올려도 마법궁수만 무사에 못 미쳐서 */ lines: ['활에 마법을 실어 더 멀리, 더 세게 쏩니다', '관통하는 화살, 저격·얼음 화살·미끼', '궁극기 「화염 폭우」: 불화살 세례'] };
+  CLS.lancer = { name: '마법창병', of: 'archer', icon: 95, col: '#8fd0ff', unit: LAN_ID, hp: 90, hpLv: 8, armor: 0.85, drop: ['spread', 'dshot', 'machine', 'astorm', 'bstep'],   /* 475번(2026-12-03 사용자 "보우 스트라이킹은 마법창병에서 사라지는 게 낫고 신규 스킬을 줘야 할 듯"): 활 패시브도 전직 때 사라지고 그 단계만큼 카드로 — 대신 마법창병 전용 패시브 블러드 스피어(ldrain) */ lines: ['활을 내려놓고 긴 창으로 가까이서 찌릅니다', '적을 밀어내고 기절시키며 버팁니다', '궁극기 「가디언 포스트」: 번개 기둥'] };   /* 487번(2026-12-03 사용자 "전직 설명을 윤문, 너무 길어 — '활 스킬은~'부터 빼 줘") */
+  ULT.marcher = { name: '화염 폭우', icon: 97, cd: q('raincd', 45),
+    art: function (ctx, x, y, w, h) {   /* 555번(2026-12-04 사용자 "궁수의 궁극기 아이콘이 화살과 불로 표현됐으면 … 너무 깔끔한 선이 아닌 다른 스킬처럼 뭉개지는 느낌으로", 참고 그림 = 밝은 불길 위에 오른쪽 아래로 꽂히는 어두운 화살): 불길 세 갈래(겉불·속불) 위에 화살을 검게 그린다 — skArt 가 어두운 점을 걷어 내고 검은 테를 둘러 화살이 불길에 뚫린 어두운 그림자가 된다. 노랑 위에 노랑 화살은 해 보니 한 덩어리로 뭉쳐 안 읽혔다 */
+      var k, g, P = function (u, v) { return [x + (0.5 + (u - 0.5) * (k ? 0.62 : 1)) * w, y + (0.97 + (v - 0.97) * (k ? 0.6 : 1)) * h]; }, Q = function (a, b, c, d) { var c0 = P(a, b), p0 = P(c, d); ctx.quadraticCurveTo(c0[0], c0[1], p0[0], p0[1]); }, m;
+      ctx.save(); ctx.lineJoin = ctx.lineCap = 'round';
+      for (k = 0; k < 2; k++) { g = ctx.createLinearGradient(0, y, 0, y + h); g.addColorStop(k ? 0.4 : 0, k ? 'rgb(215,200,0)' : 'rgb(125,115,0)'); g.addColorStop(1, k ? 'rgb(255,250,65)' : 'rgb(190,176,0)'); ctx.fillStyle = g;   /* k 0 = 겉불, 1 = 속불(밑동 쪽으로 줄인 같은 모양, 더 밝게) */
+        m = P(0.03, 0.97); ctx.beginPath(); ctx.moveTo(m[0], m[1]); Q(-0.02, 0.5, 0.24, 0.2); Q(0.3, 0.46, 0.35, 0.6); Q(0.34, 0.3, 0.54, 0.03); Q(0.62, 0.36, 0.67, 0.58); Q(0.7, 0.4, 0.86, 0.27); Q(1.02, 0.6, 0.97, 0.97); ctx.closePath(); ctx.fill(); }
+      ctx.strokeStyle = ctx.fillStyle = '#000'; ctx.lineWidth = 0.085 * w; var X = function (u) { return x + u * w; }, Y = function (v) { return y + v * h; };   /* 화살: 왼쪽 위 깃 → 오른쪽 아래 촉 */
+      ctx.beginPath(); ctx.moveTo(X(0.26), Y(0.34)); ctx.lineTo(X(0.68), Y(0.74)); ctx.moveTo(X(0.26), Y(0.34)); ctx.lineTo(X(0.26), Y(0.5)); ctx.moveTo(X(0.26), Y(0.34)); ctx.lineTo(X(0.42), Y(0.34)); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(X(0.84), Y(0.89)); ctx.lineTo(X(0.55), Y(0.82)); ctx.lineTo(X(0.77), Y(0.6)); ctx.closePath(); ctx.fill(); ctx.restore(); }, cast: 1, n: q('rainn', 40), gap: 0.045, r: 46, mul: q('rainmul', 2.5), burn: 0.6, sea: 5,
     desc: function () { return '하늘로 화살 한 발을 쏘면 불화살 ' + this.n + '발이 화면 전체에 쏟아집니다. 착탄 피해 ' + pc(this.mul) + ', 떨어진 자리는 ' + this.sea + '초 동안 불바다(초당 ' + pc(this.burn) + '). 쏘는 ' + this.cast + '초 동안 무적이고 움직일 수 없습니다. 대기 ' + this.cd + '초'; } };
   ULT.lancer = { name: '가디언 포스트', icon: 18, cd: q('postcd', 30), dur: 8, r: 175,   /* 526번(2026-12-03 사용자 "마법창병의 궁 지속 시간이 너무 김, 쿨타임도 너무 길어"): 지속 20→8초, 대기 45→30초 */ n: 6, tick: 0.5, mul: q('postmul', 1.2),
     desc: function () { return '창을 땅에 꽂아 번개 기둥을 세웁니다. 기둥은 ' + this.dur + '초 동안 둘레(반경 ' + this.r + ')의 적 ' + this.n + '기에게 ' + this.tick + '초마다 방전합니다(각 ' + pc(this.mul) + '). 꽂는 동안 무적. 대기 ' + this.cd + '초'; } };

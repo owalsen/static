@@ -280,21 +280,21 @@
     // 설명 창
     var txt = wait ? (typeof act.text === 'function' ? act.text(this) : act.text) : (act.after || ''), pw = Math.min(W - 20, 330), px = Math.round((W - pw) / 2);
     if (txt) {
-      ctx.font = 'bold 13px sans-serif'; var lines = this._wrap(txt, pw - 28), lh = 19, ph = 34 + lines.length * lh + (wait && act.btn ? 44 : 8), py;
+      ctx.font = 'bold 13px MWFont,sans-serif'; var lines = this._wrap(txt, pw - 28), lh = 19, ph = 34 + lines.length * lh + (wait && act.btn ? 44 : 8), py;
       if (wait && act.free) py = H - ph - 8;                  // 상성 창이 떠 있다: 맨 아래에 (표의 이름 줄을 가리지 않게)
       else if (!wait) py = 40;
       else if (!hole) py = Math.round((H - this.hudH) / 2 - ph / 2);
       else if (hole.y + hole.h / 2 > H * 0.5) py = Math.round(Math.max(40, Math.min(hole.y - ph - 30, (H - this.hudH) * 0.42)));
       else py = Math.round(Math.min(H - ph - 8, hole.y + hole.h + 30));
       ctx.fillStyle = 'rgba(14,17,26,.94)'; ctx.fillRect(px, py, pw, ph); ctx.strokeStyle = '#b08a3c'; ctx.lineWidth = 1.5; ctx.strokeRect(px + 0.5, py + 0.5, pw - 1, ph - 1);
-      ctx.textAlign = 'left'; ctx.font = 'bold 11px sans-serif'; ctx.fillStyle = '#ffd36e'; ctx.fillText('가이드 ' + (T.si + 1) + '/' + STEPS.length + ' · ' + S.title, px + 14, py + 16);
-      ctx.font = 'bold 13px sans-serif'; ctx.fillStyle = '#eef2fb'; lines.forEach(function (l, i) { ctx.fillText(l, px + 14, py + 38 + i * lh); });
+      ctx.textAlign = 'left'; ctx.font = 'bold 11px MWFont,sans-serif'; ctx.fillStyle = '#ffd36e'; ctx.fillText('가이드 ' + (T.si + 1) + '/' + STEPS.length + ' · ' + S.title, px + 14, py + 16);
+      ctx.font = 'bold 13px MWFont,sans-serif'; ctx.fillStyle = '#eef2fb'; lines.forEach(function (l, i) { ctx.fillText(l, px + 14, py + 38 + i * lh); });
       if (wait && act.btn) { var bw = 120, bh = 30, bb = { x: Math.round(W / 2 - bw / 2), y: py + ph - bh - 10, w: bw, h: bh }; T.btnBox = bb;
-        ctx.fillStyle = 'rgba(255,211,110,' + (0.82 + 0.18 * pulse) + ')'; ctx.fillRect(bb.x, bb.y, bb.w, bb.h); ctx.fillStyle = '#1a1408'; ctx.textAlign = 'center'; ctx.font = 'bold 14px sans-serif'; ctx.fillText(act.btn, W / 2, bb.y + bh / 2 + 1); }
+        ctx.fillStyle = 'rgba(255,211,110,' + (0.82 + 0.18 * pulse) + ')'; ctx.fillRect(bb.x, bb.y, bb.w, bb.h); ctx.fillStyle = '#1a1408'; ctx.textAlign = 'center'; ctx.font = 'bold 14px MWFont,sans-serif'; ctx.fillText(act.btn, W / 2, bb.y + bh / 2 + 1); }
     }
     // 건너뛰기 (늘 보인다)
     var sb = this._tutSkipBox(); ctx.fillStyle = 'rgba(14,17,26,.92)'; ctx.fillRect(sb.x, sb.y, sb.w, sb.h); ctx.strokeStyle = '#8a93a8'; ctx.lineWidth = 1; ctx.strokeRect(sb.x + 0.5, sb.y + 0.5, sb.w - 1, sb.h - 1);
-    ctx.fillStyle = '#dfe6f5'; ctx.textAlign = 'center'; ctx.font = 'bold 12px sans-serif'; ctx.fillText('건너뛰기 ▶', sb.x + sb.w / 2, sb.y + sb.h / 2 + 1);
+    ctx.fillStyle = '#dfe6f5'; ctx.textAlign = 'center'; ctx.font = 'bold 12px MWFont,sans-serif'; ctx.fillText('건너뛰기 ▶', sb.x + sb.w / 2, sb.y + sb.h / 2 + 1);
     var ob = this._tutSoundBox(); ctx.fillStyle = 'rgba(14,17,26,.92)'; ctx.fillRect(ob.x, ob.y, ob.w, ob.h); ctx.strokeStyle = this.soundOn ? '#b08a3c' : '#8a93a8'; ctx.strokeRect(ob.x + 0.5, ob.y + 0.5, ob.w - 1, ob.h - 1);
     ctx.fillStyle = this.soundOn ? '#ffd36e' : '#9aa3b8'; ctx.fillText(this.soundOn ? '소리 켬' : '소리 끔', ob.x + ob.w / 2, ob.y + ob.h / 2 + 1);
     ctx.restore();

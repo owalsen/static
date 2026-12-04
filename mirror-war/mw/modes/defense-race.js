@@ -77,7 +77,7 @@
     }
     // 아직 못 고르는 진영: 원을 어둡게 + "개발 예정"
     RACES.forEach(function (R) { if (R.on) return; ctx.save(); ctx.fillStyle = 'rgba(8,4,2,.5)'; ctx.beginPath(); ctx.ellipse(BX(R.c[0]), BY(R.c[1]), RX * s, RY * s, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = 'rgba(0,0,0,.6)'; var tw = ctx.measureText('개발 예정').width + 10, ty = BY(R.c[1]);
+      ctx.font = 'bold 10px MWFont,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = 'rgba(0,0,0,.6)'; var tw = ctx.measureText('개발 예정').width + 10, ty = BY(R.c[1]);
       ctx.fillRect(BX(R.c[0]) - tw / 2, ty - 8, tw, 16); ctx.fillStyle = '#c9b48a'; ctx.fillText('개발 예정', BX(R.c[0]), ty + 1); ctx.restore(); });
     // 해방부대: 포인터를 대면 칼이 떨어져 꽂히고 빛이 흐른다 (원본 knife.mws 34~45, 이름표 46~57)
     var sh = I.sh.complete && I.sh.naturalWidth ? I.sh : null;
@@ -94,15 +94,15 @@
     ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     var hy = Math.max(30, Math.round(L.y0 - 110 * s - 40));
     var HR = S.hover ? RACES.filter(function (r) { return r.key === S.hover; })[0] : null, ht = HR ? HR.name : '진영을 고르세요';   // 고른 진영의 이름을 위에 크게 (지도의 이름표가 작아 잘 안 보인다 — 2026-11-17 사용자 요청)
-    ctx.font = 'bold ' + (HR ? 32 : 26) + 'px sans-serif'; ctx.fillStyle = '#000'; ctx.fillText(ht, W / 2 + 1, hy + 1); ctx.fillStyle = HR ? '#fff1c4' : '#ffd36e'; if (HR) { ctx.shadowColor = '#ffb23a'; ctx.shadowBlur = 14; } ctx.fillText(ht, W / 2, hy); ctx.shadowBlur = 0;
-    ctx.font = '12px sans-serif'; ctx.fillStyle = '#c9b48a'; ctx.fillText(RACES.filter(function (r) { return r.on; }).map(function (r) { return r.name; }).join(' · ') + ' 중에서 고르세요', W / 2, hy + 26, W - 20);
+    ctx.font = 'bold ' + (HR ? 32 : 26) + 'px MWFont,sans-serif'; ctx.fillStyle = '#000'; ctx.fillText(ht, W / 2 + 1, hy + 1); ctx.fillStyle = HR ? '#fff1c4' : '#ffd36e'; if (HR) { ctx.shadowColor = '#ffb23a'; ctx.shadowBlur = 14; } ctx.fillText(ht, W / 2, hy); ctx.shadowBlur = 0;
+    ctx.font = '12px MWFont,sans-serif'; ctx.fillStyle = '#c9b48a'; ctx.fillText(RACES.filter(function (r) { return r.on; }).map(function (r) { return r.name; }).join(' · ') + ' 중에서 고르세요', W / 2, hy + 26, W - 20);
     var by = Math.min(H - 40, L.y0 + L.ih + 34);
-    ctx.font = 'bold 13px sans-serif'; ctx.fillStyle = '#dfe6f5'; ctx.fillText(S.go ? ((RACES.filter(function (r) { return r.key === S.pick; })[0] || RACES[0]).name + ' — 출정!') : S.hover && S.hover !== 'cancel' ? '한 번 더 누르면 ' + (RACES.filter(function (r) { return r.key === S.hover; })[0] || RACES[0]).to + ' 출정합니다' : '지도에서 진영을 누르세요', W / 2, by, W - 20);
-    ctx.font = '10px sans-serif'; ctx.fillStyle = '#7b8397';
+    ctx.font = 'bold 13px MWFont,sans-serif'; ctx.fillStyle = '#dfe6f5'; ctx.fillText(S.go ? ((RACES.filter(function (r) { return r.key === S.pick; })[0] || RACES[0]).name + ' — 출정!') : S.hover && S.hover !== 'cancel' ? '한 번 더 누르면 ' + (RACES.filter(function (r) { return r.key === S.hover; })[0] || RACES[0]).to + ' 출정합니다' : '지도에서 진영을 누르세요', W / 2, by, W - 20);
+    ctx.font = '10px MWFont,sans-serif'; ctx.fillStyle = '#7b8397';
     ctx.fillText('이 게임은 원작 「거울전쟁」에 대한 팬심으로 만든 비영리 팬 게임입니다.', W / 2, H - 30, W - 16);
     ctx.fillText('원작 자산의 저작권은 제작사 L&K Logic Korea에 있으며, 요청이 있으면 즉시 내리겠습니다.', W / 2, H - 16, W - 16);
     if (S.msg && now - S.msg.t0 < 1600) { var m = S.msg, a = Math.min(1, (1600 - (now - m.t0)) / 300), mx = BX(m.r.label[0] + m.r.label[2] / 2), my = BY(m.r.label[1]) + 40 * s;
-      ctx.globalAlpha = a; ctx.font = 'bold 12px sans-serif'; var mw = ctx.measureText(m.txt).width + 18; mx = Math.max(mw / 2 + 6, Math.min(W - mw / 2 - 6, mx));
+      ctx.globalAlpha = a; ctx.font = 'bold 12px MWFont,sans-serif'; var mw = ctx.measureText(m.txt).width + 18; mx = Math.max(mw / 2 + 6, Math.min(W - mw / 2 - 6, mx));
       ctx.fillStyle = 'rgba(14,10,6,.92)'; ctx.fillRect(mx - mw / 2, my - 12, mw, 24); ctx.strokeStyle = '#b08a3c'; ctx.lineWidth = 1; ctx.strokeRect(mx - mw / 2 + 0.5, my - 11.5, mw - 1, 23); ctx.fillStyle = '#ffe9b0'; ctx.fillText(m.txt, mx, my + 1); }
     ctx.restore();
   };
