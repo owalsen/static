@@ -108,6 +108,24 @@
     d: { size: 21, top: '#ff5a48', mid: '#ff2616', bot: '#d00000', life: 1.15, rise: 14, label: 'Double Critical!!' } };
   var GW = 448, GH = 192;        // 바닥 조각 크기 (defense.js 의 GW·GH)
   function inBox(b, x, y) { return b && x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h; }
+  /* 603번(2026-12-04 사용자 "갑자기 화면이 검게 깜빡이더니 스킬 그림 일부와 메뉴 버튼이 검게 변함. 바닥은 정상"): 아이폰이 보조 캔버스를 비우면(593·601번) 한 번만 그려 두는 그림
+     (굳힌 스킬 그림 pixArt · 흰 패시브 시트 · MENU 글자 · 피해 숫자 · 경험치 막대 · 상태 아이콘 …)은 끝까지 빈 채로 남는다 — 전부 버리고 다음에 그릴 때 새로 만들게 한다.
+     비워졌는지는 불투명한 점 하나를 찍어 둔 작은 캔버스(지킴이)를 0.5초마다 읽어 알아내고, 못 알아채는 경우에 대비해 8초마다 한 번은 그냥 버린다. 탭으로 돌아왔을 때도 */
+  var CVG = { cv: null, chk: 0, all: 0, hid: false };
+  function cvFlush(self) {
+    var D = self.D, k, im = D.assets && D.assets.img;
+    var z = function (c) { try { if (c && c.getContext && c.width) c.width = c.height = 0; } catch (e) {} };   /* 버리는 캔버스는 크기를 0 으로 — 아이폰은 버린 캔버스의 메모리를 바로 돌려주지 않는다 */
+    try { if (pixMap) { pixMap.forEach(function (v) { z(v.n); z(v.p); }); pixMap.clear(); } z(MENU_T); MENU_T = null; z(XPT); XPT = null; for (k in NUM) if (NUM[k] && NUM[k].cv) { z(NUM[k].cv); NUM[k].cv = null; } for (k in SK) if (SK[k] && SK[k]._cv) { z(SK[k]._cv); SK[k]._cv = null; }
+      for (k in ST_RED) { z(ST_RED[k]); delete ST_RED[k]; } for (k in BSPR) { z(BSPR[k]); delete BSPR[k]; } if (im) for (k in im) if (im[k] && im[k]._mwGreen) { z(im[k]._mwGreen); im[k]._mwGreen = null; }
+      if (self._plant) { z(self._plant.c); self._plant = undefined; } if (self._sword) { z(self._sword); self._sword = undefined; } if (D._plC) { for (k in D._plC.m) z(D._plC.m[k].cv); D._plC = null; } } catch (e) {}
+  }
+  function cvGuard(self) {
+    var now = Date.now(), doc = root.document; if (now - CVG.chk < 500) return; CVG.chk = now;
+    var lost = false, hid = !!(doc && doc.hidden); if (CVG.hid && !hid) lost = true; CVG.hid = hid; if (hid) return;
+    try { if (!CVG.cv) { CVG.cv = doc.createElement('canvas'); CVG.cv.width = CVG.cv.height = 2; CVG.fill = 1; }
+      var g = CVG.cv.getContext('2d'); if (!g) lost = true; else { if (!CVG.fill && g.getImageData(0, 0, 1, 1).data[3] < 200) lost = true; g.fillStyle = '#fff'; g.fillRect(0, 0, 2, 2); CVG.fill = 0; } } catch (e) {}
+    if (!CVG.all) CVG.all = now; if (lost || now - CVG.all > 8000) { CVG.all = now; cvFlush(self); }
+  }
   /* 그림의 한 색 범위만 다른 색으로: 색상(hue)이 h0~h1 도이고 채도가 있는 픽셀만 shift 도 돌린다 (밝기·채도는 그대로). 결과는 캔버스 — drawImage 에 그대로 쓴다 */
   function recolor(img, h0, h1, shift) {
     var c = document.createElement('canvas'); c.width = img.naturalWidth || img.width; c.height = img.naturalHeight || img.height; var x = c.getContext('2d'); x.drawImage(img, 0, 0);
@@ -155,7 +173,7 @@
   /* ───────── 매 프레임 (D._frame 이 부른다) ───────── */
   P.frame = function (dt) {
     var D = this.D; if (this.over && this.padH) { this.padH = 0; this.padV = null; this.padPt = null; }   /* 결과 화면에는 방향키 판이 없다 */
-    if (D.time - (D._groundAt || 0) > 0.5 && D.terrain) D._makeGround();   // 아이폰이 보조 캔버스를 비우는 문제의 복구 (defense.js _frame 과 같은 이유)
+    cvGuard(this); if (D.time - (D._groundAt || 0) > 0.5 && D.terrain) D._makeGround();   // 아이폰이 보조 캔버스를 비우는 문제의 복구 (defense.js _frame 과 같은 이유)
     var TSv = this.devSpeed != null ? this.devSpeed : CFG.TS, steps = TSv > 0 ? Math.max(1, Math.round(TSv)) : 0, dt0 = dt; dt = steps ? dt0 * TSv / steps : 0;   /* 빠르기: ?ts= 또는 개발 모드의 버튼(devSpeed) — 1 보다 느리면 한 걸음을 짧게, 빠르면 여러 걸음. 0 = 멈춤 */
     for (var k = 0; k < steps; k++) {
       if (!this.menu && !D.paused && this.ready()) { if (this.charPick) this.charPick.t += dt; else if (this.invite) { this.invite.t += dt; if (this.invite.t >= INVITE.sec) this.invite = null; } else if (this.guide) this.guideT += dt; else if (this.cards) this.cardT += dt; else if (this.info) this.infoT += dt; else if (this.bossAsk) this.bossAsk.t += dt;   /* 10:00 의 보스전 선택: 고를 때까지 게임이 멈춘다 */ else if (this.over) { this.overT += dt; if (this.hero.state === 'dead') this.hero.deadT += dt; } else if (this.aim2) { /* 투룡 조준 중: 방향을 찍을 때까지 게임이 멈춘다 (371번) */ } else this.update(dt); }
@@ -197,6 +215,7 @@
   /* 웨이브 완급 (README 412, 2026-11-27 사용자 "어떤 판은 쉽고 어렵고 굴곡이 있어야" → 웨이브마다 값이 다르되 모든 게임에서 같은 순서): PACE.rate·dmg = 보이는 웨이브 1~7 + 최후의 3분에 곱하는 물량(초당 나오는 수)·적 피해 배수. 3·5·7 을 조이고 4·6 을 푼다.
      적 레벨 비율로는 굴곡이 안 생겼다(봇 — 레벨이 1분에 8~10씩 올라 비율을 낮춰도 적 체력이 안 내려간다). 시험 주소 ?pacer=1,1,1,1,1,1,1,1 · ?paced=… (전부 1 = 완급 끔) */
   var PACE = (function () { var f = function (k) { var m = new RegExp('[?&]' + k + '=([0-9.,]+)').exec(root.location.search); return m ? m[1].split(',').map(Number) : null; }; return { rate: f('pacer') || [1, 1.25, 0.7, 0.45, 0.9, 0.6, 0.92, 0.8], cap: f('pacec') || [1, 1, 0.8, 1, 1, 1, 0.8, 0.8]   /* 602번(2026-12-04 사용자 "3웨이브 때 몹들 수 더 제한하고 7웨이브 — 마지막 최후의 3분에서도 현재의 80% 만큼으로만 제한. 공격력은 그대로"): 3웨이브 물량 0.9 → 0.7, 7웨이브·최후의 3분 1.15·1 → 0.92·0.8 (× 0.8). 동시 상한(cap × capK)에도 같은 칸의 cap 배수를 곱한다 — 3·7웨이브·최후의 3분 × 0.8. 적 피해(dmg)는 그대로 */   /* 586번(2026-12-04 사용자 "3,4단계에서 몹 수 좀 더 덜 나오게, 너무 많음"): 3·4웨이브 1.15·0.55 → 0.9·0.45 (576번에서 올린 3웨이브는 원래 값 1 보다도 아래로) */   /* 576번(2026-12-04 사용자 "2~3단계에서 몬스터 갯수를 조금 더 늘려줘 — 너무 뜨문뜨문" · "단 너무 쌓일 만큼은 아니야"): 화면의 웨이브 2·3 물량 1·1 → 1.25·1.15. 3웨이브는 492번에서 1.25 가 쌓여 1 로 내린 전례가 있어 덜 올렸다. 동시 상한(cap × capK)은 그대로 */   /* 492번: 3·5웨이브 물량 1.25·1.15 → 1·0.9 (사용자 "3·4·5에서 엄청 쌓임 — 상한으로 안 되면 웨이브 몹 수 조정") */, dmg: f('paced') || [1, 1, 1.2, 0.6, 1.1, 0.6, 1.1, 1] }; })();
+  P._cvFlush = function () { cvFlush(this); };
   P._pace = function (k) { var B = PACE[k]; if (!B) return 1; var v = this._rage() ? B[B.length - 1] : B[Math.min(B.length - 1, this._shown() - 1)]; return v > 0 ? v : 1; };
   /* 웨이브 넘어가는 연출 (README 414, 2026-11-27 사용자 "웨이브 넘어갈 때 표시나 느낌이 없어서 좀 더 임팩트 있게"): 보이는 웨이브가 바뀌면 sec 초 동안 큰 글자 "웨이브 n"(쾅 하고 들어와 줄어든다) + 화면 가장자리 빛 + 소리. 게임은 멈추지 않는다.
      종류는 완급(PACE)에서: hot = 조이는 웨이브(붉은 빛, 비스트 버서커의 포효 5047) · cool = 숨 고르기(푸른 빛, 힐링 5002) · plain = 그 밖(금빛, 천리안 5009). 끄기 ?wavefx=0 */
