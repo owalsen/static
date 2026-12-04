@@ -1324,7 +1324,7 @@
   /* ───────────────────────── 5. update ───────────────────────── */
   /* 게임 버전 — 화면 왼쪽 위 구석에 작고 흐리게 (처음엔 오른쪽 아래였는데 사용자 "버튼이랑 겹침, 좌측 상단에" — 2026-11-20) (2026-11-20 사용자: "게임 우측하단에 작게 버전을, 게임플레이 방해 안 되게. 현재는 0.2.0"). 모든 화면(로딩·모드 선택·디펜스·서바이벌)에 같은 자리.
      배포할 때 올린다. 순위용 VER(defense-rank.js, README 번호)과는 별개 */
-  var GAME_VER = '1.2.78'; DefenseGame.GAME_VER = GAME_VER;   /* 순위에 올릴 때 그 판의 버전으로 함께 보낸다 (defense-rank.js) */
+  var GAME_VER = '1.2.79'; DefenseGame.GAME_VER = GAME_VER;   /* 순위에 올릴 때 그 판의 버전으로 함께 보낸다 (defense-rank.js) */
   var BGM_VOL = (function () { var m = /[?&]bgmvol=([0-9.]+)/.exec(root.location.search); return m ? Math.min(1, +m[1]) : 0.22; })();   /* 배경음 크기: 효과음(전체 0.6 × 소리마다 0.3~0.9 = 0.18~0.54)보다 살짝 낮게. 전에는 0.5 */
   P._drawVer = function () { var ctx = this.ctx; ctx.save(); ctx.setTransform(this.rs, 0, 0, this.rs, 0, 0); ctx.globalAlpha = 0.4; ctx.font = '8px MWFont,sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillStyle = '#000'; ctx.fillText('v' + GAME_VER, 3.5, 2.5); ctx.fillStyle = '#fff'; ctx.fillText('v' + GAME_VER, 3, 2); ctx.restore(); };
   P._frame = function (ts) { this._musicBtnSync();
@@ -2455,12 +2455,12 @@
     var map = this.map, c = map.t2w(map.arena[0], map.arena[1]), cv = this.ground || document.createElement('canvas'); if (cv.width !== GW) cv.width = GW; if (cv.height !== GH) cv.height = GH;
     var g = cv.getContext('2d'); g.imageSmoothingEnabled = false; g.clearRect(0, 0, GW, GH);
     var TH = this.theme, tg = TH && this.assets.get('th:' + TH.ground), tm = TH && this.assets.get('th:' + TH.mid);   // 난이도 테마의 바닥 조각 (받기 전에는 기본 지도)
-    if (tg && tg.naturalWidth) g.drawImage(tg, 0, 0); else this.terrain.draw(g, { x: Math.round(c[0] / 64) * 64 - GW / 2, y: Math.round(c[1] / 32) * 32 - GH / 2 }, GW, GH);
+    if (tg && tg.naturalWidth) g.drawImage(tg, 0, 0); else this.terrain.drawDirect(g, { x: Math.round(c[0] / 64) * 64 - GW / 2, y: Math.round(c[1] / 32) * 32 - GH / 2 }, GW, GH);
     this.ground = cv; this._groundAt = this.time;
     // 가운데 띠의 바닥 (CONFIG.MID): 같은 원본 지도의 다른 곳(돌이 깔린 풀밭)을 한 조각 떠 온다
     var MD = CONFIG.MID, c2 = map.t2w(MD.tile[0], MD.tile[1]), cv2 = this.ground2 || document.createElement('canvas'); if (cv2.width !== GW) cv2.width = GW; if (cv2.height !== GH) cv2.height = GH;
     var g2 = cv2.getContext('2d'); g2.imageSmoothingEnabled = false; g2.clearRect(0, 0, GW, GH);
-    if (tm && tm.naturalWidth) g2.drawImage(tm, 0, 0); else this.terrain.draw(g2, { x: Math.round(c2[0] / 64) * 64 - GW / 2, y: Math.round(c2[1] / 32) * 32 - GH / 2 }, GW, GH);
+    if (tm && tm.naturalWidth) g2.drawImage(tm, 0, 0); else this.terrain.drawDirect(g2, { x: Math.round(c2[0] / 64) * 64 - GW / 2, y: Math.round(c2[1] / 32) * 32 - GH / 2 }, GW, GH);
     this.ground2 = cv2; this.midStrip = null;                // 띠는 다음에 그릴 때 다시 만든다
   };
   /* 가운데 띠 한 장(폭 MID.w × 전장 높이): 가운데 지형을 세로로 이어 깔고 조금 어둡게 덮은 뒤, 좌우 가장자리를 투명하게 풀어 둘레 바닥과 자연스럽게 이어지게 한다 */
@@ -2803,7 +2803,7 @@
        아이폰은 메모리가 모자라면 보조 캔버스를 비우므로(593번) 0.7초마다 같은 캔버스에 다시 그린다 */
     if (!this._plRaw && w * h <= 12000 && w > 0 && h > 0) { var rs = this.rs || 1, PC = this._plC || (this._plC = { n: 0, m: {} }), key = w + 'x' + h + (hot ? 'h' : '') + (skin || '') + '@' + rs, e = PC.m[key], now = root.performance ? root.performance.now() : Date.now();
       if (!e) { if (PC.n > 120) { PC.m = {}; PC.n = 0; } e = PC.m[key] = { cv: document.createElement('canvas'), at: -1e9 }; PC.n++; }
-      if (now - e.at > 700) { var cw = Math.ceil((w + 3) * rs), ch = Math.ceil((h + 4) * rs); if (e.cv.width !== cw) e.cv.width = cw; if (e.cv.height !== ch) e.cv.height = ch; var g = e.cv.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cw, ch); g.setTransform(rs, 0, 0, rs, 0, 0); g.imageSmoothingEnabled = ctx.imageSmoothingEnabled; this.ctx = g; this._plRaw = 1; this._plateSkin(0, 0, w, h, hot, skin); this._plRaw = 0; this.ctx = ctx; e.at = now; }
+      if (now - e.at > 700) { var cw = Math.ceil((w + 3) * rs), ch = Math.ceil((h + 4) * rs); if (e.cv.width !== cw) e.cv.width = cw; if (e.cv.height !== ch) e.cv.height = ch; var g = e.cv.getContext('2d'); if (!g) { this._plRaw = 1; var okR = this._plateSkin(x, y, w, h, hot, skin); this._plRaw = 0; return okR; } g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cw, ch); g.setTransform(rs, 0, 0, rs, 0, 0); g.imageSmoothingEnabled = ctx.imageSmoothingEnabled; this.ctx = g; this._plRaw = 1; this._plateSkin(0, 0, w, h, hot, skin); this._plRaw = 0; this.ctx = ctx; e.at = now; }
       ctx.drawImage(e.cv, x, y, e.cv.width / rs, e.cv.height / rs); return true; }
     ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fillRect(x + 3, y + 4, w, h);
     var sx = [r[0], r[0] + sc, r[0] + r[2] - sc], sw = [sc, r[2] - 2 * sc, sc], sy = [r[1], r[1] + sc, r[1] + r[3] - sc], sh = [sc, r[3] - 2 * sc, sc];

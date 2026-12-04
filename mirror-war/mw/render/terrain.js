@@ -27,5 +27,19 @@
       ctx.drawImage(this.chunk(cx, cy), Math.round(cx * CH - cam.x), Math.round(cy * CH - cam.y));
     }
   };
+  /* 조각 캔버스를 거치지 않고 타일 그림에서 바로 그린다 (601번): 조각은 한 번 그리고 다시 안 그리는 캔버스라 아이폰이 메모리가 모자라면 비워 버리고,
+     그러면 거기서 떠 오는 바닥이 통째로 검게 나온다. 그림(img)은 브라우저가 알아서 다시 푼다. 작은 영역(바닥 한 조각)용 */
+  TerrainRenderer.prototype.drawDirect = function (ctx, cam, vw, vh) {
+    var map = this.map, rows = map.rows, TC = map.tileCols, x0 = cam.x, y0 = cam.y;
+    var r0 = Math.max(0, Math.floor((y0 - 48) / 16) - 1), r1 = Math.min(rows.length - 1, Math.ceil((y0 + vh + 48) / 16) + 1);
+    for (var r = r0; r <= r1; r++) {
+      var row = rows[r], off = (r & 1) * 32;
+      for (var k = 0; k < row.t.length; k++) {
+        var X = (row.s + k) * 64 + off; if (X + 64 <= x0 || X >= x0 + vw) continue;
+        var t = row.t[k], Y = r * 16 + 32 - t[1] * 16;
+        ctx.drawImage(this.tiles, (t[0] % TC) * 64, Math.floor(t[0] / TC) * 48, 64, 48, X - x0, Y - y0, 64, 48);
+      }
+    }
+  };
   MWE.TerrainRenderer = TerrainRenderer;
 })(window);
