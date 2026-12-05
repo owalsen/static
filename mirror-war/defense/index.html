@@ -141,6 +141,9 @@
   // 게임 시작. window.__defense 로 콘솔에서 상태를 들여다볼 수 있다 (예: __defense.mana = 200)
   /* 원본판 글꼴(engFont·hanFont.adf 를 구운 것, README 545). 굵기는 하나뿐이라 100~900 전부 이 그림 — 브라우저가 가짜 굵은 글씨를 만들지 않게 */
   if (window.FontFace) new FontFace('MWFont', 'url(../sim/mwfont.woff)', { weight: '100 900' }).load().then(function (f) { document.fonts.add(f); });
+  /* 678번: 디펜스판은 서바이벌을 보이지 않는다(MW_DEF_ONLY). 예전 서바이벌 주소(defense/?mode=survival…)는 서바이벌 전용판으로 넘긴다 */
+  window.MW_DEF_ONLY = true;
+  if (/[?&]mode=survival/.test(location.search) && /\/defense\/(index\.html)?$/.test(location.pathname)) location.replace('../survival/' + location.search.replace(/([?&])mode=survival&?/, '$1').replace(/[?&]$/, ''));
   window.__defense = new MWE.DefenseGame(document.getElementById('stage'), window.MW, { base: '../sim/' });
 
   // 넓은 화면의 배경: 넓을 때만 그림을 받는다(휴대폰은 받지 않는다). 두 겹을 번갈아 켜서 14초마다 다음 그림으로 서서히 바뀐다

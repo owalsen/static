@@ -12,10 +12,17 @@
   function inBox(b, x, y) { return b && x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h; }
   var loading = false, failed = false;
 
-  P._modeShow = function () { return !!(CONFIG.PUSH && this.st && this.screen === 'title' && this.titleSeen && !this.modeOk); };
+  P._modeShow = function () { var on = !!(CONFIG.PUSH && this.st && this.screen === 'title' && this.titleSeen && !this.modeOk);
+    if (on && root.MW_DEF_ONLY) { this.modeOk = true; if (this._defPreload) this._defPreload(); return false; }   /* 678번(2026-12-05 사용자 "기존 디펜스 프로젝트도 서바이벌 안 나타나게"): 디펜스판(defense/index.html 의 MW_DEF_ONLY)은 모드 선택 없이 바로 진영 선택으로 — 서바이벌은 survival/ 전용판으로 갈라졌다 */
+    return on; };
   P._modeBgm = function () { if (this.soundOn && this.bgm) { this.bgm.set(3); this.bgm.resume(); } };   // 3 = 로딩·메뉴 곡 (defense.js MENU_BGM.idx)
   P._drawMode = function () {
     var ctx = this.ctx, W = this.W, H = this.H, tb = this._titleBg && this._titleBg(), i;
+    if (root.MW_SURV_ONLY) {   /* 675번: 서바이벌 전용판 — 모드 선택 없이 서바이벌로 (서바이벌을 나가면 여기로 와서 다시 캐릭터 고르기). 못 받았으면 누르면 다시 */
+      if (tb) { var k0 = Math.max(W / tb.naturalWidth, H / tb.naturalHeight); ctx.drawImage(tb, Math.round((W - tb.naturalWidth * k0) / 2), Math.round((H - tb.naturalHeight * k0) / 2), Math.round(tb.naturalWidth * k0), Math.round(tb.naturalHeight * k0)); }
+      ctx.fillStyle = 'rgba(5,4,6,.6)'; ctx.fillRect(0, 0, W, H); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = 'bold 13px MWFont,sans-serif';
+      if (failed) { ctx.fillStyle = '#ffb4a8'; ctx.fillText('서바이벌을 받지 못했습니다 — 화면을 눌러 주세요', W / 2, H / 2); } else { ctx.fillStyle = '#ffe9b0'; ctx.fillText('서바이벌을 받는 중…', W / 2, H / 2); if (!loading) this._modeGo('survival'); }
+      ctx.textAlign = 'left'; return; }
     if (tb) { var k = Math.max(W / tb.naturalWidth, H / tb.naturalHeight), tw = tb.naturalWidth * k, th = tb.naturalHeight * k; ctx.drawImage(tb, Math.round((W - tw) / 2), Math.round((H - th) / 2), Math.round(tw), Math.round(th)); }
     var g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(5,4,6,.2)'); g.addColorStop(0.35, 'rgba(5,4,6,.55)'); g.addColorStop(1, 'rgba(5,4,6,.85)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -41,6 +48,7 @@
   P._modeHover = function (x, y) { if (!this._modeShow()) return; var k = null; (this.modeBtns || []).forEach(function (b) { if (inBox(b, x, y)) k = b.key; }); this.modeHover = k; if (this.cv) this.cv.style.cursor = k ? 'pointer' : ''; };
   P._modeTap = function (x, y) {
     if (loading) return;
+    if (root.MW_SURV_ONLY) { if (failed) { failed = false; this._modeGo('survival'); } return; }   /* 675번 */
     if (x < 0) { this._modeGo('defense'); return; }           // 스페이스·엔터 = 디펜스
     for (var i = 0; i < (this.modeBtns || []).length; i++) if (inBox(this.modeBtns[i], x, y)) { this._modeGo(this.modeBtns[i].key); return; }
   };

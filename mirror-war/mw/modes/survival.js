@@ -732,7 +732,8 @@
      보내는 주소 = 초대 페이지 defense/i/<갈래>.html?by=<이름> (갈래 t 대도 · m 무사 · d 전직 전 도둑). 그 페이지는 카카오톡 미리보기용 제목·그림(og)만 갖고 바로 게임(?mode=survival&inv=&by=)으로 넘긴다 — tools/dist.js 가 만든다.
      이름 = 명예의 전당에 기록을 올릴 때 넣은 닉네임(localStorage mwdef.nick), 없으면 '이름없는'. itch 판은 iframe 안이라 주소가 itch 것이므로 정적 사이트 주소로 보낸다.
      휴대폰은 공유 시트(navigator.share — 카카오톡을 고른다), 안 되면 링크를 복사하고 알린다 */
-  var INVITE = { sec: 3.2, inn: 0.35, out: 0.4, base: 'https://owalsen.github.io/static/mirror-war/defense/i/', who: { t: '대도', m: '무사', d: '도둑', a: '궁수', r: '마법궁수', l: '마법창병' }, josa: { t: '가', m: '가', d: '이', a: '가', r: '가', l: '이' } };   /* 485번: 궁수 계열 a·r·l — 캐릭터마다 초대 그림이 다르다 */
+  var SURV_ONLY = !!root.MW_SURV_ONLY;   /* 675번: 서바이벌 전용판(survival/index.html) — 나가기는 캐릭터 고르기로, 초대 주소는 survival/i/ */
+  var INVITE = { sec: 3.2, inn: 0.35, out: 0.4, base: 'https://owalsen.github.io/static/mirror-war/' + (SURV_ONLY ? 'survival' : 'defense') + '/i/', who: { t: '대도', m: '무사', d: '도둑', a: '궁수', r: '마법궁수', l: '마법창병' }, josa: { t: '가', m: '가', d: '이', a: '가', r: '가', l: '이' } };   /* 485번: 궁수 계열 a·r·l — 캐릭터마다 초대 그림이 다르다 */
   /* 패시브의 그림은 초록 (382번, 사용자 "패시브는 스킬 색깔을 노란색이 아닌 초록색 느낌으로"): 원작 아이콘 시트(노란 그림)를 통째로 초록으로 물들인 사본을 한 번 만들어 두고 패시브·숙련 카드는 거기서 그린다 */
   /* 초록으로 그리는 스킬 = 패시브(tree 'pas' — 윗줄의 작은 칸). 아랫줄 스킬 칸의 것은 전부 액티브라 노란 그림 그대로다. (386번에서 더블 드로잉·독 단도·암살·연속 베기·잔상을 '성격이 패시브'라며 초록으로 했다가 387번에서 되돌렸다 — 사용자 "아랫칸은 액티브 스킬인데 연속 베기는 액티브인데 왜 초록색으로 했어". pasv 는 이제 아무 스킬에도 없다) */
   /* 그려진 그림을 흰색으로: 그림이 있는 자리에만(source-atop) 흰색을 PAS_W 만큼 섞는다 — 다 덮으면(0.86) 안쪽의 어두운 선이 사라져 덩어리로 보였다. 0.66 이면 노란 면은 거의 흰색, 어두운 선은 회색으로 남는다 */
@@ -741,6 +742,7 @@
     try { var im = x.getImageData(0, 0, w, h), d = im.data, i, v, k; for (i = 0; i < d.length; i += 4) { if (!d[i + 3]) continue; v = Math.max(d[i], d[i + 1], d[i + 2]); k = PAS_W * Math.min(1, v / 200); d[i] += (v - d[i]) * k + (255 - v) * k * 0.5; d[i + 1] += (v - d[i + 1]) * k + (255 - v) * k * 0.5; d[i + 2] += (v - d[i + 2]) * k + (255 - v) * k * 0.5; } x.putImageData(im, 0, 0); }
     catch (e) { x.globalCompositeOperation = 'source-atop'; x.fillStyle = 'rgba(255,255,255,' + PAS_W * 0.7 + ')'; x.fillRect(0, 0, w, h); x.globalCompositeOperation = 'source-over'; } }
   function isPas(s) { return !!(s && (s.tree === 'pas' || s.pasv)); }
+  function pasN(sk) { return Object.keys(sk || {}).filter(function (k) { return SK[k] && (SK[k].tree === 'pas' || SK[k].trait); }).length; }   /* 676번(2026-12-05 사용자 "패시브 스킬은 4개까지만인데 무사가 5개네"): 패시브 칸 수 = 패시브 + 전직 특성(무사의 그림자 동화). 587번에서 특성은 4칸 밖이었다 — 이제 4칸 안이라 무사는 카드 패시브를 3개까지 */
   function artOf(s, ev) { return s ? ((ev && s.evo && s.evo.art) || s.art || null) : null; }   /* ev = 전직해 이름이 바뀐 스킬(evo) — 그림도 따로 둘 수 있다 (검기 확장) */
   /* 552번(546번 점검 — 직접 그린 아이콘이 매끈한 선·빛 번짐·반투명이라 원작 아이콘과 따로 논다): 그림을 원작 아이콘 크기(40×40)로 한 번 그려
      ① 반투명을 없애고 ② 밝기에 따라 원작 아이콘의 노랑 네 단계로 굳히고 ③ 둘레에 검은 테 한 점 — 그 뒤 점이 보이게 키워 그린다. 패시브는 여기에 whiten. 그림 함수마다 한 번만 만든다 */
@@ -917,7 +919,7 @@
     ctx.textAlign = 'left'; ctx.fillStyle = '#9aa3b8'; ctx.fillText('스킬', px + 24, sy); ctx.textAlign = 'right'; ctx.font = '11px MWFont,sans-serif'; ctx.fillStyle = '#6f7890'; ctx.fillText('길게 누르면 설명', px + pw - 24, sy); ctx.font = '13px MWFont,sans-serif'; this.overSk = [];   /* 380번: 스킬 그림을 길게 누르면 단계·설명(_drawInfo) */
     all.forEach(function (k, n) { var bx = px + 16 + (n % per) * 40, by = sy + 14 + Math.floor(n / per) * 46, fi = SK[k].icon * 2; self.overSk.push({ x: bx, y: by, w: 36, h: 40, key: k }); if (artOf(SK[k], self._evo(k))) skArt(SK[k], ctx, bx, by + 1, 34, 34, self._evo(k)); else if (icons && IC) ctx.drawImage(isPas(SK[k]) ? greenSheet(icons) : icons, (fi % IC.cols) * IC.w, Math.floor(fi / IC.cols) * IC.h, IC.w, IC.h, bx, by, 34, 37);
       ctx.font = 'bold 10px MWFont,sans-serif'; ctx.textAlign = 'right'; ctx.lineWidth = 3; ctx.strokeStyle = '#000'; ctx.strokeText(self.sk[k], bx + 34, by + 32); ctx.fillStyle = self._evo(k) ? '#ffd36e' : '#fff'; ctx.fillText(self.sk[k], bx + 34, by + 32); });
-    var rk = D._rankShow && D.constructor.RANK && D.constructor.RANK.surv ? this._rankRes() : null, bts = (this._canRevive() ? [['revive', '공유하고 부활하기 (1회)']] : []).concat(rk ? [['rank', rk.res ? '기록 올리기 · 명예의 전당' : '명예의 전당 보기']] : []).concat([['share', '친구 초대 · 공유하기'], ['retry', '다시 하기'], ['exit', '모드 선택으로']]), by0 = py + ph - 12 - bts.length * 50; this.overBtns = []; ctx.textAlign = 'center';
+    var rk = D._rankShow && D.constructor.RANK && D.constructor.RANK.surv ? this._rankRes() : null, bts = (this._canRevive() ? [['revive', '공유하고 부활하기 (1회)']] : []).concat(rk ? [['rank', rk.res ? '기록 올리기 · 명예의 전당' : '명예의 전당 보기']] : []).concat([['share', '친구 초대 · 공유하기'], ['retry', '다시 하기'], ['exit', SURV_ONLY ? '캐릭터 선택으로' : '모드 선택으로']]), by0 = py + ph - 12 - bts.length * 50; this.overBtns = []; ctx.textAlign = 'center';
     for (i = 0; i < bts.length; i++) { var b = { x: px + 14, y: by0 + i * 50, w: pw - 28, h: 42, act: bts[i][0] }; this.overBtns.push(b); D._plate(b.x, b.y, b.w, b.h, 5, b.act === 'rank' && !!rk.res); ctx.font = 'bold 14px MWFont,sans-serif'; ctx.fillStyle = b.act === 'rank' && rk.res ? '#ffd36e' : b.act === 'share' ? '#ffe08a' : b.act === 'revive' ? '#9fe08a' : '#dfe6f5'; ctx.fillText(bts[i][1], b.x + b.w / 2, b.y + b.h / 2); }
     this._drawShareMsg(by0 - 34);
     ctx.textAlign = 'left';
@@ -1017,7 +1019,7 @@
     var pas = Object.keys(this.sk).filter(function (k) { return SK[k].tree === 'pas' || SK[k].trait; }); ctx.globalAlpha = 1;   // 패시브: 스킬 줄 위에 작은 칸
     for (i = 0; i < pas.length; i++) { var pb = { x: 8 + i * 28, y: this.slots[0].y - 28, w: 24, h: 24, key: pas[i] }; this.hit.push(pb); D._plate(pb.x, pb.y, pb.w, pb.h, 3, false); skIcon(pas[i], pb, 3);
       ctx.font = 'bold 9px MWFont,sans-serif'; ctx.textAlign = 'right'; ctx.lineWidth = 2.5; ctx.strokeStyle = '#000'; ctx.strokeText(this.sk[pas[i]], pb.x + pb.w - 2, pb.y + pb.h - 5); ctx.fillStyle = '#fff'; ctx.fillText(this.sk[pas[i]], pb.x + pb.w - 2, pb.y + pb.h - 5); }
-    var pfree = (this.char === 'archer' ? AR.pas : GROW.pasMax) - pas.filter(function (k) { return SK[k].tree === 'pas'; }).length; ctx.globalAlpha = 0.5; for (i = 0; i < pfree; i++) D._plate(8 + (pas.length + i) * 28, this.slots[0].y - 28, 24, 24, 3, false); ctx.globalAlpha = 1;   /* 520번(2026-12-03 사용자 "스킬의 빈칸을 미리 만들어 줘 — 그냥 봐서는 스킬이 몇 개까지 등록될 수 있는지 모르겠음"): 패시브 줄도 남은 칸 수만큼 빈 칸을 미리 그린다(도둑 계열 4·궁수 계열 6, 갈래 특성 trait 은 칸을 안 먹는다) */
+    var pfree = (this.char === 'archer' ? AR.pas : GROW.pasMax) - pas.length; ctx.globalAlpha = 0.5; for (i = 0; i < pfree; i++) D._plate(8 + (pas.length + i) * 28, this.slots[0].y - 28, 24, 24, 3, false); ctx.globalAlpha = 1;   /* 520번(2026-12-03 사용자 "스킬의 빈칸을 미리 만들어 줘 — 그냥 봐서는 스킬이 몇 개까지 등록될 수 있는지 모르겠음"): 패시브 줄도 남은 칸 수만큼 빈 칸을 미리 그린다(도둑 계열 4·궁수 계열 6, 갈래 특성 trait 은 칸을 안 먹는다) */
     this.hit.push({ x: this.blinkBtn.x, y: this.blinkBtn.y, w: this.blinkBtn.w, h: this.blinkBtn.h, key: 'blink' });
     // 궁극기 칸: 고급 스킬 하나를 올려 직접 쓴다 (설명 카드에서 올린다). 준비되면 금빛으로 맥박친다. 올릴 수 있는 스킬이 하나도 없으면 칸을 그리지 않는다
     var B = this.blinkBtn; ctx.globalAlpha = 1; D._plate(B.x, B.y, B.w, B.h, 6, !(this.tm.blink > 0)); icon(SK.blink.icon, B, 6); cool('blink', B);   // 축지법 칸
@@ -1032,7 +1034,7 @@
         if (this.aim2) { ctx.font = 'bold 10px MWFont,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineWidth = 3; ctx.strokeStyle = '#000'; ctx.strokeText('조준', U2.x + U2.w / 2, U2.y - 8); ctx.fillStyle = '#fff2b0'; ctx.fillText('조준', U2.x + U2.w / 2, U2.y - 8); } } }
     ctx.globalAlpha = 1; ctx.textAlign = 'left'; if (this.bossF) this._bossHud();
   };
-  P._menuRows = function () { var D = this.D, rk = D._rankShow && D.constructor.RANK && D.constructor.RANK.surv; return [['resume', '계속하기']].concat(this.charPick ? [['sound', '소리: ' + (D.soundOn ? '켬' : '끔')]] /* 556번: 판 안에서는 HUD 의 작은 단추로 — 캐릭터를 고르는 화면에는 HUD 가 없어 여기 남긴다 */ : [['dex', '스킬 도감']]).concat(rk ? [['rank', '명예의 전당 보기']] : []).concat(this.charPick ? [] : [['share', '친구 초대 · 공유하기']]).concat([['retry', '다시 하기'], ['exit', '모드 선택으로']]); };   /* 485번(2026-12-03 사용자 "죽지 않아도 메인 메뉴에서 공유하기") — 캐릭터를 고르기 전에는 없다(보낼 캐릭터가 없음) */   // 명예의 전당 보기 (377번, 2026-11-26 사용자 "서바이벌 메뉴에 명예의 전당 보기 기능") — 보기만(기록 올리기는 결과 화면에서), 지금 갈래의 판이 먼저 열린다
+  P._menuRows = function () { var D = this.D, rk = D._rankShow && D.constructor.RANK && D.constructor.RANK.surv; return [['resume', '계속하기']].concat(this.charPick ? [['sound', '소리: ' + (D.soundOn ? '켬' : '끔')]] /* 556번: 판 안에서는 HUD 의 작은 단추로 — 캐릭터를 고르는 화면에는 HUD 가 없어 여기 남긴다 */ : [['dex', '스킬 도감']]).concat(rk ? [['rank', '명예의 전당 보기']] : []).concat(this.charPick ? [] : [['share', '친구 초대 · 공유하기']]).concat([['retry', '다시 하기'], ['exit', SURV_ONLY ? '캐릭터 선택으로' : '모드 선택으로']]); };   /* 485번(2026-12-03 사용자 "죽지 않아도 메인 메뉴에서 공유하기") — 캐릭터를 고르기 전에는 없다(보낼 캐릭터가 없음) */   // 명예의 전당 보기 (377번, 2026-11-26 사용자 "서바이벌 메뉴에 명예의 전당 보기 기능") — 보기만(기록 올리기는 결과 화면에서), 지금 갈래의 판이 먼저 열린다
   P._drawMenu = function () {
     var D = this.D, ctx = D.ctx, W = D.W, H = D.H, rows = this._menuRows(), pw = Math.min(250, W - 40), rh = 44, ph = 52 + rows.length * (rh + 8) + 6, px = Math.round((W - pw) / 2), py = Math.round(Math.max(60, (H - ph) / 2 - 40)), i;
     ctx.fillStyle = 'rgba(4,6,10,.72)'; ctx.fillRect(0, 0, W, H); D._plate(px, py, pw, ph, 8, false);
@@ -1285,7 +1287,7 @@
     power: { name: '비열한 전략', tree: 'pas', icon: 85, v: L5([0.08, 0.16, 0.24, 0.32, 0.4]), desc: function (l) { return '모든 피해 +' + pc(this.v(l)); } },
     haste: { name: '전문 도구', tree: 'pas', icon: 73, evo: { cls: 'shadow', name: '검의 숙련', dmg: L5([0.08, 0.16, 0.24, 0.32, 0.4]),   /* 562번: 무사의 검의 숙련 = 베는 간격·스킬 대기 − (전과 같음) + 모든 피해 + (뺀 비열한 전략과 같은 수치, _base). 그림은 수직 베기의 검(아이콘 0) — 패시브라 흰빛으로 굳는다 */
         art: function (ctx, x, y, w, h) { var D0 = root.__defense, IC = D0 && D0.data.fx.icon, im = D0 && D0.assets.get('acticons'); if (!IC || !im) return; ctx.drawImage(im, 0, 0, IC.w, IC.h, x, y, w, h); } },
-      v: L5([0.06, 0.12, 0.18, 0.24, 0.3]), desc: function (l, ev) { return ev ? '검을 다루는 솜씨가 늡니다. 베는 간격과 모든 스킬의 대기 −' + pc(this.v(l)) + ', 모든 피해 +' + pc(this.evo.dmg(l)) : '던지는 간격과 모든 스킬의 대기 −' + pc(this.v(l)); } },   /* 383번(2026-11-26 사용자): 무사에게는 이름·설명이 '검의 숙련 — 베는 간격'으로 보인다. 효과는 같다(기본 베기 간격·스킬 대기·궁극기 대기) */
+      v: L5([0.06, 0.12, 0.18, 0.24, 0.3]), desc: function (l, ev) { return ev ? '검을 다루는 솜씨가 늡니다. 베는 간격과 모든 스킬의 대기 −' + pc(this.v(l)) : '던지는 간격과 모든 스킬의 대기 −' + pc(this.v(l)); } },   /* 383번(2026-11-26 사용자): 무사에게는 이름·설명이 '검의 숙련 — 베는 간격'으로 보인다. 효과는 같다(기본 베기 간격·스킬 대기·궁극기 대기) */
     reach: { awk: { not: ['shadow'], name: '함정 포탑', text: '깔린 함정이 모두 적을 쏩니다 — 쥐덫은 작살 8발, 폭발 함정은 대포 5발' },   /* 448번(2026-12-01 사용자 "설치한 함정에 자동 사격 기능 … 각성시키면 그렇게 변이되게" · 작살은 쥐덫(원작 작살 함정 그림)에): 보스가 보이면 보스를 먼저. 작살 = 엔젤 나이트의 창 던지기(80), 대포 = 좀비의 핸드 밤(62) */
       tur: { n: q('turn', 0),   /* 453번(2026-12-01 사용자 "함정 중 쏘는 갯수를 제한하지 말고 함정의 최대 갯수를 제한하자"): 0 = 깔린 함정이 모두 쏜다(전에는 가까운 셋) */ range: q('turr', 180), harp: { sec: q('harpsec', 2), dmg: q('harpdmg', 0.6), slow: 1, arm: 80, spd: 560, ammo: q('harpammo', 8) }, can: { sec: q('cansec', 3.5), dmg: q('candmg', 1.2), r: 40, spd: 420, ammo: q('canammo', 5) } },   /* ammo = 그 함정이 쏘는 탄 수 — 다 쏘면 함정이 작게 터지며 사라진다 (사용자 "탄수 제한으로"). 대포알은 원작 핸드 밤이 어색해(사용자) 캔버스 쇠공 */
       name: '함정 개조', tree: 'pas', icon: 57, evo: { cls: 'shadow', name: '검기 확장',
@@ -1417,7 +1419,7 @@
   P._pv = function (k) { var l = this.sk[k]; return (l ? SK[k].v(l) : 0) + (k === 'haste' ? this._mv('spd') : 0); };   // 패시브 값 (없으면 0) — 전문 도구에는 숙련 '손놀림'이 더해진다
   P._mv = function (k) { return ((this.mast && this.mast[k]) || 0) * MAST[k].v; };   // 숙련 카드 값 (쌓인 수 × v)
   P._awk = function (k) { var a = SK[k].awk; return !!(a && this.sk[k] >= 5 && !(a.not && a.not.indexOf(this.cls) >= 0)); };   /* awk.not = 그 갈래에는 각성이 없다 (448번 함정 포탑 — 무사의 검기 확장에는 없음) */   /* 404번(2026-11-26 사용자 "스킬 각성의 필요조건이 왜 필요한 패시브가 있는 조건이지? 그런 조건 없애 줘"): 5단계 + 짝 패시브 → **5단계면 각성**. awk.pas 는 이제 쓰지 않는다(정의에는 남아 있다) */
-  P._base = function () { return this.D.rules.attackValue(this.hero) * (1 + this._pv('power') + this._pv('bmast') + this._mv('dmg') + (this.cls === 'shadow' && this.sk.haste ? SK.haste.evo.dmg(this.sk.haste) : 0)) * (this.cls === 'shadow' ? CFG.BLADE.atk : 1) * (this.gutsSv ? 1 + SK.guts.up : 1); };
+  P._base = function () { return this.D.rules.attackValue(this.hero) * (1 + this._pv('power') + this._pv('bmast') + this._mv('dmg')) * (this.cls === 'shadow' ? CFG.BLADE.atk : 1)   /* 677번(2026-12-05 사용자 "무사의 검의 숙련 성능 너프해 — 데미지 상승 능력 폐기"): 검의 숙련의 모든 피해 +8~40%(562번) 를 뺐다. 베는 간격·스킬 대기 감소만 남는다 */ * (this.gutsSv ? 1 + SK.guts.up : 1); };
   /* 투지: 체력이 낮을수록 0 → v (공격 속도 증가분) */
   P._spirit = function () { var l = this.sk.spirit; return l ? SK.spirit.v(l) * Math.max(0, Math.min(1, (SK.spirit.from - this.hero.hp / this.hero.maxHp) / (SK.spirit.from - SK.spirit.full))) : 0; };
   P._text = function (x, y, s, col) { this.texts.push({ x: x, y: y, s: s, t0: this.D.time, col: col }); };
@@ -1439,7 +1441,7 @@
   };
   /* 레벨업 카드 3장 (전직 레벨이면 전직 3갈래) */
   P._roll = function () {
-    var self = this, rng = this.D.rng, out = [], pool = [], used = this.order.length, npas = Object.keys(this.sk).filter(function (k) { return SK[k].tree === 'pas'; }).length, hasTrap = ['mouse', 'booby', 'explo'].some(function (k) { return self.sk[k]; });
+    var self = this, rng = this.D.rng, out = [], pool = [], used = this.order.length, npas = pasN(this.sk), hasTrap = ['mouse', 'booby', 'explo'].some(function (k) { return self.sk[k]; });
     if (this.lv >= GROW.classLv && !this.cls) return Object.keys(CLS).filter(function (k) { return !CLS[k].char && (CLS[k].of || 'thief') === (self.char === 'archer' ? 'archer' : 'thief'); }).map(function (k) { return { cls: k }; });
     Object.keys(SK).forEach(function (k) { var s = SK[k], l = self._lvOf(k); if (l >= 5 || s.off) return;
       if (self.char === 'archer' ? !(s.ch || k === 'blink' || k === 'regen') : s.ch) return;   /* 궁수 계열은 제 스킬과 축지법·공용 패시브 둘만(육감은 493번에서 백스텝으로 바꿈), 다른 캐릭터에게는 궁수 스킬이 안 나온다 (464번) */
@@ -1496,7 +1498,7 @@
     return best || [0, 0];
   };
   P._autoCard = function (C) {
-    var self = this, best = C[0], bs = -1e9, nAct = this.order.length, npas = Object.keys(this.sk).filter(function (k) { return SK[k] && SK[k].tree === 'pas'; }).length;
+    var self = this, best = C[0], bs = -1e9, nAct = this.order.length, npas = pasN(this.sk);
     if (C[0].cls) return C[Math.floor(Math.random() * C.length)];
     C.forEach(function (c) { var sc = Math.random() * 1.2, l, S0;
       if (c.k) { S0 = SK[c.k]; l = self._lvOf(c.k); if (l) sc += 3 + l * 0.4 + (S0.awk && l === 4 ? 1.5 : 0); else if (S0.slot) sc += nAct < CFG.SLOTS ? 2.6 - nAct * 0.3 : -5; else sc += 1.9 - npas * 0.25; }   /* 액티브가 늘수록 패시브도 고른다 — 첫 시험에서 33레벨까지 패시브를 하나도 안 골랐다 */

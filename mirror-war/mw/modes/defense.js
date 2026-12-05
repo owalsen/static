@@ -404,7 +404,8 @@
 
     // 그림: 필요한 것만 불러온다 (배경 타일, 이펙트, 스킬 아이콘, 유닛 작은 그림, 건물, 쓰는 유닛의 스프라이트)
     var A = this.assets = new MWE.Assets(opts.base);
-    A.load('tiles', this.map.keys.tiles + '.png').load('acticons', 'acticons.png').load('figs', 'figs.png').load('defense', 'defense.png').load('hpbar', 'hpbar.png').load('portraits', 'portraits.png').load('hud0', 'hud0.png').load('hudwin', 'hudwin.png');   // 원작 체력 바 틀·숫자, 초상화(영웅 카드) (bar.spr, helpnum.mwl → tools/hpbarbuild.js)
+    A.load('tiles', this.map.keys.tiles + '.png').load('acticons', 'acticons.png').load('defense', 'defense.png').load('hpbar', 'hpbar.png').load('hud0', 'hud0.png').load('hudwin', 'hudwin.png');
+    if (root.MW_SURV_ONLY) { A.img.figs = new Image(); A.img.portraits = new Image(); } else A.load('figs', 'figs.png').load('portraits', 'portraits.png');   /* 675번: 서바이벌 전용판(survival/index.html 의 MW_SURV_ONLY)은 디펜스 전용 그림(유닛 카드·초상화, 풀린 약 11MB)을 받지 않는다 — 빈 그림을 끼워 두어 그리는 곳은 아무것도 안 그린다 */   // 원작 체력 바 틀·숫자, 초상화(영웅 카드) (bar.spr, helpnum.mwl → tools/hpbarbuild.js)
     this.bld = root.MW_DEF || {};                            // 건물 그림 위치표 { base, lair } (sim/defense.js). 내 진영이 바뀌면 base·fort1·fort2 를 그 진영 건물로 바꾼 사본을 쓴다 (setFaction)
     // 이펙트 시트: 여러 장 중 이 게임이 쓰는 이펙트 칸의 것만 미리 받는다 (쓰는 유닛들의 모든 행동 + 순간이동·가속·회수 이펙트). 빠진 것이 있으면 그릴 때 그 장을 받는다 (_fxFrame)
     this.fxSheets = {}; if (!(CONFIG.PUSH && this._modeGo)) this._defPreload();   /* 673번: 모드 고르기가 있으면 디펜스의 유닛 그림(약 117MB)·이펙트 시트(약 102MB)는 디펜스를 고를 때 받는다 (_defPreload — _frame 이 부른다). 서바이벌만 하면 아예 안 받는다 */
@@ -1321,10 +1322,10 @@
   /* ───────────────────────── 5. update ───────────────────────── */
   /* 게임 버전 — 화면 왼쪽 위 구석에 작고 흐리게 (처음엔 오른쪽 아래였는데 사용자 "버튼이랑 겹침, 좌측 상단에" — 2026-11-20) (2026-11-20 사용자: "게임 우측하단에 작게 버전을, 게임플레이 방해 안 되게. 현재는 0.2.0"). 모든 화면(로딩·모드 선택·디펜스·서바이벌)에 같은 자리.
      배포할 때 올린다. 순위용 VER(defense-rank.js, README 번호)과는 별개 */
-  var GAME_VER = '1.2.86'; DefenseGame.GAME_VER = GAME_VER;   /* 순위에 올릴 때 그 판의 버전으로 함께 보낸다 (defense-rank.js) */
+  var GAME_VER = '1.2.87'; DefenseGame.GAME_VER = GAME_VER;   /* 순위에 올릴 때 그 판의 버전으로 함께 보낸다 (defense-rank.js) */
   var BGM_VOL = (function () { var m = /[?&]bgmvol=([0-9.]+)/.exec(root.location.search); return m ? Math.min(1, +m[1]) : 0.22; })();   /* 배경음 크기: 효과음(전체 0.6 × 소리마다 0.3~0.9 = 0.18~0.54)보다 살짝 낮게. 전에는 0.5 */
   P._drawVer = function () { var ctx = this.ctx; ctx.save(); ctx.setTransform(this.rs, 0, 0, this.rs, 0, 0); ctx.globalAlpha = 0.4; ctx.font = '8px MWFont,sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillStyle = '#000'; ctx.fillText('v' + GAME_VER, 3.5, 2.5); ctx.fillStyle = '#fff'; ctx.fillText('v' + GAME_VER, 3, 2); ctx.restore(); };
-  P._frame = function (ts) { this._musicBtnSync(); if (!this._defPreDone && !this.sub && (this.screen === 'title' ? this.titleSeen && this.modeOk : this.screen !== 'loading')) this._defPreload();   /* 673번: 디펜스를 골랐거나(모드 고르기 지남) 디펜스 화면에 들어서면 그때 디펜스 그림을 받는다 */
+  P._frame = function (ts) { this._musicBtnSync(); if (!this._defPreDone && !this.sub && !root.MW_SURV_ONLY && (this.screen === 'title' ? this.titleSeen && this.modeOk : this.screen !== 'loading')) this._defPreload();   /* 673번: 디펜스를 골랐거나(모드 고르기 지남) 디펜스 화면에 들어서면 그때 디펜스 그림을 받는다 */
     var dt = Math.min(0.05, (ts - this._last) / 1000 || 0); this._last = ts;   // 탭이 멈췄다 돌아와도 한 번에 0.05초까지만 진행
     if (this.sub) { if (this.ground && this.terrain && !(ts - this._subGroundTs < 500)) { this._subGroundTs = ts; this._makeGround(); }   /* 593번(2026-12-04 사용자 "아이폰, 오래 플레이, 바닥만 검어"): 아래의 0.5초 바닥 복구가 이 return 뒤에 있어 서바이벌에서는 한 번도 안 돌았다 — 아이폰이 바닥 캔버스를 비우면 끝까지 검었다. 멈춤 중에도 돌게 실제 시각(ts)으로 잰다 */ this.sub.frame(dt); this._drawVer(); return; }            // 서바이벌(mw/modes/survival.js)이 캔버스를 쓰는 동안: 그 게임의 프레임만 (defense-mode.js)
     if (!this.ground && this.assets.ready()) {               // 그림이 다 왔다: 바닥을 만들고 시작 화면으로 (바닥이 없으면 어느 화면에서든 먼저 만든다)
@@ -3701,6 +3702,9 @@
     var bh = Math.round(W * 188 / 560), by = Math.round(H * 0.45 - bh / 2);   // 눈 띠·막대 자리는 render/assets.js drawLoadingOrig 와 같다
     var sy = by + bh + Math.min(70, Math.round((H - by - bh) * 0.3)) + 18 + 74;   // 막대 아래 (MB·효과음 줄 다음)
     ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    if (root.MW_DEF_ONLY) { ctx.font = '10px MWFont,sans-serif'; ctx.fillStyle = '#7b8397'; ctx.textAlign = 'center'; ctx.fillText('이 게임은 원작 「거울전쟁」에 대한 팬심으로 만든 비영리 팬 게임입니다.', W / 2, H - 44, W - 16); ctx.fillText('원작 자산의 저작권은 제작사 L&K Logic Korea에 있으며, 요청이 있으면 즉시 내리겠습니다.', W / 2, H - 30, W - 16); }   /* 678번: 디펜스판 — 모드 선택 화면의 팬 게임 고지를 로딩 화면으로 */
+    if (root.MW_SURV_ONLY) { ctx.font = 'bold 15px MWFont,sans-serif'; ctx.fillStyle = '#000'; ctx.fillText('서바이벌', W / 2 + 1, by - 13); ctx.fillStyle = '#9cc0ff'; ctx.fillText('서바이벌', W / 2, by - 14);   /* 675번: 서바이벌 전용판 — 모드 선택 화면이 없으므로 이름과 팬 게임 고지를 로딩 화면에 둔다 */
+      ctx.font = '10px MWFont,sans-serif'; ctx.fillStyle = '#7b8397'; ctx.fillText('이 게임은 원작 「거울전쟁」에 대한 팬심으로 만든 비영리 팬 게임입니다.', W / 2, H - 44, W - 16); ctx.fillText('원작 자산의 저작권은 제작사 L&K Logic Korea에 있으며, 요청이 있으면 즉시 내리겠습니다.', W / 2, H - 30, W - 16); }
     ctx.font = 'bold 18px MWFont,sans-serif'; ctx.fillStyle = '#000'; ctx.fillText('화면을 눌러 시작', W / 2 + 1, sy + 1); ctx.fillStyle = 'rgba(255,233,176,' + (0.6 + 0.4 * pulse) + ')'; ctx.fillText('화면을 눌러 시작', W / 2, sy);
     ctx.restore();
   };

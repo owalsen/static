@@ -49,7 +49,8 @@
   P._raceTap = function (x, y) {
     var S = this.raceS || (this.raceS = {}), now = Date.now(); if (S.go) return;
     var k = x < 0 ? (this.faction || 'lib') : this._raceAt(x, y);              // 스페이스·엔터 = 해방부대
-    if (k === 'cancel' && this._modeShow) { this.modeOk = false; this.raceS = null; if (this.cv) this.cv.style.cursor = ''; return; }   // [취소] = 모드 선택으로 (defense-mode.js, 2026-11-19)
+    if (k === 'cancel' && this._modeShow) { this.modeOk = false; if (root.MW_DEF_ONLY) this.titleSeen = false;   /* 678번: 디펜스판은 모드 선택이 없으니 [취소] = 시작 화면으로 */
+      this.raceS = null; if (this.cv) this.cv.style.cursor = ''; return; }   // [취소] = 모드 선택으로 (defense-mode.js, 2026-11-19)
     var R = RACES.filter(function (r) { return r.key === k; })[0]; if (!R) return;
     if (!R.on) { S.msg = { txt: R.name + ' — 개발 예정입니다', t0: now, r: R }; return; }
     if (x < 0) { if (S.hover !== k) { S.hover = k; S.t0 = now; S.landed = false; } S.pick = k; S.go = Math.max(now, S.t0 + FALL * 1000) + GO * 1000; this._raceSnd('click'); this._raceBgm(k); return; }   // 키보드: 떨어뜨리고 바로 출정
