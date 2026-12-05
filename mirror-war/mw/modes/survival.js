@@ -112,7 +112,28 @@
   /* 603번(2026-12-04 사용자 "갑자기 화면이 검게 깜빡이더니 스킬 그림 일부와 메뉴 버튼이 검게 변함. 바닥은 정상"): 아이폰이 보조 캔버스를 비우면(593·601번) 한 번만 그려 두는 그림
      (굳힌 스킬 그림 pixArt · 흰 패시브 시트 · MENU 글자 · 피해 숫자 · 경험치 막대 · 상태 아이콘 …)은 끝까지 빈 채로 남는다 — 전부 버리고 다음에 그릴 때 새로 만들게 한다.
      비워졌는지는 불투명한 점 하나를 찍어 둔 작은 캔버스(지킴이)를 0.5초마다 읽어 알아내고, 못 알아채는 경우에 대비해 8초마다 한 번은 그냥 버린다. 탭으로 돌아왔을 때도 */
-  var CVG = { cv: null, chk: 0, all: 0, hid: false }, NODROP = /[?&]nodrop=1/.test(root.location.search);   /* ?nodrop=1 : 607번의 그림 내리기를 끈다 (비교용) */
+  var CVG = { cv: null, chk: 0, all: 0, hid: false };
+  /* 673번(2026-12-05 사용자 "동적 로딩 때문인지 검은 화면 깜빡임이 심해지고 음악도 안 켜짐. 이 방식 말고 디펜스·서바이벌 로딩 시트 분리 작업 계획한 거 있으면 진행"): 607번의 그림 내리기(받았다 내렸다 되받기)를 없애고 README 610 의 계획대로 —
+     ① 디펜스는 부팅 때 제 유닛 그림·이펙트 시트를 받지 않고 디펜스를 고를 때 받는다(defense.js _defPreload) ② 서바이벌은 쓰는 이펙트 칸만 잘라 묶은 제 시트(sim-assets/surv/fx*.png, tools/survfx.js)에서 그린다.
+     SURV_FX = 서바이벌이 그리는 이펙트 칸 목록(한 줄 — tools/survfx.js 가 읽는다). 새 이펙트를 쓰는 스킬을 만들면 칸을 넣고 node tools/survfx.js (dist.js 가 빌드 때마다 돌린다).
+     묶음에 없는 프레임은 예전 시트(arms*.png)를 받아 그대로 그린다(안전망 — 안 보이는 일은 없고 메모리만 예전만큼). ?dev=1 이면 빠진 프레임 번호가 window.__survFxMiss 에 쌓인다. ?survfx=0 = 예전 방식 */
+  var SURV_FX = [0, 1, 2, 3, 4, 5, 7, 9, 12, 16, 17, 18, 20, 26, 28, 30, 32, 33, 34, 35, 36, 37, 38, 39, 43, 44, 45, 46, 50, 55, 56, 60, 62, 63, 64, 74, 77, 79, 80, 81, 83, 84, 137];
+  var SFX = { off: /[?&]survfx=0/.test(root.location.search), dev: /[?&]dev=1/.test(root.location.search), st: 0, map: null, ix: [], force: false, miss: {} };   /* st: 0 = 아직, 1 = 위치표 받는 중, 2 = 준비, -1 = 못 받음(예전 방식) */
+  function sfxSheets(A) { var M = SFX.map; for (var i = 0; i < M.sheets; i++) if (!A.img['sfx' + i]) A.load('sfx' + i, 'surv/fx' + i + '.png?v=' + M.v); }
+  function sfxInstall(self) {
+    var D = self.D, A = D.assets, P0 = Object.getPrototypeOf(D); if (SFX.off) return;
+    if (!SFX.st) { SFX.st = 1; var doc = root.document, sc = doc.createElement('script'); sc.src = A.base + 'surv/fx.js?v=' + ((root.MWE && root.MWE.DefenseGame && root.MWE.DefenseGame.GAME_VER) || '');
+      sc.onload = function () { if (!root.MW_SURVFX) { SFX.st = -1; return; } SFX.map = root.MW_SURVFX; SFX.st = 2; sfxSheets(A); }; sc.onerror = function () { SFX.st = -1; }; doc.head.appendChild(sc); }
+    else if (SFX.st === 2) sfxSheets(A);
+    D._loadFxSheet = function (n) { if (SFX.force || SFX.st < 0) return P0._loadFxSheet.call(this, n); };   /* 서바이벌 안의 미리 받기(_need·스킬·보스)는 쉰다 — 묶음에 다 있다 */
+    D._fxFrame = function (idx, x, y, add) {
+      if (SFX.st < 0) return P0._fxFrame.call(this, idx, x, y, add); if (SFX.st !== 2) return;   /* 위치표(몇 KB)를 받는 동안만 건너뛴다 */
+      var c = SFX.ix[idx]; if (c === undefined) { var fr = this.data.fx.frames[idx]; if (!fr) return; var p = SFX.map.m[(fr[6] || 0) + ':' + fr[0] + ':' + fr[1]]; c = SFX.ix[idx] = p ? [p[0], p[1], p[2], fr[2], fr[3], fr[4], fr[5]] : 0; }
+      if (!c) { if (SFX.dev && !SFX.miss[idx]) { SFX.miss[idx] = 1; (root.__survFxMiss = root.__survFxMiss || []).push(idx); } SFX.force = true; try { P0._fxFrame.call(this, idx, x, y, add); } finally { SFX.force = false; } return; }
+      var im = A.img['sfx' + c[0]], ctx = this.ctx; if (!im || !im.naturalWidth) return;
+      if (add) ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(im, c[1], c[2], c[3], c[4], Math.round(x - c[5]), Math.round(y - c[6]), c[3], c[4]); if (add) ctx.globalCompositeOperation = 'source-over'; };
+  }
+  function sfxRemove(self) { var D = self.D; if (Object.prototype.hasOwnProperty.call(D, '_fxFrame')) delete D._fxFrame; if (Object.prototype.hasOwnProperty.call(D, '_loadFxSheet')) delete D._loadFxSheet; }
   function cvFlush(self) {
     var D = self.D, k, im = D.assets && D.assets.img;
     var z = function (c) { try { if (c && c.getContext && c.width) c.width = c.height = 0; } catch (e) {} };   /* 버리는 캔버스는 크기를 0 으로 — 아이폰은 버린 캔버스의 메모리를 바로 돌려주지 않는다 */
@@ -142,7 +163,8 @@
   function SurvivalGame(D) {
     this.D = D; this.keys = {}; this.stick = null; this.menu = false; this.menuT = 0; this.done = false; this.invite = inviteFrom(root.location.search); this.autoOn = /[?&]auto=1(&|$)/.test(root.location.search || ''); devPanel(this);   /* 640번: ?auto=1 이면 처음부터 자동 사냥 */   /* 초대 링크로 들어왔으면 시작 전에 토스트 (379번) */
     var A = D.assets, ids = [CFG.HERO];
-    this.fxNeed = {};
+    this.fxNeed = {}; sfxInstall(this);
+    ids.push(16); CHARS.list.forEach(function (c) { if (c.unit != null && ids.indexOf(c.unit) < 0) ids.push(c.unit); });   /* 673번: 디펜스가 부팅 때 받아 주던 그림 — 캐릭터 고르기의 유닛, 16(그레이트 거츠 아이콘·변신)은 이제 직접 받는다 */
     [26, 64].forEach(function (a) { var d = D.data.fx.arms[a]; (d && d.sheets || []).forEach(function (n) { D._loadFxSheet(n); }); });   /* 천지파열무의 불꽃: 데빌의 플레임 윈드(26, 불꽃 한 송이)와 폭발 함정의 불구름(64). 플레임 헬(27)은 불꽃 고리 뒤에 별 모양이 나오는 고유한 모양이라 쓰지 않는다 — 사용자 "플레임 헬의 모양을 그대로 갖고 오면 안 되고 불꽃만" (327번) */
     this._need(ids); this._need([56, 15, 59, 68, 47]);   /* 68 = 개미 (트래퍼 궁극기의 폭탄 개미) */   // 59 = 환술사 (트래퍼의 모습)
       // 15 = 마법전사 (섀도우 인필트레이터로 전직하면 이 모습)
@@ -179,7 +201,7 @@
     if (this.cards && this.cards.length && !this.cards[0].cls && !(this.pend > 0)) this.cards = null;   /* 641번: 남은 카드가 0 이 되면 카드 화면도 닫는다 — 카드가 떠 있는 동안은 update 가 멈춰 있어 frame 에서 본다 */
     if (this.autoOn) this._autoTick(D.time);   /* 640번: 자동 사냥 — 카드 화면(게임이 멈춘 때)에서도 돈다 */
     if (this.devNoCd && this.tm) { var DCD = 0.25, ck; for (ck in this.tm) if (this.tm[ck] > DCD) this.tm[ck] = DCD; if (this.A && this.A.sweepAt > D.time + DCD) this.A.sweepAt = D.time + DCD; }   /* 637번(사용자 "쿨타임 on/off 버튼도 추가"): DEV 쿨타임 끔 — 모든 스킬·궁극기의 남은 대기를 0.25초로 묶는다(0 이면 매 프레임 쏟아져 멈춘다) */   /* 620번(사용자 "dev 모드에 무적도 넣어줘"): _hitHero 를 거치지 않는 피해(돌진 떼의 닳기 등)도 매 프레임 채워 둔다 */
-    cvGuard(this); if (!this._dropped && this.t > 1 && !NODROP) { this._dropped = 1; this._dropUnused(); } if (D.time - (D._groundAt || 0) > 0.5 && D.terrain) D._makeGround();   // 아이폰이 보조 캔버스를 비우는 문제의 복구 (defense.js _frame 과 같은 이유)
+    cvGuard(this); if (D.time - (D._groundAt || 0) > 0.5 && D.terrain) D._makeGround();   // 아이폰이 보조 캔버스를 비우는 문제의 복구 (defense.js _frame 과 같은 이유)
     var TSv = this.devSpeed != null ? this.devSpeed : CFG.TS, steps = TSv > 0 ? Math.max(1, Math.round(TSv)) : 0, dt0 = dt; dt = steps ? dt0 * TSv / steps : 0;   /* 빠르기: ?ts= 또는 개발 모드의 버튼(devSpeed) — 1 보다 느리면 한 걸음을 짧게, 빠르면 여러 걸음. 0 = 멈춤 */
     for (var k = 0; k < steps; k++) {
       if (!this.menu && !D.paused && this.ready()) { if (this.charPick) this.charPick.t += dt; else if (this.invite) { this.invite.t += dt; if (this.invite.t >= INVITE.sec) this.invite = null; } else if (this.guide) this.guideT += dt; else if (this.cards) this.cardT += dt; else if (this.info) this.infoT += dt; else if (this.bossAsk) this.bossAsk.t += dt;   /* 10:00 의 보스전 선택: 고를 때까지 게임이 멈춘다 */ else if (this.over) { this.overT += dt; if (this.hero.state === 'dead') this.hero.deadT += dt; } else if (this.aim2) { /* 투룡 조준 중: 방향을 찍을 때까지 게임이 멈춘다 (371번) */ } else this.update(dt); }
@@ -193,18 +215,6 @@
   /* 유닛 그림과 그 유닛의 이펙트 시트를 받는다 (이미 받은 것은 건너뛴다) */
   P._need = function (ids) { var D = this.D, A = D.assets, NI = this.needIds || (this.needIds = {}); ids.forEach(function (id) { var t = D.types[id]; if (!t) return; NI[id] = 1; if (!A.img['u' + id]) A.load('u' + id, t.img); if (t.img2 && !A.img['u' + id + 'x2']) A.load('u' + id + 'x2', t.img2);
     t.acts.forEach(function (a) { var d = a && a.arm >= 0 && D.data.fx.arms[a.arm]; (d && d.sheets || []).forEach(function (n) { D._loadFxSheet(n); }); }); }); };
-  /* 607번(2026-12-04 사용자 "불러 두는 그림 용량 최적화 — 1, 3번 해 줘"): 디펜스는 부팅 때 제 유닛 그림 48종과 초상화·건물·얼굴 그림을 전부 받아 둔다(약 110MB, 서바이벌만 해도).
-     서바이벌이 시작되면 지금까지 쓰겠다고 한 것(_need)·화면에 있는 것만 남기고 내린다 — 뒤 웨이브의 유닛은 원래대로 한 단계 앞서 다시 받는다(_need, 브라우저 캐시에서 온다).
-     나갈 때(exit) 내린 것을 되받는다. 다 받은 그림만 내린다(받는 중인 것은 받기 셈 got/need 이 어긋나므로 목록에서만 뺀다) */
-  var DROP_KEYS = { portraits: 'portraits.png', figs: 'figs.png' },   /* 611번: 'defense'(건물 시트)는 성소 그림(SHRINE.pic)에 쓰므로 남긴다 — 607번에서 내려서 성소가 단순한 모양으로 그려졌다 */ BLANK = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
-  P._dropUnused = function () {
-    var D = this.D, A = D.assets, keep = {}, k, m, self = this, list = D._survDropped || (D._survDropped = []), n = 0;
-    for (k in (this.needIds || {})) keep[k] = 1; keep[16] = 1; CHARS.list.forEach(function (c) { if (c.unit != null) keep[c.unit] = 1; });
-    (this.foes || []).forEach(function (u) { keep[u.t.id] = 1; }); if (this.hero) keep[this.hero.t.id] = 1; (this.pets || []).forEach(function (u) { if (u && u.t) keep[u.t.id] = 1; });
-    for (k in A.img) { m = /^u(\d+)(x2)?$/.exec(k); var src = m ? (keep[m[1]] ? null : D.types[m[1]] && (m[2] ? D.types[m[1]].img2 : D.types[m[1]].img)) : DROP_KEYS[k]; if (!src) continue;
-      var im = A.img[k]; delete A.img[k]; list.push([k, src]); n++; try { if (im && im.complete && im.naturalWidth) { im.onload = im.onerror = null; im.src = BLANK; } } catch (e) {} }
-    return n;
-  };
   P._has = function (id) { var im = this.D.assets.img['u' + id]; return !!(im && im.complete && im.naturalWidth); };
 
   P._moveVec = function () {
@@ -1104,7 +1114,7 @@
   /* 모드 선택으로 돌아간다: 캔버스와 입력을 디펜스에 돌려준다 */
   P.exit = function () {
     var D = this.D; this.done = true; this.stick = null; this.keys = {};
-    if (D._survDropped) { D._survDropped.forEach(function (e) { if (!D.assets.img[e[0]]) D.assets.load(e[0], e[1]); }); D._survDropped = null; }   /* 607번: 내려 둔 디펜스 그림을 되받는다 */
+    sfxRemove(this);   /* 673번: 서바이벌 이펙트 묶음 그리기를 걷는다 (디펜스로 가면 디펜스가 제 시트를 받는다) */
     D.theme = this._theme; D.sub = null; D.modeOk = false; D.screen = 'title'; D.titleSeen = true;
     if (D._modeBgm) D._modeBgm();
   };
@@ -1112,11 +1122,10 @@
   /* ───────── 입력: 누른 곳이 조이스틱 중심. PC 는 WASD·화살표, Esc = 일시정지 ───────── */
   P._bind = function () {
     var self = this, D = this.D, cv = D.cv, on = function () { return D.sub === self && !self.done; };
-    cv.addEventListener('pointerdown', function (e) { if (!on()) return; e.preventDefault(); var p = D._pos(e), x = p[0], y = p[1];
+    cv.addEventListener('pointerdown', function (e) { if (!on()) return; e.preventDefault(); var p = D._pos(e), x = p[0], y = p[1]; D.sfx.unlock(); D.bgm.resume();   /* 674번: 캐릭터 고르기·초대·안내 화면을 누를 때도 멈춘 배경음을 다시 튼다 (전에는 그 화면들이 먼저 return 해서 서바이벌에 들어갈 때 막힌 곡이 안 켜졌다) */
       if (self.charPick) { if (self.charPick.t > 0.3) (self.charBtns || []).forEach(function (b) { if (inBox(b, x, y)) self._pickChar(b.k); }); return; }   /* 캐릭터 고르기 (?chars=1) */
       if (self.invite) { if (self.invite.t > 0.4 && self.invite.t < INVITE.sec - INVITE.out) self.invite.t = INVITE.sec - INVITE.out; return; }   /* 초대 토스트: 누르면 바로 들어간다 */
       if (self.guide) { if (self.guideT > 0.4) { self.guide = false; if (D._raceSnd) D._raceSnd('click'); } return; }   // 시작 안내: 아무 데나 누르면 시작
-      D.sfx.unlock(); D.bgm.resume();
       if (self.menu) { if (self.dex) self._dexTap(x, y); else self._menuTap(x, y, e.pointerId); return; }
       if (self.bossAsk) { self._bossAskTap(x, y); return; }
       if (self.cards) { self._cardTap(x, y); return; }
@@ -1247,13 +1256,13 @@
     /* 진공참 (333번 — 이름은 사용자가 정함: "진공참으로 바꾸자 이름". 2026-11-20 사용자: "적진으로 순간이동해서 공격하는 암살 기능 없애고 검기를 뿌리는 스킬로 — 적진 한가운데로 들어가면 의도치 않게 죽을 수도"): 그림자 돌진(적이 가장 많은 쪽으로 몸이 뛰어듦)을 대체. 무사는 제자리에서 휘두르고, 초승달 모양 검기가 적이 가장 많은 쪽으로 날아가(dist) 길(폭 w) 위의 적을 모두 벤다. 코드 키는 dash 그대로 */
     dash: { awk: { pas: 'haste', name: '쌍진공참',   /* 391번: 각성 조건이던 전문가의 기술(last)을 383번에서 없애 얻을 길이 사라졌다 — 진공참은 검의 숙련(haste), 쥐덫·유독가스는 함정 개조(reach)로 */ text: '곧이어 진공참을 한 번 더 날립니다' }, name: '진공참', tree: 'blade', icon: 96, slot: 1, cd: L5([9, 8.5, 8, 7.5, 7]), dist: L5([220, 240, 260, 280, 300]), dmg: L5([1.6, 2, 2.4, 2.9, 3.4]), w: 40, speed: 640,
       desc: function (l) { return this.cd(l) + '초마다 적이 가장 많은 쪽으로 검기를 날려 ' + this.dist(l) + ' 거리까지 길 위의 적 모두에게 피해 ' + pc(this.dmg(l)) + ' (제자리에서 씁니다)'; } },
-    guts: { awk: { name: '검기 관통', text: '소닉 블레이드가 적을 뚫고 지나갑니다' }, only: 'shadow', name: '그레이트 거츠', tree: 'blade', icon: 54, slot: 1, form: 16 /* 변신할 유닛 — unit 이라고 쓰면 아이콘이 유닛 그림 경로(skArt)로 간다 */, cd: L5([27, 26, 25, 24, 23]) /* 572번(사용자 "대기시간도 조금 줄여줘"): 30~26 → 27~23초 */, dur: L5([9, 10, 11, 12, 13]) /* 571번(사용자 "지속시간도 3초씩 늘려"): 6~10 → 9~13초 */, dmg: L5([1, 1.1, 1.2, 1.35, 1.5]), up: 0.4, w: 28, sc: 0.8, fast: 0.5,   /* 570번(2026-12-04 사용자 "소닉 블레이드 검기를 좀 더 크게 해주고 공격속도를 현재의 두 배로"): 검기 크기 0.5 → 0.8·폭 18 → 28, 변신 중 기본 공격 간격 × 0.5 */   /* 569번(2026-12-04 사용자 "신규 스킬 그레이트 거츠: 무사가 마법기사로 변신해서 일정 시간 동안 기본 공격이 소닉 블레이드(원거리 공격: 원작에 있음)로 변하고 모든 공격력과 방어력이 40% 증가" · 아이콘은 시안 "왼쪽" · "스킬 칸 액티브, 2번 제안대로(변신 중에도 다른 검술은 나간다)"): 적이 사거리 안에 있으면 저절로 켜진다. dur 초 동안 원작 마법기사(유닛 16) 모습, 기본 공격 = 검기 한 줄(진공참의 검기를 작게), _base × (1 + up), 받는 피해 × (1 − up) */
+    guts: { awk: { name: '거대 검기', text: '소닉 블레이드가 1.5배 크고 넓어지며 60 더 멀리 나갑니다' } /* 672번(사용자 "소닉 블레이드가 기본적으로 적을 통과하도록"): 관통이 기본이 되어 각성 '검기 관통' → '거대 검기'(크기·폭 ×awkK, 사거리 +awkR) */, awkK: 1.5, awkR: 60, only: 'shadow', name: '그레이트 거츠', tree: 'blade', icon: 54, slot: 1, form: 16 /* 변신할 유닛 — unit 이라고 쓰면 아이콘이 유닛 그림 경로(skArt)로 간다 */, cd: L5([27, 26, 25, 24, 23]) /* 572번(사용자 "대기시간도 조금 줄여줘"): 30~26 → 27~23초 */, dur: L5([9, 10, 11, 12, 13]) /* 571번(사용자 "지속시간도 3초씩 늘려"): 6~10 → 9~13초 */, dmg: L5([1, 1.1, 1.2, 1.35, 1.5]), up: 0.4, w: 28, sc: 0.8, fast: 0.5,   /* 570번(2026-12-04 사용자 "소닉 블레이드 검기를 좀 더 크게 해주고 공격속도를 현재의 두 배로"): 검기 크기 0.5 → 0.8·폭 18 → 28, 변신 중 기본 공격 간격 × 0.5 */   /* 569번(2026-12-04 사용자 "신규 스킬 그레이트 거츠: 무사가 마법기사로 변신해서 일정 시간 동안 기본 공격이 소닉 블레이드(원거리 공격: 원작에 있음)로 변하고 모든 공격력과 방어력이 40% 증가" · 아이콘은 시안 "왼쪽" · "스킬 칸 액티브, 2번 제안대로(변신 중에도 다른 검술은 나간다)"): 적이 사거리 안에 있으면 저절로 켜진다. dur 초 동안 원작 마법기사(유닛 16) 모습, 기본 공격 = 검기 한 줄(진공참의 검기를 작게), _base × (1 + up), 받는 피해 × (1 − up) */
       art: function (ctx, x, y, w, h) {   /* 원작 마법기사의 서 있는 그림을 노란빛으로 (디코이 아이콘과 같은 방식 — 사람을 캔버스로 그리지 않는다). 그림이 아직 안 왔으면 빈 칸 */
         var D0 = root.__defense, t = D0 && D0.types[16], im = D0 && D0.assets.img.u16, f = t && t.frames[t.anim.idle[3]]; artBg(ctx, x, y, w, h);
         if (f && im && im.complete && im.naturalWidth) { var c = SK.guts._cv; if (!c) { c = SK.guts._cv = document.createElement('canvas'); c.width = f[2]; c.height = f[3]; var cx = c.getContext('2d'); cx.drawImage(im, f[0], f[1], f[2], f[3], 0, 0, f[2], f[3]); var id = cx.getImageData(0, 0, f[2], f[3]), d = id.data, P = [[255, 250, 65], [238, 218, 0], [172, 161, 0], [72, 64, 0]], q, lm, pc2; for (q = 0; q < d.length; q += 4) { lm = (0.3 * d[q] + 0.59 * d[q + 1] + 0.11 * d[q + 2]) * 1.6; pc2 = P[lm > 190 ? 0 : lm > 130 ? 1 : lm > 70 ? 2 : 3]; d[q] = pc2[0]; d[q + 1] = pc2[1]; d[q + 2] = pc2[2]; } cx.putImageData(id, 0, 0); }   /* 밝기로 원작 아이콘의 노란 네 색에 — 물들이기만 하면 어두운 갑옷이 바탕에 묻힌다 */
           var k = Math.min((w - 4) / f[2], (h - 2) / f[3]); ctx.drawImage(c, x + (w - f[2] * k) / 2, y + (h - f[3] * k) / 2, f[2] * k, f[3] * k); }
         ctx.restore(); },
-      desc: function (l) { return this.cd(l) + '초마다 ' + this.dur(l) + '초 동안 마법기사로 변신합니다. 기본 공격이 멀리 나가는 소닉 블레이드(피해 ' + pc(this.dmg(l)) + ')가 되고 모든 피해 +' + pc(this.up) + ', 받는 피해 −' + pc(this.up); } },
+      desc: function (l) { return this.cd(l) + '초마다 ' + this.dur(l) + '초 동안 마법기사로 변신합니다. 기본 공격이 적을 뚫고 멀리 나가는 소닉 블레이드(피해 ' + pc(this.dmg(l)) + ')가 되고 모든 피해 +' + pc(this.up) + ', 받는 피해 −' + pc(this.up); } },
     after: { name: '잔상', tree: 'blade', icon: 15, slot: 1, cd: L5([8, 7.5, 7, 6.5, 6]), dur: L5([2, 2.4, 2.8, 3.2, 3.6]), gap: 0.6, p: L5([0.6, 0.7, 0.8, 0.9, 1]),
       desc: function (l) { return this.cd(l) + '초마다 선 자리에 분신을 남깁니다 — 분신은 ' + this.dur(l) + '초 동안 ' + this.gap + '초마다 둘레의 가장 가까운 적을 벱니다 (피해 ' + pc(this.p(l)) + ')'; } },
     blood: { awk: { pas: 'regen', name: '흡혈 검', text: '처치 회복 2.5배, 회복 한도가 초당 최대 체력의 4%' }, cap: L5([0.012, 0.016, 0.02, 0.025, 0.03]), awkCap: 0.04,   /* 574번(2026-12-04 사용자 "피의 칼날을 좀 상향" → 1번): 처치 회복의 초당 한도(최대 체력 비율)가 1.2% 고정이라 회복량을 올려도 못 넘었다 → 단계별 1.2~3%, 각성 4%. 해독이 무사에서 빠진(573번) 자리 */ name: '피의 칼날', tree: 'pas', only: 'shadow', icon: 88,   /* 566번: 비켜 피하기와 둘 중 하나만(382번) → 둘 다 배울 수 있다 */   /* 382번(사용자 "피의 칼날은 패시브야" · "피의 칼날과 비켜 피하기는 둘 중에 하나만 배울 수 있게"): 스킬 칸을 차지하지 않는 패시브로, not = 이것을 배웠으면 카드에 안 나온다 */ bleed: L5([0.15, 0.2, 0.25, 0.3, 0.4]), heal: L5([0.4, 0.6, 0.8, 1, 1.2]),   /* 574번: 0.15~0.45 → 0.4~1.2 — 재 보니 한도(초당 1.2%)에 닿는 것은 각성한 채 한꺼번에 여럿을 벨 때뿐이고 평소에는 처치당 회복량이 너무 작아 한도만 올려서는 달라지지 않았다 */   /* 381번(사용자 "비켜 피하기와 피흡도 조금씩 너프"): 처치 회복 0.2~0.6 → 0.15~0.45 (−25%) */ kill: L5([0.02, 0.03, 0.04, 0.05, 0.07]),
@@ -1695,7 +1704,7 @@
     var gu = this.gutsSv, near = this._nearest(1, gu ? CFG.ATK.range : CFG.BLADE.melee, null)[0]; if (!near) return;
     this.atkCd = Math.max(CFG.ATK.min, CFG.ATK.sec - CFG.ATK.lv * (this.lv - 1)) * SK.slash.sec(l) * (1 - this._pv('haste')) * CFG.BLADE.spd * (gu ? SK.guts.fast : 1);
     var tx = near.x - h.x, ty = near.y - h.y; D._faceVec(h, tx, ty, true); this.aimUntil = T + h.t.anim.atk.n / (D.rules.tps * CFG.ATK.anim) + 0.05; h.state = 'attack'; h.at = 0;
-    if (gu) { var gd = Math.hypot(tx, ty) || 1; this.waves.push({ x: h.x, y: h.y, vx: tx / gd, vy: ty / gd, go: 0, max: CFG.ATK.range + 30, hit: {}, mul: SK.guts.dmg(this.sk.guts || 1), t0: T, w: SK.guts.w, sc: SK.guts.sc, one: !this._awk('guts') }); D._play(h.act.snd, 0.3); return; }   /* 그레이트 거츠: 베는 대신 소닉 블레이드 — 작은 검기 한 줄, 각성 전에는 처음 맞은 적에서 멈춘다 (569번) */
+    if (gu) { var gd = Math.hypot(tx, ty) || 1, gA = this._awk('guts'); this.waves.push({ x: h.x, y: h.y, vx: tx / gd, vy: ty / gd, go: 0, max: CFG.ATK.range + 30 + (gA ? SK.guts.awkR : 0), hit: {}, mul: SK.guts.dmg(this.sk.guts || 1), t0: T, w: SK.guts.w * (gA ? SK.guts.awkK : 1), sc: SK.guts.sc * (gA ? SK.guts.awkK : 1) }); D._play(h.act.snd, 0.3); return; }   /* 672번: 각성 없이도 적을 뚫고 지나간다(one 없앰) */   /* 그레이트 거츠: 베는 대신 소닉 블레이드 — 작은 검기 한 줄, 각성 전에는 처음 맞은 적에서 멈춘다 (569번) */
     this._slash(h.x, h.y, Math.atan2(ty, tx), false, SK.slash.dmg(l)); D._play(h.act.snd, 0.3); this._pickDrop(h.x + tx * 0.8, h.y + ty * 0.8);
   };
   /* 베기 한 번: (x, y) 에서 ang 쪽 반원(full 이면 원). 연속 베기는 맞은 적마다 더 치고, 잔상은 그 자리에서 after 초 뒤 한 번 더 (ghost = 잔상이 벤 것) */

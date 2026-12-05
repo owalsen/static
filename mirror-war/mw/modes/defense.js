@@ -406,11 +406,8 @@
     var A = this.assets = new MWE.Assets(opts.base);
     A.load('tiles', this.map.keys.tiles + '.png').load('acticons', 'acticons.png').load('figs', 'figs.png').load('defense', 'defense.png').load('hpbar', 'hpbar.png').load('portraits', 'portraits.png').load('hud0', 'hud0.png').load('hudwin', 'hudwin.png');   // 원작 체력 바 틀·숫자, 초상화(영웅 카드) (bar.spr, helpnum.mwl → tools/hpbarbuild.js)
     this.bld = root.MW_DEF || {};                            // 건물 그림 위치표 { base, lair } (sim/defense.js). 내 진영이 바뀌면 base·fort1·fort2 를 그 진영 건물로 바꾼 사본을 쓴다 (setFaction)
-    this._usedUnitIds().forEach(function (id) { A.load('u' + id, self.types[id].img); });
     // 이펙트 시트: 여러 장 중 이 게임이 쓰는 이펙트 칸의 것만 미리 받는다 (쓰는 유닛들의 모든 행동 + 순간이동·가속·회수 이펙트). 빠진 것이 있으면 그릴 때 그 장을 받는다 (_fxFrame)
-    var armIds = { 3: 1, 21: 1, 44: 1 }; armIds[CONFIG.RECALL.fxArm] = 1;
-    this._usedUnitIds().forEach(function (id) { self.types[id].acts.forEach(function (a) { if (a && a.arm >= 0) armIds[a.arm] = 1; }); });
-    this.fxSheets = {}; Object.keys(armIds).forEach(function (k) { var d = data.fx.arms[k]; (d && d.sheets || []).forEach(function (n) { self._loadFxSheet(n); }); });
+    this.fxSheets = {}; if (!(CONFIG.PUSH && this._modeGo)) this._defPreload();   /* 673번: 모드 고르기가 있으면 디펜스의 유닛 그림(약 117MB)·이펙트 시트(약 102MB)는 디펜스를 고를 때 받는다 (_defPreload — _frame 이 부른다). 서바이벌만 하면 아예 안 받는다 */
     this.terrain = null;                                     // 그림이 다 오면 만든다
     this.st = null; this.stageI = 0; this.cleared = {}; this._loadCleared();   // 깬 스테이지 (이 브라우저에만 기억)
     if (CONFIG.PUSH) this.setStage(0);                       // 진격 방식은 스테이지로 진행한다
@@ -1324,10 +1321,10 @@
   /* ───────────────────────── 5. update ───────────────────────── */
   /* 게임 버전 — 화면 왼쪽 위 구석에 작고 흐리게 (처음엔 오른쪽 아래였는데 사용자 "버튼이랑 겹침, 좌측 상단에" — 2026-11-20) (2026-11-20 사용자: "게임 우측하단에 작게 버전을, 게임플레이 방해 안 되게. 현재는 0.2.0"). 모든 화면(로딩·모드 선택·디펜스·서바이벌)에 같은 자리.
      배포할 때 올린다. 순위용 VER(defense-rank.js, README 번호)과는 별개 */
-  var GAME_VER = '1.2.85'; DefenseGame.GAME_VER = GAME_VER;   /* 순위에 올릴 때 그 판의 버전으로 함께 보낸다 (defense-rank.js) */
+  var GAME_VER = '1.2.86'; DefenseGame.GAME_VER = GAME_VER;   /* 순위에 올릴 때 그 판의 버전으로 함께 보낸다 (defense-rank.js) */
   var BGM_VOL = (function () { var m = /[?&]bgmvol=([0-9.]+)/.exec(root.location.search); return m ? Math.min(1, +m[1]) : 0.22; })();   /* 배경음 크기: 효과음(전체 0.6 × 소리마다 0.3~0.9 = 0.18~0.54)보다 살짝 낮게. 전에는 0.5 */
   P._drawVer = function () { var ctx = this.ctx; ctx.save(); ctx.setTransform(this.rs, 0, 0, this.rs, 0, 0); ctx.globalAlpha = 0.4; ctx.font = '8px MWFont,sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillStyle = '#000'; ctx.fillText('v' + GAME_VER, 3.5, 2.5); ctx.fillStyle = '#fff'; ctx.fillText('v' + GAME_VER, 3, 2); ctx.restore(); };
-  P._frame = function (ts) { this._musicBtnSync();
+  P._frame = function (ts) { this._musicBtnSync(); if (!this._defPreDone && !this.sub && (this.screen === 'title' ? this.titleSeen && this.modeOk : this.screen !== 'loading')) this._defPreload();   /* 673번: 디펜스를 골랐거나(모드 고르기 지남) 디펜스 화면에 들어서면 그때 디펜스 그림을 받는다 */
     var dt = Math.min(0.05, (ts - this._last) / 1000 || 0); this._last = ts;   // 탭이 멈췄다 돌아와도 한 번에 0.05초까지만 진행
     if (this.sub) { if (this.ground && this.terrain && !(ts - this._subGroundTs < 500)) { this._subGroundTs = ts; this._makeGround(); }   /* 593번(2026-12-04 사용자 "아이폰, 오래 플레이, 바닥만 검어"): 아래의 0.5초 바닥 복구가 이 return 뒤에 있어 서바이벌에서는 한 번도 안 돌았다 — 아이폰이 바닥 캔버스를 비우면 끝까지 검었다. 멈춤 중에도 돌게 실제 시각(ts)으로 잰다 */ this.sub.frame(dt); this._drawVer(); return; }            // 서바이벌(mw/modes/survival.js)이 캔버스를 쓰는 동안: 그 게임의 프레임만 (defense-mode.js)
     if (!this.ground && this.assets.ready()) {               // 그림이 다 왔다: 바닥을 만들고 시작 화면으로 (바닥이 없으면 어느 화면에서든 먼저 만든다)
@@ -2966,11 +2963,17 @@
     this._fxFrame(e.f[k], e.x, e.y, e.add);
   };
 
+  /* 디펜스가 쓰는 유닛 그림과 그 유닛들의 이펙트 시트(+ 순간이동·가속·회수 이펙트)를 받는다 — 한 번만. 빠진 것이 있으면 그릴 때 그 장을 받는다 (_fxFrame) */
+  P._defPreload = function () { if (this._defPreDone) return; this._defPreDone = true; var self = this, A = this.assets, data = this.data; if (this.enemy) this.setEnemy(this.enemy);   /* 원본판 초상화·소리 묶음도 (setEnemy) */
+    this._usedUnitIds().forEach(function (id) { if (!A.img['u' + id]) A.load('u' + id, self.types[id].img); });
+    var armIds = { 3: 1, 21: 1, 44: 1 }; armIds[CONFIG.RECALL.fxArm] = 1;
+    this._usedUnitIds().forEach(function (id) { self.types[id].acts.forEach(function (a) { if (a && a.arm >= 0) armIds[a.arm] = 1; }); });
+    Object.keys(armIds).forEach(function (k) { var d = data.fx.arms[k]; (d && d.sheets || []).forEach(function (n) { self._loadFxSheet(n); }); }); };
   /* 이펙트 시트 n번(armsN.png)을 받는다 (한 번만) */
   P._loadFxSheet = function (n) { if (this.fxSheets[n]) return; this.fxSheets[n] = 1; this.assets.load('arms' + n, n >= 10 ? 'orig/arms' + (n - 10) + '.png' : 'arms' + n + '.png'); };   // 10 이상 = 원본판 이펙트 시트 (tools/origpack.js)
   /* 이펙트 그림 한 장 (프레임 번호 → 시트 armsN.png 안의 자리). add = 빛나는 가산 합성. 그 시트를 아직 안 받았으면 받기 시작하고 이번에는 건너뛴다 */
   P._fxFrame = function (idx, x, y, add) {
-    var fr = this.data.fx.frames[idx], ctx = this.ctx; if (!fr) return;
+    var fr = this.data.fx.frames[idx], ctx = this.ctx; if (!fr || (!this._defPreDone && !this.sub)) return;   /* 673번: 모드를 고르기 전(로딩·시작 화면 뒤의 전장 — 함정 등)에는 이펙트 시트를 받지 않는다 */
     var n = fr[6] || 0, im = this.assets.get('arms' + n); if (!im) { this._loadFxSheet(n); return; } if (!im.naturalWidth) return;
     if (add) ctx.globalCompositeOperation = 'lighter';
     ctx.drawImage(im, fr[0], fr[1], fr[2], fr[3], Math.round(x - fr[4]), Math.round(y - fr[5]), fr[2], fr[3]);
@@ -3626,10 +3629,10 @@
   P.setEnemy = function (key) {
     var E = CONFIG.ENEMIES[key], self = this, A = this.assets; if (!E) return false;
     this.enemy = key; CONFIG.WAVES = this.st && this.st.enemy === key && this._stageWaves ? this._stageWaves : E.waves;   // 스테이지가 있으면 그 스테이지의 웨이브 구간
-    this._usedUnitIds().forEach(function (id) { var t = self.types[id]; if (!t) return;
+    if (this._defPreDone) this._usedUnitIds().forEach(function (id) { var t = self.types[id]; if (!t) return;   /* 673번: 부팅 때의 setStage(0) 는 받지 않는다 — 디펜스를 고르면 _defPreload 가 받는다 */
       if (!A.img['u' + id]) A.load('u' + id, t.img);
       t.acts.forEach(function (a) { var d = a && a.arm >= 0 ? self.data.fx.arms[a.arm] : null; (d && d.sheets || []).forEach(function (n) { self._loadFxSheet(n); }); }); });
-    if (this._usedUnitIds().some(function (id) { return self.types[id] && self.types[id].orig; })) { if (!A.img.oportraits) A.load('oportraits', 'orig/portraits.png'); var os = this._origSfx(); if (os) os._fetch(); }   // 원본판 유닛이 나오는 스테이지: 원본판 초상화·소리 묶음(2.6MB)을 이때 받는다
+    if (this._defPreDone && this._usedUnitIds().some(function (id) { return self.types[id] && self.types[id].orig; })) { if (!A.img.oportraits) A.load('oportraits', 'orig/portraits.png'); var os = this._origSfx(); if (os) os._fetch(); }   // 원본판 유닛이 나오는 스테이지: 원본판 초상화·소리 묶음(2.6MB)을 이때 받는다
     return true;
   };
   P.pickEnemy = function (key) { if (this.setEnemy(key)) this.start(); };

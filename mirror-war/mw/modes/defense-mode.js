@@ -47,7 +47,7 @@
   P._modeGo = function (key) {
     var self = this; if (this.cv) this.cv.style.cursor = ''; this.modeHover = null;
     if (this._raceSnd) this._raceSnd('click');
-    if (key === 'defense') { this.modeOk = true; return; }
+    if (key === 'defense') { this.modeOk = true; if (this._defPreload) this._defPreload(); return; }   /* 673번: 디펜스 그림은 이때 받는다 */
     var start = function () { loading = false; self.modeOk = true; self.sub = new MWE.SurvivalGame(self);
       var F = DG.FACTIONS && DG.FACTIONS.dark; if (F && self.soundOn && self.bgm) { self.bgm.set(F.bgm); self.bgm.resume(); } };   // 도둑 = 흑마술파 → 흑마술파 곡
     if (MWE.SurvivalGame) { start(); return; }
