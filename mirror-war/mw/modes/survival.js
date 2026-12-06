@@ -951,6 +951,9 @@
     var rk = D._rankShow && D.constructor.RANK && D.constructor.RANK.surv ? this._rankRes() : null, bts = (this._canRevive() ? [['revive', '공유하고 부활하기 (1회)']] : []).concat(rk ? [['rank', rk.res ? '기록 올리기 · 명예의 전당' : '명예의 전당 보기']] : []).concat([['share', '친구 초대 · 공유하기'], ['retry', '다시 하기'], ['exit', SURV_ONLY ? '캐릭터 선택으로' : '모드 선택으로']]), by0 = py + ph - 12 - bts.length * 50; this.overBtns = []; ctx.textAlign = 'center';
     for (i = 0; i < bts.length; i++) { var b = { x: px + 14, y: by0 + i * 50, w: pw - 28, h: 42, act: bts[i][0] }; this.overBtns.push(b); D._plate(b.x, b.y, b.w, b.h, 5, b.act === 'rank' && !!rk.res); ctx.font = 'bold 14px MWFont,sans-serif'; ctx.fillStyle = b.act === 'rank' && rk.res ? '#ffd36e' : b.act === 'share' ? '#ffe08a' : b.act === 'revive' ? '#9fe08a' : '#dfe6f5'; ctx.fillText(bts[i][1], b.x + b.w / 2, b.y + b.h / 2); }
     this._drawShareMsg(by0 - 34);
+    /* 688번: 결과 판 오른쪽 위 대화 단추 + 이 판의 기록을 기기에 남긴다(대화방 말풍선 꼬리표의 '최고') — 시험용 주소의 판은 남기지 않는다 */
+    var CC = chatC(); this.chatOverBtn = CC ? this._chatBtn(px + pw - 44, py + 9, 36, 28) : null;
+    if (CC && !this._bestNoted) { this._bestNoted = true; var rr = this._rankRes(); if (rr && rr.res) CC.noteBest(rr.res.time); else if (rr && !/시험용/.test(rr.msg || '')) CC.noteBest(Math.floor(this.t)); }
     ctx.textAlign = 'left';
   };
   /* 피해 숫자 (2026-11-19 사용자 요청 — 붉은보석처럼 그림 숫자): 글꼴로 매번 쓰지 않고, 굵은 기울임 숫자 0~9 를 색별로 한 장(시트)에 구워 두고 그림으로 찍는다.
@@ -1063,14 +1066,27 @@
         if (this.aim2) { ctx.font = 'bold 10px MWFont,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineWidth = 3; ctx.strokeStyle = '#000'; ctx.strokeText('조준', U2.x + U2.w / 2, U2.y - 8); ctx.fillStyle = '#fff2b0'; ctx.fillText('조준', U2.x + U2.w / 2, U2.y - 8); } } }
     ctx.globalAlpha = 1; ctx.textAlign = 'left'; if (this.bossF) this._bossHud();
   };
-  P._menuRows = function () { var D = this.D, rk = D._rankShow && D.constructor.RANK && D.constructor.RANK.surv; return [['resume', '계속하기']].concat(this.charPick ? [['sound', '소리: ' + (D.soundOn ? '켬' : '끔')]] /* 556번: 판 안에서는 HUD 의 작은 단추로 — 캐릭터를 고르는 화면에는 HUD 가 없어 여기 남긴다 */ : [['dex', '스킬 도감']]).concat(rk ? [['rank', '명예의 전당 보기']] : []).concat(this.charPick ? [] : [['share', '친구 초대 · 공유하기']]).concat([['retry', '다시 하기'], ['exit', SURV_ONLY ? '캐릭터 선택으로' : '모드 선택으로']]); };   /* 485번(2026-12-03 사용자 "죽지 않아도 메인 메뉴에서 공유하기") — 캐릭터를 고르기 전에는 없다(보낼 캐릭터가 없음) */   // 명예의 전당 보기 (377번, 2026-11-26 사용자 "서바이벌 메뉴에 명예의 전당 보기 기능") — 보기만(기록 올리기는 결과 화면에서), 지금 갈래의 판이 먼저 열린다
+  /* 대화방 (688번, 2026-12-06 사용자 "제목없이 채팅창 대화로 주고받는 피드처럼"): 창은 surv-chat.js(MWE.SurvChat, 서바이벌 전용판에만 실린다). 여기는 여는 단추만 —
+     캐릭터 고르기 화면 오른쪽 위 · 일시정지 메뉴 [대화방] · 결과 화면 판 오른쪽 위. 새 개발자 소식이 있으면 빨간 점, 업데이트 뒤 첫 캐릭터 고르기에서 소식 카드 한 번 */
+  var chatC = function () { var C = root.MWE && root.MWE.SurvChat; return C && root.MWE.DefenseGame.RANK ? C : null; };
+  P._chatOpen = function (focus) { var C = chatC(); if (!C) return; this.stick = null; this.keys = {}; C.open(this.D, { tag: { c: this.charPick ? '' : (this.cls || this.char || ''), lv: this.charPick ? 0 : (this.lv || 0) }, focus: !!focus }); };
+  P._chatBtn = function (x, y, w, h, label) {   /* 판 + 말풍선 그림(+ 글자) + 새 소식 빨간 점 */
+    var D = this.D, ctx = D.ctx, C = chatC(), bx = Math.round(label ? x + 10 : x + (w - 18) / 2), by = Math.round(y + (h - 15) / 2), i;
+    D._plate(x, y, w, h, 5, false); ctx.fillStyle = '#ffd36e'; ctx.fillRect(bx, by, 18, 11); ctx.beginPath(); ctx.moveTo(bx + 3, by + 10); ctx.lineTo(bx + 3, by + 15); ctx.lineTo(bx + 9, by + 10); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#3a2a18'; for (i = 0; i < 3; i++) ctx.fillRect(bx + 4 + i * 4, by + 4, 2, 2);
+    if (label) { ctx.font = 'bold 12px MWFont,sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#ffe9b0'; ctx.fillText(label, bx + 24, y + h / 2 + 1); }
+    if (C && C.isNew) { ctx.fillStyle = '#ff4a34'; ctx.beginPath(); ctx.arc(x + w - 4, y + 4, 4.5, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = '#1a0000'; ctx.lineWidth = 1; ctx.stroke(); }
+    ctx.textAlign = 'left'; return { x: x, y: y, w: w, h: h };
+  };
+  P._menuRows = function () { var D = this.D, rk = D._rankShow && D.constructor.RANK && D.constructor.RANK.surv; return [['resume', '계속하기']].concat(this.charPick ? [['sound', '소리: ' + (D.soundOn ? '켬' : '끔')]] /* 556번: 판 안에서는 HUD 의 작은 단추로 — 캐릭터를 고르는 화면에는 HUD 가 없어 여기 남긴다 */ : [['dex', '스킬 도감']]).concat(rk ? [['rank', '명예의 전당 보기']] : []).concat(chatC() ? [['chat', '대화방']] : []).concat(this.charPick ? [] : [['share', '친구 초대 · 공유하기']]).concat([['retry', '다시 하기'], ['exit', SURV_ONLY ? '캐릭터 선택으로' : '모드 선택으로']]); };   /* 485번(2026-12-03 사용자 "죽지 않아도 메인 메뉴에서 공유하기") — 캐릭터를 고르기 전에는 없다(보낼 캐릭터가 없음) */   // 명예의 전당 보기 (377번, 2026-11-26 사용자 "서바이벌 메뉴에 명예의 전당 보기 기능") — 보기만(기록 올리기는 결과 화면에서), 지금 갈래의 판이 먼저 열린다
   P._drawMenu = function () {
     var D = this.D, ctx = D.ctx, W = D.W, H = D.H, rows = this._menuRows(), pw = Math.min(250, W - 40), rh = 44, ph = 52 + rows.length * (rh + 8) + 6, px = Math.round((W - pw) / 2), py = Math.round(Math.max(60, (H - ph) / 2 - 40)), i;
     ctx.fillStyle = 'rgba(4,6,10,.72)'; ctx.fillRect(0, 0, W, H); D._plate(px, py, pw, ph, 8, false);
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = 'bold 16px MWFont,sans-serif'; ctx.fillStyle = '#ffe9b0'; ctx.fillText('일시정지', W / 2, py + 26);
     this.menuBox = { x: px, y: py, w: pw, h: ph }; this.menuRowBoxes = [];
     for (i = 0; i < rows.length; i++) { var b = { x: px + 14, y: py + 52 + i * (rh + 8), w: pw - 28, h: rh, act: rows[i][0] }; this.menuRowBoxes.push(b);
-      D._plate(b.x, b.y, b.w, b.h, 5, false); ctx.font = 'bold 14px MWFont,sans-serif'; ctx.fillStyle = b.act === 'exit' || b.act === 'retry' ? '#ffb4a8' : b.act === 'rank' ? '#ffd36e' : b.act === 'share' ? '#ffe08a' : '#dfe6f5'; ctx.fillText(rows[i][1], b.x + b.w / 2, b.y + b.h / 2); }
+      D._plate(b.x, b.y, b.w, b.h, 5, false); ctx.font = 'bold 14px MWFont,sans-serif'; ctx.fillStyle = b.act === 'exit' || b.act === 'retry' ? '#ffb4a8' : b.act === 'rank' || b.act === 'chat' ? '#ffd36e' : b.act === 'share' ? '#ffe08a' : '#dfe6f5'; ctx.fillText(rows[i][1], b.x + b.w / 2, b.y + b.h / 2);
+      if (b.act === 'chat' && chatC() && chatC().isNew) { ctx.fillStyle = '#ff4a34'; ctx.beginPath(); ctx.arc(b.x + b.w / 2 + ctx.measureText(rows[i][1]).width / 2 + 9, b.y + b.h / 2 - 6, 4, 0, Math.PI * 2); ctx.fill(); } }   /* 688번: 새 개발자 소식 빨간 점 */
     this._drawShareMsg(py + ph + 10); ctx.textAlign = 'left';
   };
   /* 스킬 도감 (553번, 2026-12-04 사용자 "스킬 도감 기능을 넣어서 아무 때나 스킬에 대한 설명과 레벨업당 수치 같은 걸 보게", "마름모 방식으로", "캐릭터 고르는 화면엔 없어도"):
@@ -1135,6 +1151,7 @@
     if (!hit) { if (!inBox(this.menuBox, x, y)) this.menu = false; return; }
     if (hit === 'share') { this.sharePend = { id: pid, b: B[i] }; return; }   /* 손을 뗄 때 공유 시트를 연다(결과 화면과 같은 길) */
     if (hit === 'sound') { this.D.toggleSound(); return; }
+    if (hit === 'chat') { this._chatOpen(false); return; }   /* 688번: 대화방 — 메뉴는 열어 둔다(닫으면 일시정지 메뉴로) */
     if (hit === 'dex') { this._dexOpen(); return; }   /* 메뉴는 열어 둔다 — 도감을 닫으면 일시정지 메뉴로 돌아온다 */
     if (hit === 'rank') { this.D._rankShow(false, { stage: this.char === 'archer' ? (this.cls === 'lancer' ? 4 : 3) : this.cls === 'shadow' ? 1 : 0, res: null }); return; }   // 메뉴는 열어 둔다 — 순위 창을 닫으면 일시정지 메뉴로 돌아온다
     this.menu = false;
@@ -1154,7 +1171,7 @@
   P._bind = function () {
     var self = this, D = this.D, cv = D.cv, on = function () { return D.sub === self && !self.done; };
     cv.addEventListener('pointerdown', function (e) { if (!on()) return; e.preventDefault(); var p = D._pos(e), x = p[0], y = p[1]; D.sfx.unlock(); D.bgm.resume();   /* 674번: 캐릭터 고르기·초대·안내 화면을 누를 때도 멈춘 배경음을 다시 튼다 (전에는 그 화면들이 먼저 return 해서 서바이벌에 들어갈 때 막힌 곡이 안 켜졌다) */
-      if (self.charPick) { if (self.charPick.t > 0.3) (self.charBtns || []).forEach(function (b) { if (inBox(b, x, y)) self._pickChar(b.k); }); return; }   /* 캐릭터 고르기 (?chars=1) */
+      if (self.charPick) { if (self.charPick.t > 0.3 && inBox(self.chatPickBtn, x, y)) { self._chatOpen(false); return; }   /* 688번: 대화방 */ if (self.charPick.t > 0.3) (self.charBtns || []).forEach(function (b) { if (inBox(b, x, y)) self._pickChar(b.k); }); return; }   /* 캐릭터 고르기 (?chars=1) */
       if (self.invite) { if (self.invite.t > 0.4 && self.invite.t < INVITE.sec - INVITE.out) self.invite.t = INVITE.sec - INVITE.out; return; }   /* 초대 토스트: 누르면 바로 들어간다 */
       if (self.guide) { if (self.guideT > 0.4) { self.guide = false; if (D._raceSnd) D._raceSnd('click'); } return; }   // 시작 안내: 아무 데나 누르면 시작
       if (self.menu) { if (self.dex) self._dexTap(x, y); else self._menuTap(x, y, e.pointerId); return; }
@@ -1162,6 +1179,7 @@
       if (self.cards) { self._cardTap(x, y); return; }
       if (self.info) { self._infoTap(x, y); return; }
       if (self.stBoxes && !self.over && !self.menu) { for (var sbi = 0; sbi < self.stBoxes.length; sbi++) if (inBox(self.stBoxes[sbi], x, y)) { self.info = { key: self.stBoxes[sbi].key }; self.infoT = 0; self.stick = null; self.keys = {}; return; } }   /* 보스 체력 줄 왼쪽의 상태 이상 아이콘: 누르면 설명 (432·433번) */
+      if (self.over && self.overBtns && inBox(self.chatOverBtn, x, y)) { self._chatOpen(true); return; }   /* 688번: 결과 화면의 대화 단추 — 입력칸에 바로 커서, 이 판의 갈래·레벨이 꼬리표로 */
       if (self.over) { var osk = null; (self.overBtns ? self.overSk || [] : []).forEach(function (b) { if (inBox(b, x, y)) osk = b.key; }); if (osk) { self.press = { key: osk, t0: Date.now(), id: e.pointerId, over: true }; return; }   /* 결과 카드의 스킬 그림: 0.35초 넘게 누르고 있으면 설명 (frame) */
         (self.overBtns || []).forEach(function (b) { if (inBox(b, x, y)) { if (b.act === 'rank') D._rankShow(false, self._rankRes()); else if (b.act === 'share' || b.act === 'revive') self.sharePend = { id: e.pointerId, b: b }; else if (b.act === 'retry') self.reset(); else self.exit(); } }); return; }
       if (inBox(self.sndBtn, x, y)) { D.toggleSound(); return; }
@@ -1418,7 +1436,7 @@
     this.lv = 1; this.exp = 0; this.expNeed = GROW.need(1); this.pend = 0; this.cards = null; this.cardT = 0; this.cls = null;
     this.sk = { dagger: 1, blink: 1 }; this.mast = {}; this.order = ['dagger']; this.tm = {}; this.traps = []; this.zones = []; this.gems = []; this.queue = [];
     this.stealthUntil = 0; this.hasteUntil = 0; this.hasteV = 0; this.hide = null; this.hideT = 0; this.lastDir = [1, 0]; this.lastDown = null; this.fire = {}; this.press = null; this.info = null; this.infoT = 0; this.guide = !D._svGuideSeen && !/[?&](tut=0|ts=)/.test(root.location.search); this.guideT = 0; D._svGuideSeen = true;   // 시작 안내: 들어와서 처음 한 번 (다시 하기에는 안 뜬다, 봇·시험 주소는 건너뜀)
-    this.char = this.char || (CHARS.hero === 'archer' ? 'archer' : 'thief'); this.noCards = false; this.charPick = CHARS.on && !CHARS.hero && !this._charChosen ? { t: 0 } : null; this.regenAcc = 0;
+    this.char = this.char || (CHARS.hero === 'archer' ? 'archer' : 'thief'); this.noCards = false; this.charPick = CHARS.on && !CHARS.hero && !this._charChosen ? { t: 0 } : null; this.regenAcc = 0; this._bestNoted = false; this.chatOverBtn = null;
     this.ult = null;   // (281번의 "고급 스킬을 궁극기 칸에 올리기"는 뺐다 — 궁극기는 전직이 준다. this.ult 는 늘 null)
     this.items = []; this.fans = []; this.lobs = []; this.lbombs = []; this.clones = []; this.cloneK = 0; this.decoys = []; this.ants = []; this.petals = []; this.waves = []; this.blades = []; this.stabs = []; this.dragon = null; this.dragLine = null; this.dragCast = null; this.dragSlash = null; this.aim2 = 0; this.fires = []; ULT2.shadow._D = this.D; this.zrun = null; this.A = null; this.rift = null; this.crazy = null; this.freezeUntil = 0; this.flashT = -9; this.awkSeen = {}; this.slashes = []; this.arcs = []; this.ghosts = []; this.puffs = []; this.bladeOn = false;
     Object.keys(SK).forEach(function (k) { var s = SK[k]; [s.arm, s.boom, s.fx].forEach(function (a) { var d = a != null && D.data.fx.arms[a]; (d && d.sheets || []).forEach(function (n) { D._loadFxSheet(n); }); }); });
@@ -1614,6 +1632,9 @@
       if (f && im && im.complete && im.naturalWidth) { var sm = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false; if (!c.bb) { var tc = document.createElement('canvas'), tg, td, tx, ty2, x1 = f[2], x2 = -1, y1 = f[3], y2 = -1; tc.width = f[2]; tc.height = f[3]; tg = tc.getContext('2d'); tg.drawImage(im, f[0], f[1], f[2], f[3], 0, 0, f[2], f[3]); td = tg.getImageData(0, 0, f[2], f[3]).data; for (ty2 = 0; ty2 < f[3]; ty2++) for (tx = 0; tx < f[2]; tx++) if (td[(ty2 * f[2] + tx) * 4 + 3] > 40) { if (tx < x1) x1 = tx; if (tx > x2) x2 = tx; if (ty2 < y1) y1 = ty2; if (ty2 > y2) y2 = ty2; } c.bb = x2 < 0 ? [0, 0, f[2], f[3]] : [x1, y1, x2 - x1 + 1, y2 - y1 + 1]; }   /* 549번(사용자 "캐릭터 고르기에서 키와 비율을 맞춰줘"): 그림의 실제 몸(투명 아닌 곳)을 재서 모든 캐릭터를 같은 키(88px)·같은 발 높이·가운데로 — 전에는 원본 크기 × 1.5 라 궁수가 도둑보다 훨씬 컸다 */ var ck = (c.h || 88) / c.bb[3]; ctx.save(); ctx.translate(bx + bw / 2, y0 + 118); ctx.scale(ck, ck); ctx.drawImage(im, f[0] + c.bb[0], f[1] + c.bb[1], c.bb[2], c.bb[3], -c.bb[2] / 2, -c.bb[3], c.bb[2], c.bb[3]); ctx.restore(); ctx.imageSmoothingEnabled = sm; }
       ctx.font = 'bold 16px MWFont,sans-serif'; ctx.fillStyle = c.col; ctx.fillText(c.name, bx + bw / 2, y0 + 138); ctx.font = '11px MWFont,sans-serif'; ctx.fillStyle = '#c9cfdd'; var ly = y0 + 160; c.lines.forEach(function (ln) { D._wrap(ln, bw - 16).forEach(function (w2) { ctx.fillText(w2, bx + bw / 2, ly); ly += 15; }); }); }
     ctx.textAlign = 'left';
+    /* 688번: 대화방 단추(오른쪽 위) — 처음 그릴 때 최신 개발자 소식을 받아 빨간 점을 정하고, 업데이트 뒤 처음이면 소식 카드를 한 번 띄운다 */
+    var CC = chatC(); this.chatPickBtn = CC ? this._chatBtn(W - 14 - 86, 14, 86, 32, '대화방') : null;
+    if (CC && !this._chatPeek) { var self = this; this._chatPeek = true; CC.peek().then(function () { if (self.charPick && !self.done && !self.menu) CC.card(D, { tag: { c: '', lv: 0 } }); }); }
   };
   P._drawGuide = function () {
     var D = this.D, ctx = D.ctx, W = D.W, H = D.H, pw = Math.min(W - 28, 330), px = Math.round((W - pw) / 2), mins = Math.round(CFG.TIME / 60), rmin = Math.round(CFG.RAGE.at / 60), k = Math.min(1, this.guideT / 0.25),
