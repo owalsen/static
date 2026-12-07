@@ -481,7 +481,7 @@
       var SW = this.siegeWarn; if (SW && T >= SW.at) { this.siegeWarn = null; var a0 = rng.next() * 6.2832;
         for (i = 0; i < SW.n; i++) { var ga = a0 + i / SW.n * 6.2832, gr = i % 2 ? 1.06 : 0.97; u = this._spawn(SW.id, null, [h.x + Math.cos(ga) * SG.rx * gr, h.y + Math.sin(ga) * SG.ry * gr], true); if (u) { u.siege = true; u.noDrop = true; u.boom = null; u.speedPx *= SG.speed; } } } }
     // 치유형·소환형 적: 단계가 되면 every 초마다 하나씩 (동시에 max 기까지)
-    ['heal', 'summon'].forEach(function (k) { var S = CFG.SUP[k]; if (wv < S.from) return; if (self.supIn[k] == null) self.supIn[k] = S.every * 0.5; self.supIn[k] -= dt; if (self.supIn[k] > 0) return; self.supIn[k] = S.every;
+    ['summon'].forEach(function (k) {   /* 727번(사용자 "성령사가 나와서 치료해 주던데 웨이브에서 빼 줘"): 치유형 지원 유닛(성령사·사제, CFG.SUP.heal) 은 더 나오지 않는다 — 소환형만 */ var S = CFG.SUP[k]; if (wv < S.from) return; if (self.supIn[k] == null) self.supIn[k] = S.every * 0.5; self.supIn[k] -= dt; if (self.supIn[k] > 0) return; self.supIn[k] = S.every;
       var sid2 = S.id; if (S.ids) S.ids.forEach(function (e) { if (wv >= e[0]) sid2 = e[1]; });
       if (!self._has(sid2) || (S.unit != null && !self._has(S.unit))) { self._need(S.unit != null ? [sid2, S.unit] : [sid2]); self.supIn[k] = 2; return; }   // 그림을 아직 못 받았으면 받고 2초 뒤 다시
       if (F.filter(function (x) { return x.sup === k && x.state !== 'dead'; }).length >= S.max) return;
