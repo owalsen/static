@@ -1322,7 +1322,7 @@
   /* ───────────────────────── 5. update ───────────────────────── */
   /* 게임 버전 — 화면 왼쪽 위 구석에 작고 흐리게 (처음엔 오른쪽 아래였는데 사용자 "버튼이랑 겹침, 좌측 상단에" — 2026-11-20) (2026-11-20 사용자: "게임 우측하단에 작게 버전을, 게임플레이 방해 안 되게. 현재는 0.2.0"). 모든 화면(로딩·모드 선택·디펜스·서바이벌)에 같은 자리.
      배포할 때 올린다. 순위용 VER(defense-rank.js, README 번호)과는 별개 */
-  var GAME_VER = '1.3.1'; DefenseGame.GAME_VER = GAME_VER;   /* 순위에 올릴 때 그 판의 버전으로 함께 보낸다 (defense-rank.js) */
+  var GAME_VER = '1.3.2'; DefenseGame.GAME_VER = GAME_VER;   /* 순위에 올릴 때 그 판의 버전으로 함께 보낸다 (defense-rank.js) */
   var BGM_VOL = (function () { var m = /[?&]bgmvol=([0-9.]+)/.exec(root.location.search); return m ? Math.min(1, +m[1]) : 0.22; })();   /* 배경음 크기: 효과음(전체 0.6 × 소리마다 0.3~0.9 = 0.18~0.54)보다 살짝 낮게. 전에는 0.5 */
   P._drawVer = function () { var ctx = this.ctx; ctx.save(); ctx.setTransform(this.rs, 0, 0, this.rs, 0, 0); ctx.globalAlpha = 0.4; ctx.font = '8px MWFont,sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillStyle = '#000'; ctx.fillText('v' + GAME_VER, 3.5, 2.5); ctx.fillStyle = '#fff'; ctx.fillText('v' + GAME_VER, 3, 2); ctx.restore(); };
   P._frame = function (ts) { this._musicBtnSync(); if (!this._defPreDone && !this.sub && !root.MW_SURV_ONLY && (this.screen === 'title' ? this.titleSeen && this.modeOk : this.screen !== 'loading')) this._defPreload();   /* 673번: 디펜스를 골랐거나(모드 고르기 지남) 디펜스 화면에 들어서면 그때 디펜스 그림을 받는다 */
@@ -2912,6 +2912,7 @@
     ctx.fillStyle = u.side !== 0 || fill <= Math.floor(bw / 3) ? HB.low : HB.hp; ctx.fillRect(x0, hy, fill + 1, 3);
     ctx.drawImage(him, hf[0], hf[1], hf[2], hf[3], x - hf[4], hy - 11 - hf[5], hf[2], hf[3]);
     for (var ls = String(u.level), li = 0, lx = x0 + bw + 3; li < ls.length; li++, lx += 5) { var lg = HB.digits[ls.charCodeAt(li) - 48]; if (lg) ctx.drawImage(him, lg[0], lg[1], lg[2], lg[3], lx - lg[4], hy - 3 - lg[5], lg[2], lg[3]); }
+    if (u.boss && u.side === 1) { var bs7 = HB.frames[7]; ctx.drawImage(him, bs7[0], bs7[1], bs7[2], bs7[3], x0 - 9 - (bs7[2] >> 1), hy + 1 - (bs7[3] >> 1), bs7[2], bs7[3]); }   /* 705번(사용자 "중간보스/보스는 체력바 옆에 별 표시"): 원작 별 그림을 체력 줄 왼쪽에 */
     if (u.hero) { var st = HB.frames[7]; ctx.drawImage(him, st[0], st[1], st[2], st[3], x0 - st[4] - 2, hy - 18 - st[5], st[2], st[3]); }   // 원작의 영웅 별 (bar.spr 7번 — 원작 데이터에는 켜진 유닛이 없다)
   };
 
