@@ -191,7 +191,7 @@
     this.speed = this.hero.speedPx * CFG.SPEED;              // 초당 px
     this.cam = { x: 0, y: 0 };
     this.hero.powMul = CFG.ATK.dmg; this.atkCd = 0.4; this.hurtT = -9; this.invUntil = 0; this.fadeUntil = 0; this.fbUntil = 0; this.fbNext = 0;
-    this.foes = []; this.shots = []; this.effects = []; this.texts = []; this.nums = []; this.bursts = []; this.gutsUntil = 0; this.gutsSv = null; this.feverUntil = 0; this.feverT0 = 0; this.ringT = -9; this.aimUntil = 0; this.crit = CFG.CRIT.p; this.spawnAcc = 0; this.wave = 0; this.waveOn = false; this.bossWait = null; this.miniDone = -1; this.miniWave = -1; this.miniN = 0; this.rushIn = null; this.rushWarn = null; this.siegeIn = null; this.siegeWarn = null; this.supIn = {}; this.magicIn = null; this.barr = null; this.barrNext = 0; this.rageSt = -1; this.rageOn = false; this.rageSoon = false; this.rageT = -99; this.shownWave = 0; var SP0 = CFG.SCALE.pool[Math.floor(this.D.rng.next() * CFG.SCALE.pool.length)]; this.scaleK = CFG.SCALE.k >= 0 ? CFG.SCALE.k : SP0[0]; this.scaleName = CFG.SCALE.k >= 0 ? '' : SP0[1]; this.shrine = null; this.shrineNext = CFG.SHRINE.from; this.shrineLast = null; this.buff = { war: 0, magic: 0, guard: 0, barrier: 0, mweapon: 0, haste: 0, regen: 0 }; this.storm = null; this.fhellAt = null; this.crowd = 0; this.crowdT = null; this.movT = -9; this.rescueT = 0; this.lastV = null; this.marks = []; this.chillUntil = 0; this.banner = null; this.stat = { dealt: 0, maxHit: 0, taken: 0, crit: 0, dbl: 0, boss: 0 }; this.over = null; this.overT = 0; this.dieSndT = -9; this.revived = false;
+    this.foes = []; this.shots = []; this.effects = []; this.texts = []; this.nums = []; this.bursts = []; this.gutsUntil = 0; this.gutsSv = null; this.feverUntil = 0; this.feverT0 = 0; this.ringT = -9; this.aimUntil = 0; this.crit = CFG.CRIT.p; this.spawnAcc = 0; this.wave = 0; this.waveOn = false; this.bossWait = null; this.miniDone = -1; this.miniWave = -1; this.miniN = 0; this.rushIn = null; this.rushWarn = null; this.siegeIn = null; this.siegeWarn = null; this.supIn = {}; this.magicIn = null; this.barr = null; this.barrNext = 0; this.rageSt = -1; this.rageOn = false; this.rageSoon = false; this.rageT = -99; this.shownWave = 0; var SP0 = CFG.SCALE.pool[Math.floor(this.D.rng.next() * CFG.SCALE.pool.length)]; this.scaleK = CFG.SCALE.k >= 0 ? CFG.SCALE.k : SP0[0]; this.scaleName = CFG.SCALE.k >= 0 ? '' : SP0[1]; this.shrine = null; this.shrineNext = CFG.SHRINE.from; this.shrineLast = null; this.buff = { war: 0, magic: 0, guard: 0, barrier: 0, mweapon: 0, haste: 0, regen: 0 }; this.storm = null; this.fhellAt = null; this.crowd = 0; this.crowdT = null; this.movT = -9; this.rescueT = 0; this.lastV = null; this.marks = []; this.chillUntil = 0; this.banner = null; this.stat = { dealt: 0, maxHit: 0, taken: 0, crit: 0, dbl: 0, boss: 0, by: {} }; this.hurtL = []; this.hurtOpen = null; this.over = null; this.overT = 0; this.dieSndT = -9; this.revived = false;
     this.bossF = null; this.bossAsk = null; this.bossPre = false; this.padH = 0; this.padV = null; this.padPt = null; this.padI = -1; this.cleared = false; this.bossKill = false; this._growReset(); if (BOSSQ) this._bossPrep();
     var n0 = q('n', 0); for (var i = 0; i < n0; i++) this._spawn();   // ?n=250: 시작하자마자 그만큼 (성능 시험)
   };
@@ -315,9 +315,9 @@
   };
   P._fireball = function (c, n) {   // 포격의 탄: 술사 c 가 도둑 쪽으로 n 발(여러 발이면 부채꼴) — 느리고 또렷해 피할 수 있다. fb = 'fire' 화염구 · 'wind' 장풍
     if (shockOK(c, this.D.time, this.D.rng)) { this._afx(c.x, c.y - c.headY * 0.6, AFX.bolt, 0.45, 0.7); return; }   /* 623번: 감전된 술사는 포격 불발 */
-    var D = this.D, T = D.time, h = this.hero, B = this.barr ? this.barr.c : CFG.BARRAGE, sy = c.y - c.headY * 0.6, a0 = Math.atan2(h.y - h.headY * 0.5 - sy, h.x - c.x), dmg = this._foeDmg(c) * B.dmg, i;
-    for (i = 0; i < n; i++) { var a = a0 + (i - (n - 1) / 2) * B.spread; if (B.kind === 'arrow') this.shots.push({ x: c.x, y: sy, vx: Math.cos(a) * B.speed, vy: Math.sin(a) * B.speed, dmg: dmg, arm: c.act.arm, def: D.data.fx.arms[c.act.arm], foe: true, t0: T, life: B.life });   /* 화살: 보통 적 투사체 그대로 */
-      else this.shots.push({ x: c.x, y: sy, vx: Math.cos(a) * B.speed, vy: Math.sin(a) * B.speed, dmg: dmg, arm: B.kind === 'wind' ? -1 : 62, foe: true, t0: T, life: B.life, mg: 'fan', fb: B.kind || 'fire' }); }
+    var D = this.D, T = D.time, h = this.hero, B = this.barr ? this.barr.c : CFG.BARRAGE, sy = c.y - c.headY * 0.6, a0 = Math.atan2(h.y - h.headY * 0.5 - sy, h.x - c.x), dmg = this._foeDmg(c) * B.dmg, i, fsrc = this._srcU(c, B.kind === 'arrow' ? '화살 세례' : B.kind === 'wind' ? '장풍' : '화염구', B.kind === 'arrow' ? 'shot' : 'magic');
+    for (i = 0; i < n; i++) { var a = a0 + (i - (n - 1) / 2) * B.spread; if (B.kind === 'arrow') this.shots.push({ src: fsrc, x: c.x, y: sy, vx: Math.cos(a) * B.speed, vy: Math.sin(a) * B.speed, dmg: dmg, arm: c.act.arm, def: D.data.fx.arms[c.act.arm], foe: true, t0: T, life: B.life });   /* 화살: 보통 적 투사체 그대로 */
+      else this.shots.push({ src: fsrc, x: c.x, y: sy, vx: Math.cos(a) * B.speed, vy: Math.sin(a) * B.speed, dmg: dmg, arm: B.kind === 'wind' ? -1 : 62, foe: true, t0: T, life: B.life, mg: 'fan', fb: B.kind || 'fire' }); }
     c.castUntil = T + 0.45; c.at = 0; if (T - (this.fbSndT || -9) > 0.25) { this.fbSndT = T; D._play(c.act && c.act.snd, 0.25); }
   };
   var SHB = Object.keys(CFG.SHRINE.kinds).filter(function (k) { return k !== 'life'; });   /* 지속 효과가 있는 성소 (생명은 즉시 회복) */
@@ -369,14 +369,15 @@
     return [h.x + u[0] * t - u[1] * off, h.y + u[1] * t + u[0] * off];
   };
   P._foeCast = function (c, kind, k) {   // 적 마법 (CFG.MAGIC)
+    var msrc = this._srcU(c, { fan: '마법탄', frost: '냉기탄', orb: '마법구', blast: '발밑 폭발', rain: '마법 비' }[kind] || '마법', kind === 'blast' || kind === 'rain' ? 'blast' : 'magic');   /* 729번: 받은 피해 출처 */
     if (shockOK(c, this.D.time, this.D.rng)) { this._afx(c.x, c.y - c.headY * 0.6, AFX.bolt, 0.45, 0.7); return; }   /* 623번: 감전된 술사는 마법 불발 */
     var D = this.D, T = D.time, h = this.hero, rng = D.rng, M = CFG.MAGIC, K = M[kind], base = this._foeDmg(c) * (CFG.SHOT.k[this.wave] || 1) * K.dmg, sy = c.y - c.headY * 0.6, dx = h.x - c.x, dy = h.y - h.headY * 0.5 - sy, d = Math.hypot(dx, dy) || 1, a0 = Math.atan2(dy, dx), arm = c.act ? c.act.arm : -1, v = CFG.FOE.shot * (CFG.SHOT.v[this.wave] || 1), i;
     this.bursts.push({ x: c.x, y: c.y - c.headY, t0: T, a: rng.next() * 6.28, k: 'g', life: 0.4 }); D._faceVec(c, dx, dy);
-    if (kind === 'fan') { var n = Math.round(K.n[0] + (K.n[1] - K.n[0]) * k); for (i = 0; i < n; i++) { var a = a0 + (i - (n - 1) / 2) * K.spread; this.shots.push({ x: c.x, y: sy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, dmg: base, arm: arm, foe: true, t0: T, life: K.life, mg: 'fan' }); } }
-    else if (kind === 'frost') this.shots.push({ x: c.x, y: sy, vx: dx / d * v * K.v, vy: dy / d * v * K.v, dmg: base, arm: arm, foe: true, t0: T, life: K.life, mg: 'frost' });
-    else if (kind === 'orb') this.shots.push({ x: c.x, y: sy, vx: dx / d * K.speed, vy: dy / d * K.speed, dmg: base, arm: arm, foe: true, t0: T, life: K.life, mg: 'orb' });
-    else if (kind === 'blast') this.marks.push({ x: h.x, y: h.y, r: K.r, t0: T, at: T + K.warn, dmg: base });
-    else if (kind === 'rain') for (i = 0; i < K.n; i++) { var ra = rng.next() * 6.2832, rr = i ? 30 + rng.next() * K.spread : 0; this.marks.push({ x: h.x + Math.cos(ra) * rr, y: h.y + Math.sin(ra) * rr * 0.62, r: K.r, t0: T, at: T + K.warn + i * 0.12, dmg: base }); }
+    if (kind === 'fan') { var n = Math.round(K.n[0] + (K.n[1] - K.n[0]) * k); for (i = 0; i < n; i++) { var a = a0 + (i - (n - 1) / 2) * K.spread; this.shots.push({ src: msrc, x: c.x, y: sy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, dmg: base, arm: arm, foe: true, t0: T, life: K.life, mg: 'fan' }); } }
+    else if (kind === 'frost') this.shots.push({ src: msrc, x: c.x, y: sy, vx: dx / d * v * K.v, vy: dy / d * v * K.v, dmg: base, arm: arm, foe: true, t0: T, life: K.life, mg: 'frost' });
+    else if (kind === 'orb') this.shots.push({ src: msrc, x: c.x, y: sy, vx: dx / d * K.speed, vy: dy / d * K.speed, dmg: base, arm: arm, foe: true, t0: T, life: K.life, mg: 'orb' });
+    else if (kind === 'blast') this.marks.push({ src: msrc, x: h.x, y: h.y, r: K.r, t0: T, at: T + K.warn, dmg: base });
+    else if (kind === 'rain') for (i = 0; i < K.n; i++) { var ra = rng.next() * 6.2832, rr = i ? 30 + rng.next() * K.spread : 0; this.marks.push({ src: msrc, x: h.x + Math.cos(ra) * rr, y: h.y + Math.sin(ra) * rr * 0.62, r: K.r, t0: T, at: T + K.warn + i * 0.12, dmg: base }); }
   };
   P._supAct = function (u) {   // 치유형: 둘레의 다친 적 회복 / 소환형: 옆에 적을 불러낸다
     var S = CFG.SUP[u.sup], D = this.D, F = this.foes, T = D.time, i; u.supT = S.tick;
@@ -395,7 +396,7 @@
     return Math.max(d, R.attackValue(u) * CFG.DEF.min);
   };
   P._inPost = function () { var GP = this.A && this.A.post, h = this.hero, T = this.D.time; return !!GP && T >= GP.t0 && T < GP.until && Math.hypot(h.x - GP.x, (h.y - GP.y) / 0.62) <= ULT.lancer.r; };   /* 694번: 가디언 포스트 기둥 둘레 안 */
-  P._hitHero = function (dmg) {
+  P._hitHero = function (dmg, src) {
     if (this.devGod) return;   /* 620번: DEV 무적 */
     var D = this.D, h = this.hero, BF0 = this.bossF; if (BF0 && (this.over || D.time < this.invUntil || dmg <= 0)) { BF0.src = null; BF0.hitK = 0; }   /* 맞지 않고 끝나는 한 대: 보스전의 출처·배수(대브레스 2.5배)를 비운다 — 안 비우면 다음 한 대가 그 배수로 맞았다 (445번) */
     if (!this.over && dmg > 0 && this._inPost()) { if (BF0) { BF0.src = null; BF0.hitK = 0; } if (D.time - (this.czDodgeT || -9) > 0.35) { this.czDodgeT = D.time; this._text(h.x, h.y - h.headY - 8, '회피', '#9fe08a'); } return; }   /* 694번(사용자 "마법창병의 궁: 궁 안에 있는 동안 모든 공격 회피"): 597~598번의 피해 절반을 대신한다 — 기둥 둘레 안이면 모든 공격(보스 포함)을 회피 */
@@ -407,9 +408,9 @@
     var sl = this._lvOf('sense'); if (sl && D.rng.next() < SK.sense.v(sl)) { this._text(h.x, h.y - h.headY - 8, '회피', '#9fe08a'); this.invUntil = D.time + CFG.HURT.inv; return; }
     var bsl = this._lvOf('bstep'); if (bsl && D.rng.next() < SK.bstep.v(bsl)) { this._text(h.x, h.y - h.headY - 8, '회피', '#9fe08a'); this.invUntil = D.time + CFG.HURT.inv; this._backstep(); if (this._awk('bstep')) { this.fadeUntil = D.time + SK.bstep.fade; this.invUntil = Math.max(this.invUntil, this.fadeUntil); this._text(h.x, h.y - h.headY - 22, '은신', '#bfe0ff'); }   /* 523번(2026-12-03 사용자 "백스텝 각성: 일정 시간 투명해짐(모든 공격 회피)"): 백스텝이 터지면 fade 초 동안 투명 + 무적(invUntil) */ return; }
     /* 보스전 (592번, 2026-12-04 사용자 "아니다, 한 방당 15%로 그냥 정해줘"): 무엇에 맞든 최대 체력의 hit(15%) 고정 — 배수(대브레스 hitK)도 감소 효과도 안 든다. 591번(감소 적용 + 15% 상한)은 바로 되돌림. 맞은 뒤 inv 초 무적 */
-    var BFh = this.bossF; if (BFh) { var bsrc = BFh.src || '?', bd = Math.max(1, Math.floor(h.maxHp * CFG.BOSSF.hit)); BFh.src = null; BFh.hitK = 0; BFh.hits[bsrc] = (BFh.hits[bsrc] || 0) + 1; this.stat.taken += Math.min(bd, h.hp); h.hp -= bd; h.hitT = D.time; this.hurtT = D.time; this.invUntil = Math.max(this.invUntil, D.time + CFG.BOSSF.inv);
+    var BFh = this.bossF; if (BFh) { var bsrc = BFh.src || '?', bd = Math.max(1, Math.floor(h.maxHp * CFG.BOSSF.hit)); BFh.src = null; BFh.hitK = 0; BFh.hits[bsrc] = (BFh.hits[bsrc] || 0) + 1; this._hurtLog(this._srcBoss(bsrc), Math.min(bd, h.hp), h.hp, bd); this.stat.taken += Math.min(bd, h.hp); h.hp -= bd; h.hitT = D.time; this.hurtT = D.time; this.invUntil = Math.max(this.invUntil, D.time + CFG.BOSSF.inv);
       if (h.hp <= 0) { h.hp = 0; h.state = 'dead'; h.deadT = 0; h.fade = 0; this.stick = null; this.keys = {}; this.over = 'dead'; this.overT = 0; D._play(h.t.snd && h.t.snd.die, 0.8); } return; }
-    dmg = Math.max(1, Math.round(dmg * CFG.FOE.dmg * this._atkK() * (CFG.WAVE.list[this.wave].dmg || 1) * (CFG.WAVE.shownDmg[this._shown()] || 1) /* 522번: 화면의 웨이브 3·4·5 에서 × 1.2 */ * this._pace('dmg') * (this.cls === 'shadow' ? CFG.BLADE.armor : this.cls && CLS[this.cls] && CLS[this.cls].armor ? CLS[this.cls].armor : 1) * (this.char === 'archer' ? AR.newDef : 1) * (1 + CFG.DEF.lateK * Math.max(0, this.lv - CFG.DEF.lateLv)))); if (this._rage()) dmg = Math.max(dmg, Math.ceil(h.maxHp * CFG.RAGE.minS[this._rageSt()])); if (D.time < this.buff.guard) dmg = Math.max(1, Math.ceil(dmg * CFG.SHRINE.kinds.guard.take));   /* 수호의 성소 */ if (D.time < this.buff.barrier && this.shSh > 0) { var mab = Math.min(this.shSh, dmg); this.shSh -= mab; dmg -= mab; if (mab >= 1) this._text(h.x, h.y - h.headY - 8, '실드 -' + Math.round(mab), '#9fd4ff'); if (!(this.shSh > 0)) this.buff.barrier = 0; }   /* 윈드 실드의 성소: 보호막이 먼저 깎인다 (580번) */ if (this.sk.spirit && h.hp >= h.maxHp * SK.spirit.from) dmg = Math.max(1, Math.ceil(dmg * (1 - SK.spirit.def(this.sk.spirit)))); if (this.gutsSv) dmg = Math.max(1, Math.ceil(dmg * (1 - SK.guts.up)));   /* 그레이트 거츠 (569번) */ if (D.time < (this.fbUntil || 0)) dmg = Math.max(1, Math.ceil(dmg * (1 - SK.fbarrier.v(this._lvOf('fbarrier') || 1))));   /* 파운틴 배리어 (530번) */ this.stat.taken += Math.min(dmg, h.hp); h.hp -= dmg; h.hitT = D.time; this.hurtT = D.time; this.invUntil = Math.max(this.invUntil, D.time + CFG.HURT.inv);   // 웨이브 dmg = 그 단계 적 피해 배수 (1·2단계만)
+    dmg = Math.max(1, Math.round(dmg * CFG.FOE.dmg * this._atkK() * (CFG.WAVE.list[this.wave].dmg || 1) * (CFG.WAVE.shownDmg[this._shown()] || 1) /* 522번: 화면의 웨이브 3·4·5 에서 × 1.2 */ * this._pace('dmg') * (this.cls === 'shadow' ? CFG.BLADE.armor : this.cls && CLS[this.cls] && CLS[this.cls].armor ? CLS[this.cls].armor : 1) * (this.char === 'archer' ? AR.newDef : 1) * (1 + CFG.DEF.lateK * Math.max(0, this.lv - CFG.DEF.lateLv)))); if (this._rage()) dmg = Math.max(dmg, Math.ceil(h.maxHp * CFG.RAGE.minS[this._rageSt()])); if (D.time < this.buff.guard) dmg = Math.max(1, Math.ceil(dmg * CFG.SHRINE.kinds.guard.take));   /* 수호의 성소 */ if (D.time < this.buff.barrier && this.shSh > 0) { var mab = Math.min(this.shSh, dmg); this.shSh -= mab; dmg -= mab; if (mab >= 1) this._text(h.x, h.y - h.headY - 8, '실드 -' + Math.round(mab), '#9fd4ff'); if (!(this.shSh > 0)) this.buff.barrier = 0; }   /* 윈드 실드의 성소: 보호막이 먼저 깎인다 (580번) */ if (this.sk.spirit && h.hp >= h.maxHp * SK.spirit.from) dmg = Math.max(1, Math.ceil(dmg * (1 - SK.spirit.def(this.sk.spirit)))); if (this.gutsSv) dmg = Math.max(1, Math.ceil(dmg * (1 - SK.guts.up)));   /* 그레이트 거츠 (569번) */ if (D.time < (this.fbUntil || 0)) dmg = Math.max(1, Math.ceil(dmg * (1 - SK.fbarrier.v(this._lvOf('fbarrier') || 1))));   /* 파운틴 배리어 (530번) */ this._hurtLog(src, Math.min(dmg, h.hp), h.hp, dmg); this.stat.taken += Math.min(dmg, h.hp); h.hp -= dmg; h.hitT = D.time; this.hurtT = D.time; this.invUntil = Math.max(this.invUntil, D.time + CFG.HURT.inv);   // 웨이브 dmg = 그 단계 적 피해 배수 (1·2단계만)
     if (h.hp <= 0) { h.hp = 0; h.state = 'dead'; h.deadT = 0; h.fade = 0; this.stick = null; this.keys = {}; this.over = 'dead'; this.overT = 0; D._play(h.t.snd && h.t.snd.die, 0.8); }
   };
   /* 맞았다는 느낌 (429번, 2026-11-27 사용자 "유저가 맞았을 때 맞았다는 느낌이 잘 안 남 — 몸이 붉은색으로 점멸해야 하나" → 권장안 넷 "ㄱ"): 체력이 줄어든 것을 여기서 한 곳에서 본다(어디서 맞았든 — 근접·탄·폭발·보스전·돌진 떼).
@@ -492,7 +493,7 @@
         if (cs.length) { var mk2 = (wv - MG.from) / Math.max(1, WL.length - 1 - MG.from), kd = MG.kinds.filter(function (e) { return wv >= e[0]; }); this.magicIn = MG.every[0] + (MG.every[1] - MG.every[0]) * mk2; this._foeCast(cs[Math.floor(rng.next() * cs.length)], kd[Math.floor(rng.next() * kd.length)][1], mk2); }
         else this.magicIn = 0.8; } }
     }
-    for (i = this.marks.length - 1; i >= 0; i--) { var mq = this.marks[i]; if (T >= mq.at) { this.marks.splice(i, 1); this._fx(mq.x, mq.y - 8, mq.arm != null ? mq.arm : SK.explo.boom); if (this.bossF) this.bossF.src = mq.pat || 'mark'; if (mq.storm || mq.sc) { var se = this.effects[this.effects.length - 1]; if (se) { se.sc = mq.sc || 0.42; se.al = mq.sc ? 0.95 : 0.8; se.y = mq.y - 4; } } if (mq.fhell && T - (this.fhellSndT || -9) > 0.4) { this.fhellSndT = T; D._play(5012, 0.5); } if (mq.storm && T - (this.stormSndT || -9) > 0.5) { this.stormSndT = T; D._play(5012, 0.45); } if (Math.hypot(h.x - mq.x, (h.y - mq.y) / 0.62) <= mq.r) this._hitHero(mq.dmg); } }   // 예고가 끝난 자리: 폭발 (그 안에 있으면 맞는다)
+    for (i = this.marks.length - 1; i >= 0; i--) { var mq = this.marks[i]; if (T >= mq.at) { this.marks.splice(i, 1); this._fx(mq.x, mq.y - 8, mq.arm != null ? mq.arm : SK.explo.boom); if (this.bossF) this.bossF.src = mq.pat || 'mark'; if (mq.storm || mq.sc) { var se = this.effects[this.effects.length - 1]; if (se) { se.sc = mq.sc || 0.42; se.al = mq.sc ? 0.95 : 0.8; se.y = mq.y - 4; } } if (mq.fhell && T - (this.fhellSndT || -9) > 0.4) { this.fhellSndT = T; D._play(5012, 0.5); } if (mq.storm && T - (this.stormSndT || -9) > 0.5) { this.stormSndT = T; D._play(5012, 0.45); } if (Math.hypot(h.x - mq.x, (h.y - mq.y) / 0.62) <= mq.r) this._hitHero(mq.dmg, mq.src || this._srcMark(mq)); } }   // 예고가 끝난 자리: 폭발 (그 안에 있으면 맞는다)
     // 적: 도둑에게 다가가 친다. 격자(칸 32px)로 가까운 적끼리만 서로 밀어낸다
     var G = {}, CS = 32, SEP = CFG.FOE.sep, key, near = null, nd = CFG.ATK.range;
     for (i = 0; i < F.length; i++) { u = F[i]; if (u.state === 'dead') continue; key = Math.floor(u.x / CS) + ',' + Math.floor(u.y / CS); (G[key] || (G[key] = [])).push(u); }
@@ -512,7 +513,7 @@
         if (u.bug && u.bug.keep) { if (!u.bug.done && u.bug.r > 0 && !this.over && Math.hypot(dx, dy / 0.62) < u.bug.r) { u.bug.done = true; if (this.bossF) this.bossF.src = 'drake'; this._hitHero(1); } if (T > u.rush.until) { u.state = 'dead'; u.deadT = 9; u.fade = 1; } continue; }   /* 보스전의 드래곤: 무적 — 몸에 닿으면 한 번 맞는다 */
         if (u.bug) { if (d < u.bug.r && !this.over && !(u.bug.armAt > T)) { this._fx(u.x, u.y - 8, SK.explo.boom); D._play(5064, 0.3); this.bursts.push({ x: u.x, y: u.y - 6, t0: T, k: 'b', life: 0.35, r: u.bug.r + 14 }); if (this.bossF) this.bossF.src = 'bugs'; this._hitHero(1); u.state = 'dead'; u.deadT = 9; u.fade = 1; } else if (T > u.rush.until) { u.state = 'dead'; u.deadT = 9; u.fade = 1; } continue; }   /* 보스전의 곤충 (README 418): 닿으면 터진다 — 좀비처럼 */
         if (d < CFG.RUSH.touch && !this.over && !((this.crazy && T < this.invUntil) || this._inPost())) { var RH = CFG.RUSH;   /* 무차별 난사 중에는 돌진 떼의 감속·피해도 회피 (445번) */ if (!(T < this.rushSlowUntil)) this._text(h.x, h.y - h.headY - 30, '감속', '#ff9a8a'); this.rushSlowUntil = T + RH.slowSec;
-          if (T >= (this.rushTick || 0) && !(this.invUntil - T > 0.3)) { this.rushTick = T + RH.tick; var rdm = Math.max(1, Math.round(h.maxHp * RH.dot * RH.tick)); this.stat.taken += Math.min(rdm, h.hp); h.hp -= rdm; h.hitT = T; this.hurtT = T;
+          if (T >= (this.rushTick || 0) && !(this.invUntil - T > 0.3)) { this.rushTick = T + RH.tick; var rdm = Math.max(1, Math.round(h.maxHp * RH.dot * RH.tick)); this._hurtLog({ w: '돌진 떼', a: '닿기', ic: 'rush' }, Math.min(rdm, h.hp), h.hp, rdm); this.stat.taken += Math.min(rdm, h.hp); h.hp -= rdm; h.hitT = T; this.hurtT = T;
             if (h.hp <= 0) { h.hp = 0; h.state = 'dead'; h.deadT = 0; h.fade = 0; this.stick = null; this.keys = {}; this.over = 'dead'; this.overT = 0; D._play(h.t.snd && h.t.snd.die, 0.8); } } }
         if (T > u.rush.until) { u.state = 'dead'; u.deadT = 9; u.fade = 1; }   // 화면을 지나 멀리 가면 사라진다 (처치로 세지 않는다)
         continue; }
@@ -523,14 +524,14 @@
         else { var wa = rng.next() * 6.2832; u.hx = this.hideX + Math.cos(wa) * (20 + rng.next() * 50); u.hy = this.hideY + Math.sin(wa) * (20 + rng.next() * 50); u.state = 'idle'; }
         continue; }
       var DQ = null, onD = false; if (this.decoys.length && !u.bf) {   /* 507번(사용자 "분신이 우두머리에도 효과 있게"): 웨이브의 우두머리·중간 우두머리도 미끼에 끌린다(전에는 !u.boss). 보스전의 보스(bf)만 빼고. 폭발의 석화는 여전히 우두머리 제외 */ for (j = 0; j < this.decoys.length; j++) { var dq = this.decoys[j], dqd = Math.hypot(dq.x - u.x, (dq.y - u.y) / 0.62); if (dqd <= dq.lure && (!DQ || dqd < DQ.dd)) { DQ = dq; dq.dd = dqd; } } onD = !!DQ; } u.lureUntil = onD ? DQ.until : 0; if (onD) { dx = DQ.x - u.x; dy = DQ.y - u.y; d = Math.hypot(dx, dy) || 1; }   /* 디코이(486번): 미끼 둘레의 적은 미끼를 쫓고 미끼를 때린다 */
-      if (u.boom) { if (d <= CFG.BOOM.touch) { this._fx(u.x, u.y - 10, u.boom.arm); D._play(u.boom.snd, 0.5); u.act = u.boom; if (d <= CFG.BOOM.radius) { if (onD) DQ.hp -= R.attackValue(u); else this._hitHero(R.attackValue(u)); } u.state = 'dead'; u.deadT = 9; u.fade = 1; this.kills++; this._drop(u); continue; } }
+      if (u.boom) { if (d <= CFG.BOOM.touch) { this._fx(u.x, u.y - 10, u.boom.arm); D._play(u.boom.snd, 0.5); u.act = u.boom; if (d <= CFG.BOOM.radius) { if (onD) DQ.hp -= R.attackValue(u); else this._hitHero(R.attackValue(u), this._srcU(u, '자폭', 'blast')); } u.state = 'dead'; u.deadT = 9; u.fade = 1; this.kills++; this._drop(u); continue; } }
       if (u.state === 'attack') {
         var A = u.t.anim.atk, n = A ? A.n : 6, hitAt = A && A.hit != null ? A.hit : Math.floor(n * 0.6); var BK = u.mini ? CFG.BOSS.mini : CFG.BOSS; u.at += dt * R.tps * (u.boss ? BK.swing : 1) * RG;
         if (u.boss && BK.lunge && !u.ranged && !u.hitDone && d > 20) { var lg2 = Math.min(d - 18, u.speedPx * BK.lunge * dt); u.x += dx / d * lg2; u.y += dy / d * lg2; }   /* 우두머리는 휘두르며 파고든다 — 걸어서 벗어나기 어렵게 */
         if (!u.hitDone && u.at >= hitAt) { u.hitDone = true;
           if (u.ranged && shockOK(u, T, D.rng)) { if (!u.fizT || T - u.fizT > 0.6) { u.fizT = T; this._afx(u.x, u.y - u.headY * 0.6, AFX.bolt, 0.45, 0.7); } }   /* 623번: 감전된 원거리 적은 쏘지 못한다 — 손끝에서 불꽃만 튄다 */
-          else if (u.ranged) { var def = D.data.fx.arms[u.act.arm]; var sv = CFG.FOE.shot * (CFG.SHOT.v[this.wave] || 1); this.shots.push({ x: u.x, y: u.y - u.headY * 0.6, vx: dx / d * sv, vy: (dy + h.headY * 0.5 - u.headY * 0.6) / d * sv, dmg: this._foeDmg(u) * (CFG.SHOT.k[this.wave] || 1), arm: u.act.arm, def: def, foe: true, t0: T, life: (u.reach + 60) / sv }); }
-          else if (d <= u.reach * (u.boss ? BK.hitReach : 1.5)) { if (onD) { DQ.hp -= this._foeDmg(u); DQ.hitT = T; } else this._hitHero(this._foeDmg(u) * (u.mini ? CFG.MINI.dmg : u.boss ? CFG.BOSS.dmg : 1)); } }   // 휘두르는 사이에 벗어나면 빗나간다
+          else if (u.ranged) { var def = D.data.fx.arms[u.act.arm]; var sv = CFG.FOE.shot * (CFG.SHOT.v[this.wave] || 1); this.shots.push({ src: this._srcU(u, '원거리', 'shot'), x: u.x, y: u.y - u.headY * 0.6, vx: dx / d * sv, vy: (dy + h.headY * 0.5 - u.headY * 0.6) / d * sv, dmg: this._foeDmg(u) * (CFG.SHOT.k[this.wave] || 1), arm: u.act.arm, def: def, foe: true, t0: T, life: (u.reach + 60) / sv }); }
+          else if (d <= u.reach * (u.boss ? BK.hitReach : 1.5)) { if (onD) { DQ.hp -= this._foeDmg(u); DQ.hitT = T; } else this._hitHero(this._foeDmg(u) * (u.mini ? CFG.MINI.dmg : u.boss ? CFG.BOSS.dmg : 1), this._srcU(u, '근접', 'melee')); } }   // 휘두르는 사이에 벗어나면 빗나간다
         if (u.at >= n) { u.state = 'idle'; u.cd = R.cooldown(u, rng) * (u.boss ? BK.cdK : 1) / RG; }
         continue; }
       if (u.cd > 0) u.cd -= dt;
@@ -571,7 +572,7 @@
         if (got && s.vol) { if (s.vol.left > 0) { s.vol.left--; s.vol.hit[got.uid] = 1; this._hitFoe(got, s.dmg * (1 - (1 - s.far) * Math.min(1, Math.hypot(got.x - s.x0, got.y - s.y0) / CFG.ATK.range)) * this._onDagger(got), s.arm); this.bursts.push({ x: got.x, y: got.y - got.headY * 0.5, t0: T, a: Math.atan2(s.vy, s.vx), k: 'p', life: 0.2 }); if (s.spl) this._dagMark(got, s.spl); } else { s.dead = true; continue; } }   // 꿰뚫고 계속 난다 — 먼 적일수록 약하게(far), 한 번에 n명까지
         else if (got) { if (s.slw && !got.boss) got.slowUntil = this.D.time + s.slw; if (s.lm) this._lmStick(got); if (s.bomb) this._bombHit(s, got); if (s.spl) this._dagMark(got, s.spl); this._hitFoe(got, s.dmg * (s.dg ? this._onDagger(got) : 1), s.arm, 0, s.cb); if (s.harp) this._harpPierce(s, got); if ((s.main || s.cl) && !s.bomb) this._dagPierce(s, got); this._extra(s, got); if (s.spl) this._dagMark(got, s.spl); s.dead = true; continue; } }
       if (s.mg === 'orb') { var oa = Math.atan2(s.vy, s.vx), ta = Math.atan2(h.y - h.headY * 0.5 - s.y, h.x - s.x), od = Math.atan2(Math.sin(ta - oa), Math.cos(ta - oa)), ot = CFG.MAGIC.orb.turn * dt; oa += Math.max(-ot, Math.min(ot, od)); s.vx = Math.cos(oa) * CFG.MAGIC.orb.speed; s.vy = Math.sin(oa) * CFG.MAGIC.orb.speed; }   // 따라오는 구체: 천천히 방향을 튼다 (끝까지 따라오지는 못한다)
-      if (s.foe && !(s.armAt > T) && !((s.bk || s.bfx) && this._bossShelter()) && !(T < this.stealthUntil && this._evo('shadow')) /* 437번(2026-11-27 사용자 "그림자 동화 지속시간에 투사체도 회피되게"): 무사의 그림자 동화로 숨어 있는 동안 적의 탄(화살·마법탄·보스 탄)은 몸을 지나간다. 탄 아닌 것(근접·폭발·보스의 낙뢰·지진·곤충 등)은 그대로 */ && Math.hypot(h.x - s.x, h.y - h.headY * 0.5 - s.y) < (s.mg === 'orb' ? 17 : 13)) { if (this.bossF) this.bossF.src = s.pat || 'shot'; if (s.arm >= 0) this._fx(s.x, s.y, s.arm); var hp0 = h.hp; this._hitHero(s.dmg); if (s.mg === 'frost' && h.hp < hp0) { this.chillUntil = T + CFG.MAGIC.frost.sec; this._text(h.x, h.y - h.headY - 30, '감속', '#9fd8ff'); } s.dead = true; }
+      if (s.foe && !(s.armAt > T) && !((s.bk || s.bfx) && this._bossShelter()) && !(T < this.stealthUntil && this._evo('shadow')) /* 437번(2026-11-27 사용자 "그림자 동화 지속시간에 투사체도 회피되게"): 무사의 그림자 동화로 숨어 있는 동안 적의 탄(화살·마법탄·보스 탄)은 몸을 지나간다. 탄 아닌 것(근접·폭발·보스의 낙뢰·지진·곤충 등)은 그대로 */ && Math.hypot(h.x - s.x, h.y - h.headY * 0.5 - s.y) < (s.mg === 'orb' ? 17 : 13)) { if (this.bossF) this.bossF.src = s.pat || 'shot'; if (s.arm >= 0) this._fx(s.x, s.y, s.arm); var hp0 = h.hp; this._hitHero(s.dmg, s.src); if (s.mg === 'frost' && h.hp < hp0) { this.chillUntil = T + CFG.MAGIC.frost.sec; this._text(h.x, h.y - h.headY - 30, '감속', '#9fd8ff'); } s.dead = true; }
       else if (T - s.t0 > s.life) s.dead = true; }
     this.shots = this.shots.filter(function (s) { return !s.dead; });
     this.effects = this.effects.filter(function (e) { return (T - e.t0) * 15 < e.f.length; });
@@ -678,7 +679,7 @@
     if (this.aim2 && !this.over && !this.cards) { var AD = this.D, ac = AD.ctx; ac.fillStyle = 'rgba(4,6,12,.5)'; ac.fillRect(0, 0, AD.W, AD.H); ac.font = 'bold 12px MWFont,sans-serif'; ac.textAlign = 'center'; ac.textBaseline = 'middle'; ac.lineWidth = 3; ac.strokeStyle = 'rgba(0,0,0,.8)'; ac.strokeText('투룡 — 방향을 누르고, 떼면 발사', AD.W / 2, AD.H * 0.2); ac.fillStyle = '#ffb27a'; ac.fillText('투룡 — 방향을 누르고, 떼면 발사', AD.W / 2, AD.H * 0.2); this._drawAim(); ac.textAlign = 'left'; }   /* 투룡 조준 중: 전장을 어둡게 (371번, 사용자 "첫 번째 클릭 시 딤드 처리되고 적들과 투사체 멈춤. 방향을 찍어야 다시 풀림") */
     this._drawStick(); this._drawHud();
     if (this.hide && !this.over) this._drawHide();
-    if (this.over) this._drawOver();
+    if (this.over) { this._drawOver(); if (this.hurtOpen && this.overT >= 0.6) this._drawHurt(); }
     this._drawWaveFx(); if (this.bossF && !this.over) this._bossWarn();
     if (this.cards) this._drawCards();
     if (this.info) this._drawInfo();
@@ -911,7 +912,7 @@
   P._revive = function () {
     if (!this._canRevive()) return; var D = this.D, T = D.time, h = this.hero;
     /* 702번(2026-12-07 사용자 "죽은 바로 그 상태와 흐름 그대로 부활하는 걸로 완화"): 시계를 되돌리거나 적을 지우지 않는다 — 쓰러진 자리에서 체력만 가득 채워 그대로 이어 간다. 바로 다시 맞지 않게 3초 무적 */
-    this.revived = true; this.over = null; this.overT = 0; this.overBtns = null; h.hp = h.maxHp; h.state = 'idle'; h.at = 0; h.deadT = 0; h.fade = 0; this.invUntil = Math.max(this.invUntil, T + 3); this.atkCd = 0.4; this.stick = null; this.keys = {};
+    this.revived = true; this.hurtL = []; this.hurtOpen = null;   /* 729번: 쓰러진 까닭은 쓰러진 판마다 따로 (판 전체 합계는 그대로) */ this.over = null; this.overT = 0; this.overBtns = null; h.hp = h.maxHp; h.state = 'idle'; h.at = 0; h.deadT = 0; h.fade = 0; this.invUntil = Math.max(this.invUntil, T + 3); this.atkCd = 0.4; this.stick = null; this.keys = {};
     this._text(h.x, h.y - h.headY - 12, '부활!', '#9fe08a');
   };
   P._share = function (after) {   /* after = 공유가 끝난 뒤 할 일(부활, 485번) — 공유 시트를 취소하면 부르지 않는다 */
@@ -933,6 +934,98 @@
   };
   /* 끝난 화면 = 결과 리포트: 생존 시간·웨이브·처치·레벨·전직 / 준 피해·최고 한 방·치명타·받은 피해 / 가진 스킬 */
   P._drawShareMsg = function (y) { var D = this.D, ctx = D.ctx, W = D.W; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; var SM = this.shareMsg; if (SM && D.time - SM.t0 < 2.6) { var sk2 = Math.min(1, (D.time - SM.t0) / 0.15) * Math.min(1, (2.6 - (D.time - SM.t0)) / 0.4), sw2; ctx.font = 'bold 12px MWFont,sans-serif'; sw2 = ctx.measureText(SM.s).width + 28; ctx.globalAlpha = sk2; ctx.fillStyle = 'rgba(10,14,22,.92)'; ctx.fillRect(Math.round(W / 2 - sw2 / 2), y, sw2, 26); ctx.strokeStyle = '#a8823a'; ctx.lineWidth = 1; ctx.strokeRect(Math.round(W / 2 - sw2 / 2) + 0.5, y + 0.5, sw2 - 1, 25); ctx.fillStyle = '#ffe9b0'; ctx.fillText(SM.s, W / 2, y + 13); ctx.globalAlpha = 1; }   /* 공유 결과 알림(링크 복사됨 등) — 버튼 위에 잠깐 */ };
+  /* 쓰러진 까닭 (729번, 2026-12-07 사용자 "죽기 직전에 어떻게 해서 데미지를 받았는지 항목(스킬이나 공격)별로, 쓰러짐 화면에서" + 참고 이미지 = 다른 게임의 죽음 요약 판, 계획 spec/DEATH-LOG-PLAN.md):
+     _hitHero(dmg, src) 의 src = { w: 누가, a: 무엇으로, ic: 종류(melee·shot·magic·blast·event·rush·boss), face: 맞은 순간 그 적의 스프라이트 한 장 }.
+     _hurtLog 가 감소를 다 거친 실제 피해를 센다 — 최근 것(hurtL: 10초, 적어도 열 대) + 판 전체(stat.by). 결과 카드의 '받은 피해 ▸' 줄을 누르면 _drawHurt */
+  var HURT_IC = { melee: ['검', '#b4553c'], shot: ['탄', '#c8962e'], magic: ['마', '#4a78c8'], blast: ['폭', '#d0702a'], event: ['재', '#c85a2a'], rush: ['떼', '#7a808c'], boss: ['보', '#9a4ac0'], '?': ['?', '#555'] };
+  var BOSS_PAT = { drake: '드래곤', bugs: '곤충 폭발', inferno: '대브레스', dash: '돌진', quake: '지진 고리', bolt: '낙뢰', spiral: '회오리 탄', wall: '불벽', orb: '마법구', tele: '순간이동 폭발', rage: '광폭 폭발', snipe: '저격', over: '탄막', turret: '포탑 탄', summon: '소환수', rain: '탄비', shot: '탄', mark: '장판' };
+  P._srcU = function (u, a, ic) {
+    var face = null; try { var fi = u.frameIndex(this.D.rules.tps), fr = fi >= 0 ? u.t.frames[fi] : null; if (fr) face = { img: this.D.assets.get(u.imgKey || fr[6] || ('u' + u.t.id)), f: fr }; } catch (e) { face = null; }
+    return { w: (u.boss ? '우두머리 ' : u.mini ? '중간 우두머리 ' : '') + ((u.t && u.t.name) || '적'), a: a || '', ic: ic || '?', face: face };
+  };
+  P._srcMark = function (mq) { if (mq.bf) return null; return mq.fhell ? { w: '플레임 헬', a: '불길', ic: 'event' } : mq.storm ? { w: '마법 포격', a: '포격', ic: 'event' } : { w: '폭발', a: '장판', ic: 'blast' }; };
+  P._srcBoss = function (k) { var u = this.bossF && this.bossF.u, f = u && u.t ? this._srcU(u).face : null; return { w: '보스', a: BOSS_PAT[k] || k || '공격', ic: 'boss', face: f }; };
+  P._hurtLog = function (src, d, hp0, raw) {
+    if (!(d > 0) || !this.hero) return; var T = this.D.time, L = this.hurtL || (this.hurtL = []), s = src || { w: '알 수 없음', a: '', ic: '?' }, last = L[L.length - 1];
+    if (!src && !this._hurtWarn && /[?&]dev=1(&|$)/.test(root.location.search || '')) { this._hurtWarn = 1; try { console.warn('[729] 출처 없는 피해', d, new Error().stack); } catch (e) { /* 없음 */ } }
+    if (last && s.ic === 'rush' && last.ic === 'rush' && T - last.t < 0.5) { last.d += d; last.raw += raw || d; last.t = T; }   // 돌진 떼 닳기는 틱이 촘촘해서 0.5초 안에 이어지면 한 대로
+    else L.push({ t: T, w: s.w, a: s.a, ic: s.ic, face: s.face, d: d, raw: raw || d, hp0: hp0, mx: this.hero.maxHp });
+    while (L.length > 10 && (T - L[0].t > 10 || L.length > 40)) L.shift();
+    var A = this.stat.by || (this.stat.by = {}), key = s.w + '|' + s.a, e = A[key] || (A[key] = { w: s.w, a: s.a, ic: s.ic, face: s.face, d: 0, c: 0 }); e.d += d; e.c++; if (s.face) e.face = s.face;
+  };
+  P._hurtCan = function () { return this.over === 'dead' && !!(this.hurtL && this.hurtL.length); };
+  P._hurtKill = function () { var L = this.hurtL, e = L && L[L.length - 1]; return e ? { w: e.w, a: e.a, ov: e.raw - e.hp0 } : null; };
+  P._hurtFace = function (fc, ic, x, y, s) {   // 적 얼굴: 맞은 순간의 스프라이트에서 위쪽 정사각형을 잘라 — 서바이벌 전용판은 초상화 그림(portraits.png)을 받지 않는다
+    var ctx = this.D.ctx, C = HURT_IC[ic] || HURT_IC['?'], im = fc && fc.img;
+    ctx.fillStyle = '#140e09'; ctx.fillRect(x, y, s, s);
+    if (im && (im.naturalWidth || im.width)) { var f = fc.f, sq = Math.min(f[2], f[3]); ctx.save(); ctx.beginPath(); ctx.rect(x, y, s, s); ctx.clip(); ctx.imageSmoothingEnabled = true; try { ctx.drawImage(im, f[0] + (f[2] - sq) / 2, f[1], sq, sq, x, y, s, s); } catch (e) { /* 그림 없음 */ } ctx.restore(); }
+    else { ctx.fillStyle = C[1]; ctx.globalAlpha = 0.35; ctx.fillRect(x, y, s, s); ctx.globalAlpha = 1; ctx.fillStyle = '#ffe9c8'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = 'bold ' + Math.round(s * 0.5) + 'px MWFont,sans-serif'; ctx.fillText(C[0], x + s / 2, y + s / 2 + 1); }
+    ctx.strokeStyle = '#7a5a30'; ctx.lineWidth = 1; ctx.strokeRect(x + 0.5, y + 0.5, s - 1, s - 1);
+  };
+  P._hurtChip = function (ic, x, y, s) { var ctx = this.D.ctx, C = HURT_IC[ic] || HURT_IC['?']; ctx.fillStyle = C[1]; ctx.fillRect(x, y, s, s); ctx.strokeStyle = '#1a120a'; ctx.lineWidth = 1; ctx.strokeRect(x + 0.5, y + 0.5, s - 1, s - 1); ctx.fillStyle = '#fff4dc'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = 'bold ' + Math.round(s * 0.72) + 'px MWFont,sans-serif'; ctx.fillText(C[0], x + s / 2, y + s / 2 + 1); };
+  P._drawHurt = function () {   /* 판 높이 400: 제목 · 위 두 칸(적마다 한 줄 칸에 얼굴·이름·비율·공격별 막대를 묶음) · 요약 · 막대 · 얼굴 · 고른 한 대 · 탭 — 글은 판 폭에 맞춰 자른다 */
+    var D = this.D, ctx = D.ctx, W = D.W, H = D.H, HO = this.hurtOpen, self = this, whole = HO.tab === 1, L = (this.hurtL || []).slice(-10), i;
+    var pw = Math.min(340, W - 16), ph = 400, px = Math.round((W - pw) / 2), py = Math.max(12, Math.round((H - ph) / 2)), fmt = function (v) { return Math.round(v).toLocaleString(); };
+    var fit = function (t, w) { if (ctx.measureText(t).width <= w) return t; while (t.length > 1 && ctx.measureText(t + '…').width > w) t = t.slice(0, -1); return t + '…'; };
+    HO.box = { x: px, y: py, w: pw, h: ph }; HO.bars = [];
+    ctx.fillStyle = 'rgba(4,6,10,.62)'; ctx.fillRect(0, 0, W, H); D._plate(px, py, pw, ph, 8, false);
+    ctx.textBaseline = 'middle'; ctx.textAlign = 'center'; ctx.font = 'bold 17px MWFont,sans-serif'; ctx.fillStyle = '#ffd36e'; ctx.fillText('받은 피해', W / 2, py + 24);
+    HO.close = { x: px + pw - 60, y: py + 11, w: 48, h: 26 }; D._plate(HO.close.x, HO.close.y, HO.close.w, HO.close.h, 4, false); ctx.font = 'bold 12px MWFont,sans-serif'; ctx.fillStyle = '#ffd36e'; ctx.fillText('닫기', HO.close.x + 24, HO.close.y + 13);
+    var src = whole ? Object.keys(this.stat.by || {}).map(function (k) { return self.stat.by[k]; }) : L, tot = 0, G = {}, gl;
+    src.forEach(function (e) { tot += e.d; var g = G[e.w] || (G[e.w] = { w: e.w, d: 0, ic: e.ic, face: null, sub: {} }); g.d += e.d; if (e.face) g.face = e.face; g.sub[e.a] = (g.sub[e.a] || 0) + e.d; });
+    gl = Object.keys(G).map(function (k) { return G[k]; }).sort(function (a, b) { return b.d - a.d; });
+    // ① 가장 아팠던 둘 — 한 칸 = [얼굴] [이름 ……… 58%] / [공격별 막대 한 줄] (얼굴 둘레의 비율 원은 사용자 지시로 뺐다)
+    var ix = px + 14, iw = pw - 28;
+    gl.slice(0, 2).forEach(function (g, n) {
+      var ry = py + 46 + n * 44, fs = 30, pct = tot ? g.d / tot : 0, fx = ix + 5, fy = ry + 5, tx = fx + fs + 10, tw = ix + iw - 8 - tx;
+      ctx.fillStyle = 'rgba(20,13,8,.55)'; ctx.fillRect(ix, ry, iw, 40); ctx.strokeStyle = 'rgba(122,90,48,.6)'; ctx.lineWidth = 1; ctx.strokeRect(ix + 0.5, ry + 0.5, iw - 1, 39);
+      self._hurtFace(g.face, g.ic, fx, fy, fs);
+      ctx.font = 'bold 15px MWFont,sans-serif'; ctx.textAlign = 'right'; ctx.fillStyle = '#ffb4a8'; var pt = Math.round(pct * 100) + '%'; ctx.fillText(pt, tx + tw, ry + 12); var ptw = ctx.measureText(pt).width;
+      ctx.font = 'bold 12px MWFont,sans-serif'; ctx.textAlign = 'left'; ctx.fillStyle = '#ffe9b0'; ctx.fillText(fit(g.w, tw - ptw - 8), tx, ry + 12);
+      var subs = Object.keys(g.sub).map(function (a) { return [a, g.sub[a]]; }).sort(function (a, b) { return b[1] - a[1]; }).slice(0, 3), sx = tx, sy = ry + 29, sw = tw;
+      subs.forEach(function (sb) { var w = Math.max(18, Math.round(sw * (g.d ? sb[1] / g.d : 0))); ctx.fillStyle = 'rgba(200,110,60,.55)'; ctx.fillRect(sx, sy - 6, w - 2, 12); ctx.font = '10px MWFont,sans-serif'; ctx.textAlign = 'left'; ctx.fillStyle = '#fff1d6'; ctx.fillText(fit((sb[0] || '공격') + ' ' + fmt(sb[1]), w - 6), sx + 3, sy); sx += w; });
+    });
+    if (!gl.length) { ctx.textAlign = 'center'; ctx.font = '12px MWFont,sans-serif'; ctx.fillStyle = '#8f8670'; ctx.fillText('기록 없음', W / 2, py + 90); }
+    // ② 가운데
+    var cy = py + 148; ctx.textAlign = 'center'; ctx.font = 'bold 13px MWFont,sans-serif'; ctx.fillStyle = '#dfe6f5';
+    if (whole) {
+      ctx.fillText(fit('판 전체 — 받은 피해 ' + fmt(tot), pw - 24), W / 2, cy);
+      var rowsW = Object.keys(this.stat.by || {}).map(function (k) { return self.stat.by[k]; }).sort(function (a, b) { return b.d - a.d; }), shown = rowsW.slice(0, 6), rest = rowsW.slice(6).reduce(function (a, e) { return a + e.d; }, 0);
+      if (rest > 0) shown.push({ w: '그 밖', a: '', ic: '?', d: rest, c: 0 });
+      shown.forEach(function (e, n) {
+        var ry = cy + 24 + n * 26, bx = px + 46, bw = pw - 60, pct = tot ? e.d / tot : 0; self._hurtFace(e.face, e.ic, px + 18, ry - 11, 22);
+        ctx.fillStyle = 'rgba(90,60,30,.5)'; ctx.fillRect(bx, ry - 10, bw, 20); ctx.fillStyle = 'rgba(192,57,43,.7)'; ctx.fillRect(bx, ry - 10, Math.max(2, bw * pct), 20);
+        ctx.font = '11px MWFont,sans-serif'; ctx.textAlign = 'right'; ctx.fillStyle = '#fff1d6'; var rt = fmt(e.d) + ' ' + Math.round(pct * 100) + '%'; ctx.fillText(rt, bx + bw - 5, ry); var rtw = ctx.measureText(rt).width;
+        ctx.textAlign = 'left'; ctx.fillText(fit(e.w + (e.a ? ' · ' + e.a : '') + (e.c ? ' ×' + e.c : ''), bw - rtw - 16), bx + 5, ry); });
+    } else if (L.length) {
+      var tEnd = L[L.length - 1].t, span = tEnd - L[0].t; ctx.fillText(fit(L.length + '대' + (span >= 0.05 ? ', ' + span.toFixed(1) + '초 동안' : '') + ' 피해 ' + fmt(tot), pw - 24), W / 2, cy);
+      var gx = px + 30, gw = pw - 44, gy = cy + 16, gh = 96, n0 = L.length, slot = gw / 10, bw2 = Math.min(22, slot - 6), x0 = gx + (10 - n0) * slot / 2;
+      ctx.fillStyle = 'rgba(10,7,4,.55)'; ctx.fillRect(gx, gy, gw, gh); ctx.strokeStyle = 'rgba(168,130,58,.35)'; ctx.lineWidth = 1; for (i = 1; i < 4; i++) { ctx.beginPath(); ctx.moveTo(gx, gy + Math.round(gh * i / 4) + 0.5); ctx.lineTo(gx + gw, gy + Math.round(gh * i / 4) + 0.5); ctx.stroke(); }
+      ctx.save(); ctx.translate(px + 18, gy + gh / 2); ctx.rotate(-1.5708); ctx.textAlign = 'center'; ctx.font = '10px MWFont,sans-serif'; ctx.fillStyle = '#8f8670'; ctx.fillText('체력', 0, 0); ctx.restore();
+      var fs2 = Math.min(26, Math.floor(slot) - 4);
+      L.forEach(function (e, n) {
+        var bx = Math.round(x0 + n * slot + (slot - bw2) / 2), top = Math.max(0, Math.min(1, e.hp0 / e.mx)), dm = Math.max(0, Math.min(top, e.d / e.mx)), yTop = gy + gh * (1 - top), yCut = gy + gh * (1 - top + dm), kill = n === n0 - 1, sel = HO.sel === n;
+        ctx.fillStyle = '#2f7a3c'; ctx.fillRect(bx, yCut, bw2, gy + gh - yCut); ctx.fillStyle = '#b8322a'; ctx.fillRect(bx, yTop, bw2, Math.max(2, yCut - yTop)); ctx.fillStyle = '#ffffff'; ctx.fillRect(bx, Math.round(yCut), bw2, 1);
+        if (kill || sel) { var yb = Math.min(yTop, gy + gh - 2); ctx.strokeStyle = sel ? '#ffffff' : '#ffd36e'; ctx.lineWidth = 1.5; ctx.strokeRect(bx - 1.5, yb - 1.5, bw2 + 3, gy + gh - yb + 3); }
+        ctx.textAlign = 'center'; ctx.font = '9px MWFont,sans-serif'; ctx.fillStyle = kill ? '#ffd36e' : '#a8a08c'; ctx.fillText(kill ? '결정타' : (tEnd - e.t).toFixed(1) + 's', bx + bw2 / 2, gy + gh + 9);
+        var fx = Math.round(bx + bw2 / 2 - fs2 / 2), fy = gy + gh + 18; self._hurtFace(e.face, e.ic, fx, fy, fs2); if (e.face) self._hurtChip(e.ic, fx + fs2 - 10, fy + fs2 - 9, 11);
+        HO.bars.push({ x: x0 + n * slot, y: gy, w: slot, h: gh + 18 + fs2 + 4, n: n });
+      });
+      var se = HO.sel >= 0 ? L[HO.sel] : L[n0 - 1], dy2 = gy + gh + 18 + fs2 + 16; ctx.textAlign = 'center'; ctx.font = '12px MWFont,sans-serif'; ctx.fillStyle = HO.sel >= 0 ? '#ffffff' : '#ffd36e';
+      ctx.fillText(fit((HO.sel >= 0 && HO.sel !== n0 - 1 ? (tEnd - se.t).toFixed(1) + '초 전 · ' : '결정타 · ') + se.w + ' ' + se.a + ' · ' + fmt(se.d) + (se.raw > se.hp0 ? ' (오버킬 ' + fmt(se.raw - se.hp0) + ')' : ''), pw - 28), W / 2, dy2);
+      ctx.font = '10px MWFont,sans-serif'; ctx.fillStyle = '#7f7866'; ctx.fillText(fit('막대를 누르면 그 한 대 · 붉은 칸 = 피해', pw - 28), W / 2, dy2 + 17);
+    }
+    // 탭
+    var tw2 = Math.min(120, Math.floor((pw - 40) / 2)), tx0 = Math.round(W / 2 - tw2 - 4); HO.tabs = [];
+    ['마지막 열 대', '판 전체'].forEach(function (nm, n) { var b = { x: tx0 + n * (tw2 + 8), y: py + ph - 44, w: tw2, h: 30, n: n }; HO.tabs.push(b); D._plate(b.x, b.y, b.w, b.h, 4, HO.tab === n); ctx.textAlign = 'center'; ctx.font = 'bold 12px MWFont,sans-serif'; ctx.fillStyle = HO.tab === n ? '#ffd36e' : '#a08f6c'; ctx.fillText(nm, b.x + b.w / 2, b.y + 15); });
+    ctx.textAlign = 'left';
+  };
+  P._hurtTap = function (x, y) {
+    var HO = this.hurtOpen, i; if (!HO || !HO.box) return;
+    if (inBox(HO.close, x, y) || !inBox(HO.box, x, y)) { this.hurtOpen = null; return; }
+    for (i = 0; i < (HO.tabs || []).length; i++) if (inBox(HO.tabs[i], x, y)) { HO.tab = HO.tabs[i].n; HO.sel = -1; return; }
+    for (i = 0; i < (HO.bars || []).length; i++) if (inBox(HO.bars[i], x, y)) { HO.sel = HO.sel === HO.bars[i].n ? -1 : HO.bars[i].n; return; }
+  };
   P._drawOver = function () {
     var D = this.D, ctx = D.ctx, W = D.W, H = D.H, self = this, win = this.over === 'win', al = Math.min(1, this.overT / 0.6), ST = this.stat, pw = Math.min(330, W - 28), px = Math.round((W - pw) / 2), i;
     var all = this._skList(), per = Math.floor((pw - 28) / 40), srows = Math.ceil(all.length / per), ph = 280 + srows * 46 + 216 + (this._canRevive() ? 50 : 0), py = Math.max(24, Math.round((H - ph) / 2));
@@ -940,10 +1033,12 @@
     D._plate(px, py, pw, ph, 8, false); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.font = 'bold 22px MWFont,sans-serif'; ctx.fillStyle = win ? '#ffd36e' : '#ffb4a8'; ctx.fillText(this.bossKill ? '보스전 클리어' : win ? '10분을 버텼습니다' : this.cleared ? '보스전에서 쓰러졌습니다' : '쓰러졌습니다', W / 2, py + 34);
     var BO = this.bossF, rows = [BO && BO.u ? (this.bossKill ? ['보스전 클리어', mmss(BO.sec || 0)] : ['보스전 피해', Math.round(BO.u.life0 - Math.max(0, BO.u.life)).toLocaleString() + '  (' + Math.round((1 - Math.max(0, BO.u.life) / BO.u.life0) * 100) + '%)']) : ['생존 시간', mmss(Math.floor(this.t))], ['웨이브', this._shown() + ' / ' + CFG.SHOWN],   /* 410번(2026-11-26 사용자 "쓰러졌습니다에서 웨이브 다음 '적 레벨 85%' 의미가 뭐야? 빼면 안 됨?"): 결과 카드에서 적 레벨 계수 표시를 뺐다 */ ['처치', this.kills + (ST.boss ? '  (우두머리 ' + ST.boss + ')' : '')], ['레벨', this.lv + (this.cls ? '  ·  ' + CLS[this.cls].name : '')],
-      ['준 피해', Math.round(ST.dealt).toLocaleString()], ['최고 한 방', ST.maxHit.toLocaleString()], ['치명타 / 더블', ST.crit + ' / ' + ST.dbl], ['받은 피해', Math.round(ST.taken).toLocaleString()]];
+      ['준 피해', Math.round(ST.dealt).toLocaleString()], ['최고 한 방', ST.maxHit.toLocaleString()], ['치명타 / 더블', ST.crit + ' / ' + ST.dbl], ['받은 피해', Math.round(ST.taken).toLocaleString() + (this._hurtCan() ? '  ▸' : '')]]; this.overHurt = null;
     ctx.font = '13px MWFont,sans-serif';
     for (i = 0; i < rows.length; i++) { var ry = py + 68 + i * 24; ctx.textAlign = 'left'; ctx.fillStyle = '#9aa3b8'; ctx.fillText(rows[i][0], px + 24, ry); ctx.textAlign = 'right'; ctx.fillStyle = i < 4 ? '#ffe9b0' : '#dfe6f5'; ctx.fillText(rows[i][1], px + pw - 24, ry);
-      if (i === 3) { ctx.fillStyle = 'rgba(168,130,58,.5)'; ctx.fillRect(px + 20, ry + 12, pw - 40, 1); } }
+      if (i === 3) { ctx.fillStyle = 'rgba(168,130,58,.5)'; ctx.fillRect(px + 20, ry + 12, pw - 40, 1); }
+      if (rows[i][0] === '받은 피해' && this._hurtCan()) { this.overHurt = { x: px + 14, y: ry - 12, w: pw - 28, h: 24 }; ctx.fillStyle = 'rgba(255,180,168,.08)'; ctx.fillRect(px + 16, ry - 11, pw - 32, 22); } }
+    var KB = this._hurtCan() ? this._hurtKill() : null; if (KB) { ctx.textAlign = 'center'; ctx.font = '11px MWFont,sans-serif'; ctx.fillStyle = '#d8a49a'; ctx.fillText('결정타 — ' + KB.w + ' ' + KB.a + (KB.ov > 0 ? '  (오버킬 ' + Math.round(KB.ov).toLocaleString() + ')' : ''), W / 2, py + 54); }   /* 729번 */
     var sy = py + 68 + rows.length * 24 + 10, IC = D.data.fx.icon, icons = D.assets.get('acticons');
     ctx.textAlign = 'left'; ctx.fillStyle = '#9aa3b8'; ctx.fillText('스킬', px + 24, sy); ctx.textAlign = 'right'; ctx.font = '11px MWFont,sans-serif'; ctx.fillStyle = '#6f7890'; ctx.fillText('길게 누르면 설명', px + pw - 24, sy); ctx.font = '13px MWFont,sans-serif'; this.overSk = [];   /* 380번: 스킬 그림을 길게 누르면 단계·설명(_drawInfo) */
     all.forEach(function (k, n) { var bx = px + 16 + (n % per) * 40, by = sy + 14 + Math.floor(n / per) * 46, fi = SK[k].icon * 2; self.overSk.push({ x: bx, y: by, w: 36, h: 40, key: k }); if (artOf(SK[k], self._evo(k))) skArt(SK[k], ctx, bx, by + 1, 34, 34, self._evo(k)); else if (icons && IC) ctx.drawImage(isPas(SK[k]) ? greenSheet(icons) : icons, (fi % IC.cols) * IC.w, Math.floor(fi / IC.cols) * IC.h, IC.w, IC.h, bx, by, 34, 37);
@@ -1179,6 +1274,8 @@
       if (self.cards) { self._cardTap(x, y); return; }
       if (self.info) { self._infoTap(x, y); return; }
       if (self.stBoxes && !self.over && !self.menu) { for (var sbi = 0; sbi < self.stBoxes.length; sbi++) if (inBox(self.stBoxes[sbi], x, y)) { self.info = { key: self.stBoxes[sbi].key }; self.infoT = 0; self.stick = null; self.keys = {}; return; } }   /* 보스 체력 줄 왼쪽의 상태 이상 아이콘: 누르면 설명 (432·433번) */
+      if (self.over && self.hurtOpen) { self._hurtTap(x, y); return; }   /* 729번: 쓰러진 까닭 판 */
+      if (self.over && self.overBtns && self.overHurt && inBox(self.overHurt, x, y)) { self.hurtOpen = { tab: 0, sel: -1 }; return; }
       if (self.over && self.overBtns && inBox(self.chatOverBtn, x, y)) { self._chatOpen(true); return; }   /* 688번: 결과 화면의 대화 단추 — 입력칸에 바로 커서, 이 판의 갈래·레벨이 꼬리표로 */
       if (self.over) { var osk = null; (self.overBtns ? self.overSk || [] : []).forEach(function (b) { if (inBox(b, x, y)) osk = b.key; }); if (osk) { self.press = { key: osk, t0: Date.now(), id: e.pointerId, over: true }; return; }   /* 결과 카드의 스킬 그림: 0.35초 넘게 누르고 있으면 설명 (frame) */
         (self.overBtns || []).forEach(function (b) { if (inBox(b, x, y)) { if (b.act === 'rank') D._rankShow(false, self._rankRes()); else if (b.act === 'share' || b.act === 'revive') self.sharePend = { id: e.pointerId, b: b }; else if (b.act === 'retry') self.reset(); else self.exit(); } }); return; }
