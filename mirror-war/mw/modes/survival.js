@@ -1635,7 +1635,7 @@
       ctx.font = 'bold 16px MWFont,sans-serif'; ctx.fillStyle = c.col; ctx.fillText(c.name, bx + bw / 2, y0 + 138); ctx.font = '11px MWFont,sans-serif'; ctx.fillStyle = '#c9cfdd'; var ly = y0 + 160; c.lines.forEach(function (ln) { D._wrap(ln, bw - 16).forEach(function (w2) { ctx.fillText(w2, bx + bw / 2, ly); ly += 15; }); }); }
     ctx.textAlign = 'left';
     /* 688번: 대화방 단추(오른쪽 위) — 처음 그릴 때 최신 개발자 소식을 받아 빨간 점을 정하고, 업데이트 뒤 처음이면 소식 카드를 한 번 띄운다 */
-    var CC = chatC(); this.chatPickBtn = CC ? this._chatBtn(W - 14 - 112, 14, 112, 32, '개발자 소식') : null;
+    var CC = chatC(); this.chatPickBtn = CC ? this._chatBtn(W - 14 - 140, 14, 140, 32, '개발소식·대화방') : null;
     if (CC && !this._chatPeek) { var self = this; this._chatPeek = true; CC.peek().then(function () { if (self.charPick && !self.done && !self.menu) CC.card(D, { tag: { c: '', lv: 0 } }); }); }
   };
   P._drawGuide = function () {

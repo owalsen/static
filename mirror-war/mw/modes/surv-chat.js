@@ -49,7 +49,7 @@
     var ov = el('div', 'position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:rgba(6,8,12,.66);touch-action:manipulation;');
     var cb = el('div', 'box-sizing:border-box;width:min(330px,90vw);max-height:80vh;display:flex;flex-direction:column;gap:8px;padding:4px 2px;color:#dfe6f5;font:13px MWFont,sans-serif;' + plateCss(g, 16));
     var cv0 = /^v?(\d+(?:\.\d+)+)\s*$/i.exec(String(n.msg).split('\n')[0].trim()), cver = cv0 ? cv0[1] : n.ver;
-    cb.appendChild(el('div', 'font:bold 16px MWFont,sans-serif;color:#ffd36e;text-align:center;', '개발자 소식' + (cver ? ' · v' + cver : '')));
+    cb.appendChild(el('div', 'font:bold 16px MWFont,sans-serif;color:#ffd36e;text-align:center;', '개발소식' + (cver ? ' · v' + cver : '')));
     cb.appendChild(el('div', 'flex:1 1 auto;overflow-y:auto;white-space:pre-wrap;line-height:1.6;padding:8px 6px;background:#0e0a07;border:1px solid #3a2a18;', n.msg));
     var row = el('div', 'display:flex;gap:8px;justify-content:center;'), BTN = BTN0 + plateCss(g, 8), go = el('button', BTN, '대화방 열기'), cl = el('button', BTN + 'color:#c9b48a;', '닫기');
     row.appendChild(go); row.appendChild(cl); cb.appendChild(row); ov.appendChild(cb); doc.body.appendChild(ov);
@@ -65,9 +65,11 @@
     var PL = plateCss(g, 16), BTN = BTN0 + plateCss(g, 8), me = did();
     var wrap = el('div', 'position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:rgba(6,8,12,.72);touch-action:manipulation;');
     var box = el('div', 'box-sizing:border-box;width:min(380px,96vw);height:min(640px,94vh);height:min(640px,94dvh);display:flex;flex-direction:column;gap:6px;padding:2px;color:#dfe6f5;font:13px MWFont,sans-serif;' + PL);
-    var head = el('div', 'display:flex;align-items:center;justify-content:space-between;'), ttl = el('b', 'font-size:17px;color:#ffd36e;', '대화방'); head.appendChild(ttl);
+    var head = el('div', 'display:flex;align-items:center;justify-content:space-between;'), ttl = el('b', 'font-size:17px;color:#ffd36e;', '개발소식·대화방'); head.appendChild(ttl);
     var closeB = el('button', BTN, '닫기'); head.appendChild(closeB); box.appendChild(head);
-    var pin = el('div', 'display:none;padding:6px 8px;background:#2a1f10;border:1px solid #6b5326;color:#ffe9b0;cursor:pointer;line-height:1.5;'); box.appendChild(pin); if (opt.news) pin.dataset.open = '1';   /* 692번: 메인 메뉴 [개발자 소식] 으로 열면 소식을 펼쳐 둔다 */
+    var tab = opt.news ? 'patch' : 'chat', tabs = el('div', 'display:flex;gap:6px;'), tabB = {};   /* 696번: 탭 둘 — 패치노트 / 대화방 */
+    [['patch', '패치노트'], ['chat', '대화방']].forEach(function (t) { var b = el('button', BTN0 + plateCss(g, 8) + 'flex:1;', t[1]); b.onclick = function () { tab = t[0]; applyTab(); if (tab === 'chat' && list) list.scrollTop = list.scrollHeight; }; tabB[t[0]] = b; tabs.appendChild(b); }); box.appendChild(tabs);
+    var pin = el('div', 'display:none;padding:6px 8px;background:#2a1f10;border:1px solid #6b5326;color:#ffe9b0;cursor:pointer;line-height:1.5;'); box.appendChild(pin);
     var list = el('div', 'flex:1 1 auto;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:7px;padding:8px 6px;background:#0e0a07;border:1px solid #3a2a18;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#6b5326 #0e0a07;'); box.appendChild(list);
     var msgL = el('div', 'min-height:15px;font-size:11px;color:#c9b48a;text-align:center;'); box.appendChild(msgL);
     var foot = el('div', 'display:flex;gap:5px;align-items:stretch;');
@@ -85,7 +87,7 @@
     devOff.onclick = function () { try { root.localStorage.removeItem(LS.dev); } catch (e) {} devUi(); render(); say('개발자 모드를 껐습니다'); };
     foot.appendChild(newsB); foot.appendChild(inp); foot.appendChild(send); box.appendChild(foot);
     newsB.onclick = function () { newsOn = !newsOn; newsB.style.color = newsOn ? '#ffd36e' : '#8f7f60'; newsB.style.borderColor = newsOn ? '#c9a44a' : '#4a3a26'; inp.placeholder = newsOn ? '패치노트 (\\n = 줄바꿈, 600자)' : '개발자로 한마디'; inp.focus(); };
-    var devUi = function () { var on = !!devKey(); ttl.textContent = on ? '개발자 소식 · 개발자 모드' : '개발자 소식 · 대화방'; nickI.style.display = on ? 'none' : ''; devTag.style.display = on ? 'flex' : 'none'; devOff.style.display = on ? '' : 'none'; newsB.style.display = on ? '' : 'none'; inp.maxLength = on ? 600 : 100; if (!on) newsOn = false; inp.placeholder = on ? (newsOn ? '패치노트 (\\n = 줄바꿈, 600자)' : '개발자로 한마디') : '한마디 남기기 (100자)'; };
+    var devUi = function () { var on = !!devKey(); ttl.textContent = on ? '개발소식·대화방 · 개발자 모드' : '개발소식·대화방'; nickI.style.display = on ? 'none' : ''; devTag.style.display = on ? 'flex' : 'none'; devOff.style.display = on ? '' : 'none'; newsB.style.display = on ? '' : 'none'; inp.maxLength = on ? 600 : 100; if (!on) newsOn = false; inp.placeholder = on ? (newsOn ? '패치노트 (\\n = 줄바꿈, 600자)' : '개발자로 한마디') : '한마디 남기기 (100자)'; };
     devUi();
     wrap.appendChild(box); doc.body.appendChild(wrap);
     STOP.forEach(function (t) { box.addEventListener(t, function (e) { e.stopPropagation(); }); });
@@ -93,14 +95,20 @@
     var msgs = {}, recs = [], lastId = 0, firstId = 0, since = null, now = Math.floor(Date.now() / 1000), more = true, timer = 0, busy = false, actOpen = null;
     var say = function (s, bad) { msgL.style.color = bad ? '#ff9a8a' : '#c9b48a'; msgL.textContent = s || ''; };
     var nearBottom = function () { return list.scrollHeight - list.scrollTop - list.clientHeight < 60; };
+    var curNews = C.news || null;
     var showPin = function (n) {
-      if (!n) { pin.style.display = 'none'; return; } pin.style.display = 'block'; pin.textContent = '';
-      var L = String(n.msg).split('\n'), first = L[0], openP = pin.dataset.open === '1', pv = n.ver, vm = /^v?(\d+(?:\.\d+)+)\s*$/i.exec(first.trim());
-      if (L.length > 1 && vm) { pv = vm[1]; first = L[1].replace(/^[-·•\s]+/, ''); }   /* 첫 줄이 버전뿐이면 그 버전을 제목에 쓰고 둘째 줄을 보인다 (보낸 게임의 버전보다 글에 적은 버전이 맞다) */
-      pin.appendChild(el('span', 'color:#ffd36e;font-weight:bold;', '📜 개발자 소식' + (pv ? ' v' + pv : '') + '  '));
-      pin.appendChild(el('span', openP ? 'white-space:pre-wrap;display:block;margin-top:4px;color:#dfe6f5;' : '', openP ? n.msg : first.slice(0, 40) + (L.length > 1 || first.length > 40 ? ' …' : '')));
-      pin.onclick = function () { pin.dataset.open = openP ? '0' : '1'; showPin(n); };
+      curNews = n; if (tab !== 'patch') { pin.style.display = 'none'; return; }
+      pin.style.display = 'block'; pin.textContent = '';
+      if (!n) { pin.appendChild(el('div', 'color:#c9b48a;text-align:center;margin:auto;', '아직 올라온 패치노트가 없습니다')); return; }
+      var L = String(n.msg).split('\n'), pv = n.ver, vm = /^v?(\d+(?:\.\d+)+)\s*$/i.exec(L[0].trim()), body = n.msg;
+      if (L.length > 1 && vm) { pv = vm[1]; body = L.slice(1).join('\n'); }   /* 첫 줄이 버전뿐이면 제목에 쓰고 본문에서 뺀다 */
+      pin.appendChild(el('div', 'color:#ffd36e;font-weight:bold;font-size:15px;margin-bottom:6px;', '📜 패치노트' + (pv ? ' v' + pv : '')));
+      pin.appendChild(el('div', 'white-space:pre-wrap;color:#dfe6f5;line-height:1.7;', body));
     };
+    var applyTab = function () {
+      var pt = tab === 'patch'; Object.keys(tabB).forEach(function (k) { tabB[k].style.color = k === tab ? '#ffd36e' : '#8f7f60'; tabB[k].style.opacity = k === tab ? '1' : '.7'; });
+      pin.style.cssText = 'display:none;flex:1 1 auto;min-height:0;overflow-y:auto;padding:10px 10px;background:#0e0a07;border:1px solid #3a2a18;color:#ffe9b0;-webkit-overflow-scrolling:touch;';
+      list.style.display = pt ? 'none' : 'flex'; msgL.style.display = pt ? 'none' : ''; foot.style.display = pt ? 'none' : 'flex'; nickRow.style.display = pt ? 'none' : 'flex'; showPin(curNews); };
     var bubble = function (m) {
       var mine = m.me, dev = m.dev > 0, row = el('div', 'display:flex;flex-direction:column;align-items:' + (mine ? 'flex-end' : 'flex-start') + ';max-width:100%;');
       if (!mine) { var t = m.tag || {}, bits = [];
@@ -168,7 +176,7 @@
         if (!raw) { inp.focus(); return; } send.disabled = true; say('보내는 중…');
         call('POST', '/chat/admin', { key: devKey(), op: newsOn ? 'news' : 'say', msg: newsOn ? raw.replace(/\\n/g, '\n') : raw, ver: DG.GAME_VER || '' }).then(function (d) {
           send.disabled = false; if (!d || !d.ok) { say(d && d.err === 'key' ? '비밀번호가 바뀌었습니다 — /dev 로 다시 켜 주세요' : '보내지 못했습니다', true); return; }
-          say(newsOn ? '개발자 소식을 올렸습니다 (맨 위 고정)' : ''); inp.value = ''; msgs[d.msg.id] = d.msg; if (!firstId) firstId = d.msg.id; if (newsOn) { showPin(d.msg); newsB.onclick(); } render('bottom'); poll();
+          say(newsOn ? '패치노트를 올렸습니다 (맨 위 고정)' : ''); inp.value = ''; msgs[d.msg.id] = d.msg; if (!firstId) firstId = d.msg.id; if (newsOn) { showPin(d.msg); newsB.onclick(); } render('bottom'); poll();
         }).catch(function () { send.disabled = false; say('보내지 못했습니다', true); });
         return;
       }
@@ -187,6 +195,6 @@
     closeB.onclick = close; wrap.addEventListener('pointerdown', function (e) { if (e.target === wrap) close(); });
     root.addEventListener('keydown', function esc(e) { if (!C.isOpen) { root.removeEventListener('keydown', esc, true); return; } if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); close(); } }, true);
     timer = root.setInterval(function () { now += POLL / 1000; poll(); }, POLL);
-    load();
+    applyTab(); load();
   };
 })(typeof window !== 'undefined' ? window : globalThis);
