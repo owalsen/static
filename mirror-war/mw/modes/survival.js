@@ -1080,7 +1080,7 @@
     if (C && C.isNew) { ctx.fillStyle = '#ff4a34'; ctx.beginPath(); ctx.arc(x + w - 4, y + 4, 4.5, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = '#1a0000'; ctx.lineWidth = 1; ctx.stroke(); }
     ctx.textAlign = 'left'; return { x: x, y: y, w: w, h: h };
   };
-  P._menuRows = function () { var D = this.D, rk = D._rankShow && D.constructor.RANK && D.constructor.RANK.surv; return [['resume', '계속하기']].concat(this.charPick ? [['sound', '소리: ' + (D.soundOn ? '켬' : '끔')]] /* 556번: 판 안에서는 HUD 의 작은 단추로 — 캐릭터를 고르는 화면에는 HUD 가 없어 여기 남긴다 */ : [['dex', '스킬 도감']]).concat(rk ? [['rank', '명예의 전당 보기']] : []).concat(chatC() ? [['chat', '대화방']] : []).concat(this.charPick ? [] : [['share', '친구 초대 · 공유하기']]).concat([['retry', '다시 하기'], ['exit', SURV_ONLY ? '캐릭터 선택으로' : '모드 선택으로']]); };   /* 485번(2026-12-03 사용자 "죽지 않아도 메인 메뉴에서 공유하기") — 캐릭터를 고르기 전에는 없다(보낼 캐릭터가 없음) */   // 명예의 전당 보기 (377번, 2026-11-26 사용자 "서바이벌 메뉴에 명예의 전당 보기 기능") — 보기만(기록 올리기는 결과 화면에서), 지금 갈래의 판이 먼저 열린다
+  P._menuRows = function () { var D = this.D, rk = D._rankShow && D.constructor.RANK && D.constructor.RANK.surv; return [['resume', '계속하기']].concat(this.charPick ? [['sound', '소리: ' + (D.soundOn ? '켬' : '끔')]] /* 556번: 판 안에서는 HUD 의 작은 단추로 — 캐릭터를 고르는 화면에는 HUD 가 없어 여기 남긴다 */ : [['dex', '스킬 도감']]).concat(rk ? [['rank', '명예의 전당 보기']] : []).concat(chatC() ? [['chat', '개발소식·대화방']] : []).concat(this.charPick ? [] : [['share', '친구 초대 · 공유하기']]).concat([['retry', '다시 하기'], ['exit', SURV_ONLY ? '캐릭터 선택으로' : '모드 선택으로']]); };   /* 485번(2026-12-03 사용자 "죽지 않아도 메인 메뉴에서 공유하기") — 캐릭터를 고르기 전에는 없다(보낼 캐릭터가 없음) */   // 명예의 전당 보기 (377번, 2026-11-26 사용자 "서바이벌 메뉴에 명예의 전당 보기 기능") — 보기만(기록 올리기는 결과 화면에서), 지금 갈래의 판이 먼저 열린다
   P._drawMenu = function () {
     var D = this.D, ctx = D.ctx, W = D.W, H = D.H, rows = this._menuRows(), pw = Math.min(250, W - 40), rh = 44, ph = 52 + rows.length * (rh + 8) + 6, px = Math.round((W - pw) / 2), py = Math.round(Math.max(60, (H - ph) / 2 - 40)), i;
     ctx.fillStyle = 'rgba(4,6,10,.72)'; ctx.fillRect(0, 0, W, H); D._plate(px, py, pw, ph, 8, false);
@@ -1153,7 +1153,7 @@
     if (!hit) { if (!inBox(this.menuBox, x, y)) this.menu = false; return; }
     if (hit === 'share') { this.sharePend = { id: pid, b: B[i] }; return; }   /* 손을 뗄 때 공유 시트를 연다(결과 화면과 같은 길) */
     if (hit === 'sound') { this.D.toggleSound(); return; }
-    if (hit === 'chat') { this._chatOpen(false); return; }   /* 688번: 대화방 — 메뉴는 열어 둔다(닫으면 일시정지 메뉴로) */
+    if (hit === 'chat') { this._chatOpen(false, true); return; }   /* 688번: 대화방 — 메뉴는 열어 둔다(닫으면 일시정지 메뉴로) */
     if (hit === 'dex') { this._dexOpen(); return; }   /* 메뉴는 열어 둔다 — 도감을 닫으면 일시정지 메뉴로 돌아온다 */
     if (hit === 'rank') { this.D._rankShow(false, { stage: this.char === 'archer' ? (this.cls === 'lancer' ? 4 : 3) : this.cls === 'shadow' ? 1 : 0, res: null }); return; }   // 메뉴는 열어 둔다 — 순위 창을 닫으면 일시정지 메뉴로 돌아온다
     this.menu = false;

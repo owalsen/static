@@ -29,6 +29,17 @@
   var BTN0 = 'font:bold 13px MWFont,sans-serif;padding:2px 6px;background:none;color:#ffd36e;cursor:pointer;';
   var STOP = ['keydown', 'keyup', 'pointerdown', 'pointerup', 'pointermove', 'wheel', 'touchstart', 'click'];
 
+  /* 패치노트 기록 (696번 — 서버에 못 올려도 비지 않게 게임에 넣어 둔다). 새 버전이 나가면 맨 위에 한 칸 더한다 */
+  var NOTES = [
+    ['1.2.97', ['패치노트 탭에 지난 버전 기록을 함께 보여 줌'], ],
+    ['1.2.96', ['메뉴의 대화방 줄도 개발소식·대화방으로 바뀜']],
+    ['1.2.95', ['메인 메뉴에 개발소식·대화방 추가 — 패치노트 / 대화방 탭']],
+    ['1.2.94', ['최후의 3분 적 수를 한 번 더 줄임(이전의 약 80%)']],
+    ['1.2.93', ['마법창병 가디언 포스트: 기둥 둘레 안에서는 모든 공격 회피']],
+    ['1.2.92', ['아이폰에서 소리가 끊기던 문제 수정', '배경음 크기를 효과음에 맞게 낮춤']],
+    ['1.2.90', ['서바이벌 대화방 열림 — 개발자 소식·유저 한마디 피드']],
+    ['1.2.89', ['무사 검기 숙련(스킬 대기 감소), 최후의 3분에 플레임 헬·중간 우두머리급 적, 적이 겹치면 이동 방향 앞에서 등장']]
+  ];
   var C = MWE.SurvChat = { news: null, isNew: false, isOpen: false };
 
   /* 이 판의 기록을 기기에 남긴다 — 말풍선 꼬리표의 '최고' (가장 좋은 값 하나) */
@@ -99,11 +110,12 @@
     var showPin = function (n) {
       curNews = n; if (tab !== 'patch') { pin.style.display = 'none'; return; }
       pin.style.display = 'block'; pin.textContent = '';
-      if (!n) { pin.appendChild(el('div', 'color:#c9b48a;text-align:center;margin:auto;', '아직 올라온 패치노트가 없습니다')); return; }
-      var L = String(n.msg).split('\n'), pv = n.ver, vm = /^v?(\d+(?:\.\d+)+)\s*$/i.exec(L[0].trim()), body = n.msg;
-      if (L.length > 1 && vm) { pv = vm[1]; body = L.slice(1).join('\n'); }   /* 첫 줄이 버전뿐이면 제목에 쓰고 본문에서 뺀다 */
-      pin.appendChild(el('div', 'color:#ffd36e;font-weight:bold;font-size:15px;margin-bottom:6px;', '📜 패치노트' + (pv ? ' v' + pv : '')));
-      pin.appendChild(el('div', 'white-space:pre-wrap;color:#dfe6f5;line-height:1.7;', body));
+      var H = 'color:#ffd36e;font-weight:bold;font-size:15px;margin:2px 0 4px;', B = 'white-space:pre-wrap;color:#dfe6f5;line-height:1.7;';
+      if (n) {   /* 서버에 올린 최신 소식(개발자 모드) — 맨 위 */
+        var L = String(n.msg).split('\n'), pv = n.ver, vm = /^v?(\d+(?:\.\d+)+)\s*$/i.exec(L[0].trim()), body = n.msg;
+        if (L.length > 1 && vm) { pv = vm[1]; body = L.slice(1).join('\n'); }   /* 첫 줄이 버전뿐이면 제목에 쓰고 본문에서 뺀다 */
+        pin.appendChild(el('div', H, '📜 최신 소식' + (pv ? ' v' + pv : ''))); pin.appendChild(el('div', B + 'margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #3a2a18;', body)); }
+      NOTES.forEach(function (v) { pin.appendChild(el('div', H + 'margin-top:8px;', 'v' + v[0])); pin.appendChild(el('div', B, v[1].map(function (t) { return '- ' + t; }).join('\n'))); });
     };
     var applyTab = function () {
       var pt = tab === 'patch'; Object.keys(tabB).forEach(function (k) { tabB[k].style.color = k === tab ? '#ffd36e' : '#8f7f60'; tabB[k].style.opacity = k === tab ? '1' : '.7'; });
