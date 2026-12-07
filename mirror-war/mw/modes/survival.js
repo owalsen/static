@@ -1228,7 +1228,7 @@
     ctx.fillStyle = dark ? '#8a7208' : '#d8b400'; ctx.fillRect(-L * 0.26, -L * 0.035, L * 0.225, L * 0.07); ctx.strokeRect(-L * 0.26, -L * 0.035, L * 0.225, L * 0.07);   // 손잡이
     ctx.fillStyle = dark ? '#a88c08' : '#ffe21e'; ctx.beginPath(); ctx.arc(-L * 0.29, 0, L * 0.05, 0, 6.2832); ctx.fill(); ctx.stroke(); ctx.restore(); };
   var SK = {
-    dagger: { awk: { pas: 'power', name: '튕기는 단검', text: '맞은 적 옆의 적 하나에게도 피해 60%' }, name: '단도 던지기', tree: 'throw', icon: 63, slot: 1, evo: { cls: 'trapper', name: '폭탄 던지기' }, dmg: L5([1, 1.2, 1.4, 1.65, 1.9]), sec: L5([1, 0.93, 0.86, 0.8, 0.72]), pierce: L5([1, 2, 2, 3, 4]), pierceK: q('pierce', 0.8), pierceLen: 120, pierceW: 16,
+    dagger: { awk: { pas: 'power', name: '튕기는 단검', text: '맞은 적 옆의 적 하나에게도 피해 60%' }, name: '단도 던지기', tree: 'throw', icon: 63, slot: 1, evo: { cls: 'trapper', name: '폭탄 던지기' }, dmg: L5([1, 1.2, 1.4, 1.65, 1.9]), sec: L5([1, 0.9, 0.8, 0.7, 0.6]) /* 713번: 간격 감소 폭 확대(5레벨 0.72 → 0.6) */, pierce: L5([1, 2, 2, 3, 4]), pierceK: q('pierce', 0.8), pierceLen: 120, pierceW: 16,
       desc: function (l, ev) { return ev ? '가장 가까운 적에게 폭탄을 던집니다. 맞은 자리 반경 ' + (GROW.bomb.r + GROW.bomb.rLv * l) + ' 안의 적 모두에게 피해 ' + pc(this.dmg(l) * GROW.bomb.mul) + ', 던지는 간격 ' + pc(this.sec(l) * GROW.bomb.sec) : '가장 가까운 적에게 단검을 던집니다 — 뒤의 적 ' + this.pierce(l) + '명까지 꿰뚫습니다(' + pc(this.pierceK) + '). 피해 ' + pc(this.dmg(l)) + ', 던지는 간격 ' + pc(this.sec(l)); } },
     double: { awk: { pas: 'haste', name: '연속 드로잉', text: '한 번 더 타격합니다' }, name: '더블 드로잉', tree: 'throw', icon: 5, slot: 1,
       /* 359번(2026-11-23 사용자 "대도의 더블 쓰로잉의 네이밍을 더블 드로잉으로, 레벨업 될수록 한 번에 던지는 갯수가 2배수로 증가, 크리티컬·더블 크리티컬 확률이 비약적으로 상승 — 몬스터가 쌓이는 걸 방지. 주변의 적에게도 튕겨 가까운 적에게도 데미지 100%"):
@@ -2629,7 +2629,7 @@
   P._afx = function (x, y, arm, sc, al) { var n = this.effects.length; if (n > 110) return; this._fx(x, y, arm); if (this.effects.length > n) { var e = this.effects[n]; if (sc) e.sc = sc; if (al) e.al = al; } };   /* 원작 이펙트 한 번 (sc = 크기, al = 짙기) */
   var AS = function (k, o) { o.ch = 'archer'; SK[k] = o; };
   /* 궁수 (공통) */
-  AS('bow', { name: '화살 쏘기', tree: 'bow', icon: 4, slot: 1, dmg: L5([1, 1.2, 1.4, 1.65, 1.9]), sec: L5([1, 0.93, 0.86, 0.8, 0.72]),   /* 682번(2026-12-05 사용자 "궁수의 기본 스킬 화살 쏘기 간격 다른 직업들처럼 쏘는 간격 동일하게 출발"): 491번의 15% 단축을 되돌려 단도 던지기·창 찌르기와 같은 1 → 0.72 */   /* 491번(2026-12-03 사용자 "기본 공격 공속을 더 빠르게"): 간격 15% 줄임(1~0.72 → 0.85~0.61) — 궁수·마법궁수 */
+  AS('bow', { name: '화살 쏘기', tree: 'bow', icon: 4, slot: 1, dmg: L5([1, 1.2, 1.4, 1.65, 1.9]), sec: L5([1, 0.9, 0.8, 0.7, 0.6]) /* 713번: 간격 감소 폭 확대(5레벨 0.72 → 0.6) */,   /* 682번(2026-12-05 사용자 "궁수의 기본 스킬 화살 쏘기 간격 다른 직업들처럼 쏘는 간격 동일하게 출발"): 491번의 15% 단축을 되돌려 단도 던지기·창 찌르기와 같은 1 → 0.72 */   /* 491번(2026-12-03 사용자 "기본 공격 공속을 더 빠르게"): 간격 15% 줄임(1~0.72 → 0.85~0.61) — 궁수·마법궁수 */
     desc: function (l) { return '가장 가까운 적에게 화살을 쏩니다. 피해 ' + pc(this.dmg(l)) + ', 쏘는 간격 ' + pc(this.sec(l)); } });
   AS('spread', { awk: { name: '관통 화살', text: '화살이 11발이 되고, 적 하나를 꿰뚫고 한 번 더 맞습니다' }, name: '스프레드 애로우', tree: 'bow', icon: 3, slot: 1,
     art: function (ctx, x, y, w, h) {   /* 518번(2026-12-03 사용자 "스프레드 애로우가 사실상 멀티플 애로우인데 스킬 아이콘이 잘 안 맞아 — 부채꼴로 퍼져 나가는 그림으로"): 화살 쏘기 아이콘(4번, 오른쪽 위를 보는 화살)의 꼬리를 칸 아래 가운데 한 점에 모으고 다섯 발을 부채꼴(±56°)로 돌려 그린다 — 단도 흩뿌리기 그림과 같은 구도 */
