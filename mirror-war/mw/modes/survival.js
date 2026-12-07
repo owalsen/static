@@ -905,16 +905,14 @@
     var who = (nick || '이름없는') + ' ' + INVITE.who[k];
     return { url: base + k + '.html' + (nick ? '?by=' + encodeURIComponent(nick) : ''), title: '거울전쟁 서바이벌', text: who + INVITE.josa[k] + ' 당신을 초대했습니다 — ' + (this.over === 'win' ? '10분 완주' : mmss(Math.floor(this.t)) + ' 생존') + ', 처치 ' + this.kills };
   };
-  /* 공유하고 부활 (485번, 2026-12-03 사용자 "죽으면 1번만 더 부활 가능하게, 단 공유하고 부활하기로" · "죽었던 해당 단계의 첫 번째에서 부활"): 한 판에 한 번. 쓰러진 웨이브(최후의 3분은 그 단계, 보스전은 보스전)의 처음으로 시계를 되돌리고 적을 지운다.
+  /* 공유하고 부활 (485번, 2026-12-03 사용자 "죽으면 1번만 더 부활 가능하게, 단 공유하고 부활하기로" · "죽었던 해당 단계의 첫 번째에서 부활"): 한 판에 한 번. (702번에서 바뀜 — 지금은 쓰러진 그 자리·그 시각 그대로 체력만 채우고 이어 간다.) 옛 방식: 쓰러진 웨이브의 처음으로 시계를 되돌리고 적을 지웠다.
      레벨·스킬·처치 수는 그대로, 체력 가득, 2초 무적. 실제로 보냈는지는 브라우저가 알려 주지 않는다 — 공유 시트를 끝까지 갔거나 링크가 복사되면 부활. 기록에는 '부활' 꼬리표(cards)가 붙는다 */
   P._canRevive = function () { return this.over === 'dead' && !this.revived; };
   P._revive = function () {
-    if (!this._canRevive()) return; var D = this.D, T = D.time, h = this.hero, RG = CFG.RAGE, st = this._rageSt(), boss = !!this.bossF;
-    this.revived = true; this.over = null; this.overT = 0; this.overBtns = null; h.hp = h.maxHp; h.state = 'idle'; h.at = 0; h.deadT = 0; h.fade = 0; this.invUntil = T + 2; this.atkCd = 0.4; this.stick = null; this.keys = {};
-    this.foes = []; this.shots = this.shots.filter(function (s) { return !s.foe; }); this.marks = []; this.barr = null; this.storm = null; this.rushWarn = null; this.siegeWarn = null; this.decoys = [];
-    if (boss) { this.bossF = null; this._bossEnter(); return; }
-    this.t = st >= 0 ? RG.at + st * RG.stageSec : (this._shown() - 1) * (CFG.WAVE.list.length * CFG.WAVE.sec / CFG.SHOWN); this.waveOn = false; this.shownWave = 0;
-    if (st >= 0) this.banner = { s: '부활 — ' + RG.names[st], t0: T, col: '#9fe08a' };
+    if (!this._canRevive()) return; var D = this.D, T = D.time, h = this.hero;
+    /* 702번(2026-12-07 사용자 "죽은 바로 그 상태와 흐름 그대로 부활하는 걸로 완화"): 시계를 되돌리거나 적을 지우지 않는다 — 쓰러진 자리에서 체력만 가득 채워 그대로 이어 간다. 바로 다시 맞지 않게 3초 무적 */
+    this.revived = true; this.over = null; this.overT = 0; this.overBtns = null; h.hp = h.maxHp; h.state = 'idle'; h.at = 0; h.deadT = 0; h.fade = 0; this.invUntil = Math.max(this.invUntil, T + 3); this.atkCd = 0.4; this.stick = null; this.keys = {};
+    this._text(h.x, h.y - h.headY - 12, '부활!', '#9fe08a');
   };
   P._share = function (after) {   /* after = 공유가 끝난 뒤 할 일(부활, 485번) — 공유 시트를 취소하면 부르지 않는다 */
     var self = this, D = this.D, S = this._shareInfo(), say = function (s) { self.shareMsg = { s: s, t0: D.time }; }, nav = root.navigator || {};
@@ -2303,6 +2301,7 @@
     else if (inBox(A.stop, x, y)) { this.bossAsk = null; if (D._raceSnd) D._raceSnd('click'); this.over = 'win'; this.overT = 0; this.stick = null; }
   };
   P._bossEnter = function () {
+    this.hero.hp = this.hero.maxHp;   /* 703번(2026-12-07 사용자 "최후의 3분 → 보스방으로 넘어갈 때 체력을 full 로") */
     var D = this.D, T = D.time, h = this.hero, Z = CFG.ZOOM, C = CFG.BOSSF, hy = D.H * CFG.HERO_Y, padOn = C.dpad.on === 1 || (C.dpad.on < 0 && (('ontouchstart' in root) || (root.navigator && root.navigator.maxTouchPoints > 0))); try { this.padFold = root.localStorage.getItem('mwPadFold') === '1'; } catch (eF) { this.padFold = false; } this.padH = padOn ? (this.padFold ? C.dpad.fold : C.dpad.h) : 0; this._layout(); this.padH = 0; if (!D.assets.img[BOSS_BG_KEY]) D.assets.load(BOSS_BG_KEY, BOSS_BG); bossType(D, 0); bossType(D, 1); bossType(D, 2); this._need([92, 93, BOSS_ID, 49, 50, 68, 69, 70, 67]);
     [5, 26, 27, 32, 33, 35, 84].forEach(function (a) { var d = D.data.fx.arms[a]; (d && d.sheets || []).forEach(function (n) { D._loadFxSheet(n); }); });
     var B = this.bossF = { st: 'intro', t0: T, in0: T, c: { x: h.x, y: h.y }, l: h.x + (C.pad.l - D.W / 2) / Z, r: h.x + (D.W / 2 - C.pad.r) / Z, top: h.y + (C.pad.top - hy) / Z, bot: h.y + (this.hudBot - C.pad.bot - hy) / Z,
