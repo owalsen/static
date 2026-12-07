@@ -1997,7 +1997,7 @@
     if (due('shadow') && !this._nearest(1, 260, null).length) tm.shadow = 0.5;   // 둘레에 누를 적이 없으면 미룬다 (숨으면 적을 눌러야 풀린다)
     else if (tm.shadow <= 0 && this.sk.shadow && !this._casting()) { l = this.sk.shadow; tm.shadow = CD('shadow', l); this.hideK = (this.hideK || 0) + 1; this.hideX = h.x; this.hideY = h.y; this.stealthUntil = T + SK.shadow.dur(l) * LS; this.hide = { t0: T }; this._text(h.x, h.y - h.headY - 22, this._name('shadow'), '#c9a8ff'); D._play(5011, 0.5); }
     // 치명타 확률: 기본 + 그림자 숨기(숨은 동안) + 더블 드로잉(대도의 길)
-    this.crit = Math.min(GROW.critMax, CFG.CRIT.p + (this.char === 'archer' ? AR.crit : 0) + this._mv('crit') +(T < this.stealthUntil ? SK.shadow.crit(this.sk.shadow || 1) : 0) + (this.sk.double && this._evo('double') ? SK.double.evo.crit(this.sk.double) : 0) + (this.cls === 'shadow' && this.sk.haste ? SK.haste.evo.crit(this.sk.haste) : 0)); /* 679번(2026-12-05 사용자 "무사 스킬 검의 숙련에 치명타 확률을 붙이고 기본 수직 베기에서는 빼 줘"): 수직 베기의 치명타 +0~16%(316번) → 검의 숙련 +4~20% */ this.crit2 = CFG.CRIT.p2 + (this.char === 'archer' ? AR.crit2 : 0) + (this.sk.double && this._evo('double') ? SK.double.evo.crit2(this.sk.double) : 0);
+    this.crit = Math.min(GROW.critMax, CFG.CRIT.p + (this.char === 'archer' ? AR.crit : 0) + this._mv('crit') + (this.sk.bmast && this.cls !== 'lancer' ? SK.bmast.crit(this.sk.bmast) : 0) +(T < this.stealthUntil ? SK.shadow.crit(this.sk.shadow || 1) : 0) + (this.sk.double && this._evo('double') ? SK.double.evo.crit(this.sk.double) : 0) + (this.cls === 'shadow' && this.sk.haste ? SK.haste.evo.crit(this.sk.haste) : 0)); /* 679번(2026-12-05 사용자 "무사 스킬 검의 숙련에 치명타 확률을 붙이고 기본 수직 베기에서는 빼 줘"): 수직 베기의 치명타 +0~16%(316번) → 검의 숙련 +4~20% */ this.crit2 = CFG.CRIT.p2 + (this.char === 'archer' ? AR.crit2 : 0) + (this.sk.bmast && this.cls !== 'lancer' ? SK.bmast.crit2(this.sk.bmast) : 0) + (this.sk.double && this._evo('double') ? SK.double.evo.crit2(this.sk.double) : 0);
     // 경험치 보석: 범위 안이면 끌려온다
     var pr = GROW.pickup * ((l = this._lvOf('pick')) ? SK.pick.v(l) : 1);
     this.gems = this.gems.filter(function (g) { var dx = h.x - g.x, dy = h.y - 12 - g.y, d = Math.hypot(dx, dy) || 1; if (g.pull || d <= pr) { g.pull = true; var st = GROW.gemSpeed * dt; if (d <= st + 8) { self._gain(g.v); return false; } g.x += dx / d * st; g.y += dy / d * st; } return true; });
@@ -2660,8 +2660,13 @@
     desc: function (l) { return '적의 공격을 ' + pc(this.v(l)) + ' 확률로 피하고, 피하면 적 반대쪽으로 물러납니다'; } });   /* 493번(2026-12-03 사용자 "육감은 도둑과 겹치니 비슷한 느낌의 다른 스킬로" → 설계안 가): 확률은 육감과 같고, 피하면 가장 가까운 적 반대쪽으로 step 만큼(0.12초에 걸쳐) 물러난다. 궁수·마법궁수만 — 마법창병은 전직 때 사라진다(사이드 스텝이 있다) */
   /* 537번(2026-12-03 사용자 "궁수의 기존 비열한 전략의 이름과 스킬 아이콘을 보우 스트라이킹으로 전부 교체하고 활의 숙련도를 높인다는 설명도 덧붙여. 그리고 기존 보우 스트라이킹의 스킬은 명상으로 바꿔 주고 효과는 쿨감으로 동일하게"):
      궁수 계열에는 공용 패시브 비열한 전략(power) 대신 같은 수치의 보우 스트라이킹(bmast, 아이콘 73)이 나온다. 전의 보우 스트라이킹(bowstr, 기본 공격 간격 −)은 이름만 명상으로 — 효과·수치 그대로, 아이콘은 73 을 넘겨줬으므로 19번(기운을 두른 사람) */
-  AS('bmast', { name: '보우 스트라이킹', tree: 'pas', icon: 73, v: L5([0.08, 0.16, 0.24, 0.32, 0.4]), spd: L5([0.06, 0.12, 0.18, 0.24, 0.3]),   /* 542번(2026-12-03 사용자 "보우 스트라이킹에 효과 더해서 쿨감까지 그냥 넣어"): 뺀 명상(541번)의 기본 공격 간격 감소를 같은 수치로 합침 — 활을 쏘는 동안만(마법창병은 피해만, 475번에서 활 패시브는 창에 안 붙이기로 했다) */
-    desc: function (l) { return '활의 숙련도를 높여 모든 피해 +' + pc(this.v(l)) + ', 활 기본 공격 간격 −' + pc(this.spd(l)); } });
+  AS('bmast', { name: '보우 스트라이킹', tree: 'pas', icon: 73, art: function (ctx, x, y, w, h) {   /* 710번(사용자 "스킬그림을 활모양으로"): 원작 아이콘에 활이 없어 활·시위·화살을 직접 그린다(캐릭터가 아니라 물건) */
+      var cx = x + w * 0.46, cy = y + h * 0.5, r = h * 0.4; ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip(); ctx.lineCap = 'round';
+      ctx.strokeStyle = '#2a1a05'; ctx.lineWidth = Math.max(3, w * 0.13); ctx.beginPath(); ctx.arc(cx - r * 0.45, cy, r, -1.15, 1.15); ctx.stroke(); ctx.lineWidth = 1.6; var sx = cx - r * 0.45 + Math.cos(1.15) * r, sy0 = cy - Math.sin(1.15) * r; ctx.beginPath(); ctx.moveTo(sx, sy0); ctx.lineTo(sx, cy + Math.sin(1.15) * r); ctx.stroke();
+      ctx.strokeStyle = '#f2c14e'; ctx.lineWidth = Math.max(2, w * 0.08); ctx.beginPath(); ctx.arc(cx - r * 0.45, cy, r, -1.15, 1.15); ctx.stroke();
+      ctx.strokeStyle = '#fff6d6'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(sx, sy0); ctx.lineTo(sx, cy + Math.sin(1.15) * r); ctx.stroke();
+      ctx.strokeStyle = '#dfe6ee'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(sx, cy); ctx.lineTo(x + w * 0.92, cy); ctx.stroke(); ctx.fillStyle = '#dfe6ee'; ctx.beginPath(); ctx.moveTo(x + w * 0.97, cy); ctx.lineTo(x + w * 0.84, cy - h * 0.09); ctx.lineTo(x + w * 0.84, cy + h * 0.09); ctx.closePath(); ctx.fill(); ctx.restore(); }, v: L5([0.08, 0.16, 0.24, 0.32, 0.4]), crit: L5([0.03, 0.06, 0.09, 0.12, 0.15]), crit2: L5([0.03, 0.06, 0.09, 0.12, 0.15]),   /* 709번(사용자 "보우스트라이킹 개편: 공격 간격 없애고 크리티컬/더블 확률과 데미지 상승"): 기본 공격 간격 감소(spd)를 뺌 → 치명타·더블 크리티컬 확률 + (피해 +v 는 그대로) */   /* 542번(2026-12-03 사용자 "보우 스트라이킹에 효과 더해서 쿨감까지 그냥 넣어"): 뺀 명상(541번)의 기본 공격 간격 감소를 같은 수치로 합침 — 활을 쏘는 동안만(마법창병은 피해만, 475번에서 활 패시브는 창에 안 붙이기로 했다) */
+    desc: function (l) { return '활의 숙련도를 높여 모든 피해 +' + pc(this.v(l)) + ', 치명타 +' + pc(this.crit(l)) + ', 더블 크리티컬 +' + pc(this.crit2(l)); } });
   /* 543번(2026-12-03 사용자 "그리고 명상 스킬 제거해"): 명상(bowstr, 전의 보우 스트라이킹 — 기본 공격 간격 −6~30%)을 정의째 지웠다. 효과는 보우 스트라이킹(bmast.spd)에 합쳤다(542번). 옛 기록 카드는 이름으로 찾다가 없으면 글자만 그리므로(defense-rank.js) 문제없다 */
   AS('focus', { name: '집중', tree: 'pas', icon: 9, v: L5([0.05, 0.1, 0.15, 0.2, 0.25]), ev: L5([0.02, 0.04, 0.06, 0.08, 0.1]) /* 619번(사용자 "집중 스킬에 회피율도 넣게 하자, 마스터했을 때 10%") */, desc: function (l) { return '스킬 대기 시간 −' + pc(this.v(l)) + ', 회피 ' + pc(this.ev(l)); } });
   /* 495번(2026-12-03 사용자 "액티브 쿨타임을 더 짧게"): 궁수 계열 액티브(칸을 차지하는 스킬) 전부의 대기 시간 × 0.8 */
@@ -2829,7 +2834,7 @@
   /* 기본 공격 (update 가 부른다): 궁수·마법궁수 = 화살 쏘기 / 마법창병 = 찌르기(단일)와 휘두르기(범위)가 각자의 박자로 */
   P._arcAtk = function () {
     var D = this.D, T = D.time, h = this.hero, A = this.A; if (!A || this.over || T < A.lock || h.state === 'dead') return;
-    var spd = (this.sk.bmast && this.cls !== 'lancer' ? 1 - SK.bmast.spd(this.sk.bmast) : 1) * (1 - this._pv('haste')) / (T < A.fangUntil ? 1.3 : 1) / (T < this.buff.magic ? 1.15 : 1), lvk = Math.max(CFG.ATK.min, CFG.ATK.sec - CFG.ATK.lv * (this.lv - 1));
+    var spd = (1 - this._pv('haste')) / (T < A.fangUntil ? 1.3 : 1) / (T < this.buff.magic ? 1.15 : 1), lvk = Math.max(CFG.ATK.min, CFG.ATK.sec - CFG.ATK.lv * (this.lv - 1));
     if (this.cls === 'lancer') {
       var n1 = this._nearest(1, AR.thrustR, null)[0];
       if (this.atkCd <= 0 && n1) { var tl = this.sk.thrust || 1; this.atkCd = lvk * SK.thrust.sec(tl) * spd * (T < A.mwUntil && this._awk('dweapon') ? SK.mweapon.fast : 1); this._lanPose(n1.x - h.x, n1.y - h.y, false); this._aHit(n1, SK.thrust.dmg(tl), 1.4);
