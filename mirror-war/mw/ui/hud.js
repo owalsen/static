@@ -192,9 +192,16 @@
     this.el.loop = list.length < 2;                          // 한 곡뿐이면 되풀이, 여러 곡이면 'ended'에서 다음 곡
     var src = this.base + list[this.track % list.length];
     if (this.el.getAttribute('data-src') !== src) { this.el.src = src; this.el.setAttribute('data-src', src); }
+    this._wire();
     var p = this.el.play(); if (p && p.then) p.then(function () { self.blocked = false; }, function () { self.blocked = true; });   // blocked = 브라우저가 자동 재생을 막음 (사용자가 아직 누르지 않음) → resume()
   };
-  Bgm.prototype.resume = function () { if (!this.on || !this.el) return; if (this.el.error) this.el.removeAttribute('data-src'); if (this.el.paused || this.el.error) this._play(); };   /* 674번: 휴대폰이 메모리가 모자라 곡을 놓쳐 오류 상태가 되면 같은 주소로 다시 받아 튼다 (전에는 그대로 멈춰 있었다) */   // 첫 누르기에서 다시 시도
-  Bgm.prototype.setMuted = function (v) { this.muted = !!v; if (this.el) this.el.muted = this.muted; };   /* 음악만 끄기: 곡은 소리 없이 계속 돈다 — 켜고 끄는 흐름(on·toggle·resume)은 건드리지 않는다. iOS 는 volume 을 무시하지만 muted 는 듣는다 */
+  /* 1.2.92: 아이폰은 audio.volume 을 무시해 배경음이 효과음보다 훨씬 컸다 — 효과음과 같은 오디오 컨텍스트에 gain 으로 물려 크기를 정한다(this.vol). 같은 출처의 곡만(다른 출처는 조용해짐) */
+  Bgm.prototype._wire = function () {
+    var c = this.sfx && this.sfx.ctx; if (this.gain || this.wired === false || !c || !this.el) return;
+    try { var src = this.el.src && new URL(this.el.src, root.location.href); if (src && src.origin !== root.location.origin) { this.wired = false; return; }
+      var s = c.createMediaElementSource(this.el); this.gain = c.createGain(); this.el.volume = 1; this.gain.gain.value = this.muted ? 0 : (this.vol != null ? this.vol : 0.5); s.connect(this.gain); this.gain.connect(c.destination); } catch (e) { this.wired = false; }
+  };
+  Bgm.prototype.resume = function () { if (!this.on || !this.el) return; this._wire(); if (this.el.error) this.el.removeAttribute('data-src'); if (this.el.paused || this.el.error) this._play(); };   /* 674번: 휴대폰이 메모리가 모자라 곡을 놓쳐 오류 상태가 되면 같은 주소로 다시 받아 튼다 (전에는 그대로 멈춰 있었다) */   // 첫 누르기에서 다시 시도
+  Bgm.prototype.setMuted = function (v) { this.muted = !!v; if (this.el) this.el.muted = this.muted; if (this.gain) this.gain.gain.value = this.muted ? 0 : (this.vol != null ? this.vol : 0.5); };   /* 음악만 끄기: 곡은 소리 없이 계속 돈다 — 켜고 끄는 흐름(on·toggle·resume)은 건드리지 않는다. iOS 는 volume 을 무시하지만 muted 는 듣는다 */
   MWE.Bgm = Bgm;
 })(window);
