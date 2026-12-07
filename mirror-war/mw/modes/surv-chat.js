@@ -148,7 +148,7 @@
     };
     var render = function (keep) {
       var atB = nearBottom(), oldH = list.scrollHeight, oldT = list.scrollTop;
-      var items = Object.keys(msgs).map(function (k) { return { at: msgs[k].at, id: msgs[k].id, m: msgs[k] }; }).concat(recs.filter(function (r) { return !firstId || !more || r.at >= (msgs[firstId] ? msgs[firstId].at : 0); }).map(function (r) { return { at: r.at, id: 0, r: r }; }));
+      var items = Object.keys(msgs).filter(function (k) { return msgs[k].dev !== 2; }).map(function (k) { return { at: msgs[k].at, id: msgs[k].id, m: msgs[k] }; })   /* 701번: 패치노트(dev 2)는 패치노트 탭에만 — 대화 피드에는 안 보인다 */.concat(recs.filter(function (r) { return !firstId || !more || r.at >= (msgs[firstId] ? msgs[firstId].at : 0); }).map(function (r) { return { at: r.at, id: 0, r: r }; }));
       items.sort(function (a, b) { return a.at - b.at || (a.id - b.id); });
       list.textContent = '';
       if (more && firstId) { var mb = el('button', 'align-self:center;font:11px MWFont,sans-serif;background:none;border:1px solid #4a3a26;color:#c9b48a;padding:2px 10px;cursor:pointer;', '이전 대화 더 보기'); mb.onclick = older; list.appendChild(mb); }
