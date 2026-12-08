@@ -40,7 +40,7 @@
   /* 로그인 성공 — 이 기기를 계정으로 */
   function setAcct(d, code) { lsSet(DID, d.did || did()); lsSet(NICK, d.nick); lsSet(K.token, d.token); if (code) lsSet(K.code, code); lsSet(K.mode, 'acct'); }
   /* 로그아웃 / 풀림 — 계정 did 는 기기를 떠나고 새 게스트 did 를 만든다 (이름은 남겨 둔다) */
-  function leave(mode) { lsSet(K.token, ''); lsSet(K.code, ''); lsSet(DID, newDid()); lsSet(K.mode, mode || 'guest'); }
+  function leave(mode) { lsSet(K.token, ''); lsSet(K.code, ''); lsSet(DID, newDid()); lsSet(NICK, A.rollNick());   /* 로그아웃한 기기에 계정 닉이 남지 않게 — 새 게스트 별명 (README 744) */ lsSet(K.mode, mode || 'guest'); }
 
   /* 토큰이 없거나 곧 만료면 저장해 둔 코드로 조용히 다시 로그인한다. 코드가 무효(다른 기기에서 새로 받음)면 처음 상태로 */
   A.ensure = function () {
