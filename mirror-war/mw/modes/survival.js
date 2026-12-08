@@ -2818,7 +2818,7 @@
     desc: function (l) { return '기본 공격 — 가장 가까운 적 하나를 긴 창으로 찌릅니다. 피해 ' + pc(this.dmg(l)) + ', 찌르는 간격 ' + pc(this.sec(l)); } });
   AS('sweep', { awk: { name: '연속 베기', text: '휘두른 뒤 한 번 더 휘두릅니다' }, again: 0.35 /* 618번(사용자 "각성은 한 번 더 휘두르기"): 0.35초 뒤 같은 반경·피해로 한 번 더 */, only: 'lancer', name: '창 휘두르기', tree: 'lance', icon: 54, slot: 1, r: L5([100, 112, 125, 137, 150]) /* 618번(사용자 "창 휘두르기 반경 점점 넓혀줘, 시작 100에서 150까지"): 90 고정 → 레벨마다 */, cd: L5([5.2, 4.8, 4.4, 4, 3.6]), dmg: L5([2.1, 2.4, 2.7, 3.15, 3.6]),   /* 605번(사용자 "휘두르기 데미지 1.5배 상향"): 140~240% → 210~360% */   /* 468번(2026-12-03 사용자 "창 돌리기를 기본 공격에서 액티브 스킬로 — 너무 자주 씀"): 전직 때 저절로 주지 않고 카드로 배운다. 간격 1.9~1.3초 → 6.5~4.5초, 대신 피해 90~150% → 140~240% */
     desc: function (l) { return '창을 크게 돌려 둘레(반경 ' + this.r(l) + ')의 적 모두를 벱니다. 피해 ' + pc(this.dmg(l)) + ', 대기 ' + this.cd(l) + '초'; } });
-  AS('stinger', { awk: { name: '래피드 팽', text: '끝난 뒤 4초 동안 기본 공격이 빨라집니다' }, only: 'lancer', name: '래피드 스팅거', tree: 'lance', icon: 21, slot: 1,
+  AS('stinger', { awk: { name: '약점 노출', text: '찔린 적이 4초 동안 모든 공격에 받는 피해 +20%' }, vuln: 0.2, vulnT: 4,   /* 752번(2026-12-08 사용자 "래피드 스팅거 각성을 다른 방향으로" → 후보 중 "1번 약점 노출"): 래피드 팽(끝난 뒤 4초 기본 공격 빠르게)을 뺐다 */ only: 'lancer', name: '래피드 스팅거', tree: 'lance', icon: 21, slot: 1,
     art: function (ctx, x, y, w, h) {   /* 창 찌르기 아이콘(63번, 오른쪽 위를 보는 창) 셋을 나란히 — 뒤의 둘은 흐리게 처져 있고 꼬리에 빠른 선 */
       var o = [-0.25, 0.25, 0], d = [-0.13, -0.04, 0.07], al = [0.5, 0.72, 1], q = 0.7071, i, cx, cy; ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip(); ctx.lineCap = 'round';
       for (i = 0; i < 3; i++) { cx = x + w / 2 + (o[i] + d[i]) * q * w; cy = y + h / 2 + (o[i] - d[i]) * q * h; ctx.globalAlpha = al[i] * 0.75; ctx.strokeStyle = '#f6ee4a'; ctx.lineWidth = Math.max(1, w * 0.035); ctx.beginPath(); ctx.moveTo(cx - 0.3 * w * q, cy + 0.3 * h * q); ctx.lineTo(cx - 0.47 * w * q, cy + 0.47 * h * q); ctx.stroke(); ctx.globalAlpha = 1; spearIc(ctx, cx, cy, w * 0.86, -0.7854, al[i]); }
@@ -2893,7 +2893,7 @@
   P._arcStart = function () {
     var self = this, D = this.D, S = root.location.search; arc0Type(D); arcType(D); lanType(D); this._need([ARC0_ID, ARC_ID, LAN_ID]); Object.keys(AFX).forEach(function (k) { var d = D.data.fx.arms[AFX[k]]; (d && d.sheets || []).forEach(function (n) { D._loadFxSheet(n); }); });
     this.sk = { bow: 1, blink: 1 }; this.order = ['bow']; this.cls = null;
-    this.A = { shots: [], fires: [], fx: [], bolts: [], post: null, lock: 0, pose: null, sweepAt: 0, fangUntil: 0, mwUntil: 0, ivUntil: 0, ivNext: 0, autoAt: 0, bowT: -9, promoted: null, sndT: -9 };
+    this.A = { shots: [], fires: [], fx: [], bolts: [], post: null, lock: 0, pose: null, sweepAt: 0, mwUntil: 0, ivUntil: 0, ivNext: 0, autoAt: 0, bowT: -9, promoted: null, sndT: -9 };
     if (this._has(ARC0_ID)) this._arcSkin();
     if (D.rsMin !== 2) { D.rsMin = 2; D._resize(); }   /* 463번: 2배 그림이 보이도록 캔버스를 2배로(화면이 그만큼 촘촘할 때만) */
     var pre = /[?&]sk=([a-z,]+)/.exec(S), pc0 = /[?&]cls=([a-z]+)/.exec(S);   /* 시험용: ?hero=archer&cls=lancer&sk=lunge,radial&sklv=5 */
@@ -2945,7 +2945,7 @@
   /* 기본 공격 (update 가 부른다): 궁수·마법궁수 = 화살 쏘기 / 마법창병 = 찌르기(단일)와 휘두르기(범위)가 각자의 박자로 */
   P._arcAtk = function () {
     var D = this.D, T = D.time, h = this.hero, A = this.A; if (!A || this.over || T < A.lock || h.state === 'dead') return;
-    var spd = (1 - this._pv('haste')) / (T < A.fangUntil ? 1.3 : 1) / (T < this.buff.magic ? 1.15 : 1), lvk = Math.max(CFG.ATK.min, CFG.ATK.sec - CFG.ATK.lv * (this.lv - 1));
+    var spd = (1 - this._pv('haste')) / (T < this.buff.magic ? 1.15 : 1), lvk = Math.max(CFG.ATK.min, CFG.ATK.sec - CFG.ATK.lv * (this.lv - 1));
     if (this.cls === 'lancer') {
       var n1 = this._nearest(1, AR.thrustR, null)[0];
       if (this.atkCd <= 0 && n1) { var tl = this.sk.thrust || 1; this.atkCd = lvk * SK.thrust.sec(tl) * spd * (T < A.mwUntil && this._awk('dweapon') ? SK.mweapon.fast : 1); this._lanPose(n1.x - h.x, n1.y - h.y, false); this._aHit(n1, SK.thrust.dmg(tl), 1.4);
@@ -2999,8 +2999,8 @@
     if (due('stinger')) { l = this.sk.stinger; var sg = this._nearest(8, AR.thrustR + 10, null), st2 = sg.filter(function (u) { return u.boss; })[0] || sg[0];
       if (st2) { cast('stinger'); var cnt2 = SK.stinger.n(l), sd = SK.stinger.dmg(l), fang = this._awk('stinger'); if (!st2.boss) st2.stunUntil = Math.max(st2.stunUntil || 0, T + cnt2 * 0.09 + 0.1);
         for (k = 0; k < cnt2; k++) (function (k) { self.queue.push({ at: T + k * 0.09, fn: function () { var hh = self.hero; if (self.over || hh.state === 'dead') return; var u = st2.state !== 'dead' ? st2 : self._nearest(1, AR.thrustR + 10, null)[0];
-          if (u) { self._lanPose(u.x - hh.x, u.y - hh.y, false); hh.at = 3; self._aHit(u, sd, 1.2); self.A.fx.push({ k: 'stab', x: hh.x, y: hh.y - hh.headY * (0.35 + (k % 3) * 0.15), a: Math.atan2(u.y - hh.y, u.x - hh.x) + ((k % 3) - 1) * 0.12, len: Math.hypot(u.x - hh.x, u.y - hh.y) + 16, t0: self.D.time, life: 0.14 }); }
-          if (k === cnt2 - 1 && fang) { self.A.fangUntil = self.D.time + 4; self._text(hh.x, hh.y - hh.headY - 20, '래피드 팽', '#9fd8ff'); } } }); })(k); D._play(h.act.snd, 0.4); } else tm.stinger = 0.3; }
+          if (u) { self._lanPose(u.x - hh.x, u.y - hh.y, false); hh.at = 3; if (fang) { u.vulnUntil = Math.max(u.vulnUntil || 0, self.D.time + SK.stinger.vulnT); u.vuln = Math.max(u.vuln || 0, SK.stinger.vuln); } self._aHit(u, sd, 1.2); self.A.fx.push({ k: 'stab', x: hh.x, y: hh.y - hh.headY * (0.35 + (k % 3) * 0.15), a: Math.atan2(u.y - hh.y, u.x - hh.x) + ((k % 3) - 1) * 0.12, len: Math.hypot(u.x - hh.x, u.y - hh.y) + 16, t0: self.D.time, life: 0.14 }); }
+          if (k === 0 && fang && u) self._text(u.x, u.y - (u.headY || 30) - 14, '약점 노출', '#ffb0a0'); } }); })(k); D._play(h.act.snd, 0.4); } else tm.stinger = 0.3; }
     if (due('desert')) { l = this.sk.desert; if (this._nearest(1, 100, null).length) { cast('desert'); this._lanSpin(108, SK.desert.dmg(l), 58, 0, '255,215,150'); } else tm.desert = 0.3; }
     if (due('fbarrier')) { l = this.sk.fbarrier; if (this._nearest(1, 220, null).length) { cast('fbarrier'); this.fbUntil = T + SK.fbarrier.dur(l); this._text(h.x, h.y - h.headY - 8, '파운틴 배리어', '#9fd4ff'); D._play(5012, 0.35); } else tm.fbarrier = 0.3; }   /* 612번: 적이 가까이(220) 있으면 펼친다 */
     if (due('lunge')) { l = this.sk.lunge; var LG = SK.lunge, lb = -1, lc = 0, la, lcand = this._nearest(40, LG.range, null); for (k = 0; k < lcand.length; k++) { var lang = Math.atan2(lcand[k].y - h.y, lcand[k].x - h.x), lvx = Math.cos(lang), lvy = Math.sin(lang), lnn = 0; for (var li2 = 0; li2 < F.length; li2++) { var lu2 = F[li2]; if (lu2.state === 'dead' || lu2.rush) continue; var ldx = lu2.x - h.x, ldy = lu2.y - h.y, lal = ldx * lvx + ldy * lvy; if (lal < 0 || lal > LG.range || Math.abs(ldx * lvy - ldy * lvx) > LG.r + 8) continue; lnn += lu2.boss || lu2.bf ? 3 : 1; } if (lnn > lc) { lc = lnn; lb = k; la = lang; } }   /* 613번: 빅 스패로우와 같은 겨눔 — 적이 가장 많이 꿰이는 쪽 */
