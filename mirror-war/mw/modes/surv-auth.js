@@ -64,15 +64,15 @@
 
   /* S = 서바이벌 게임, done = 닫힌 뒤 부르는 함수 */
   function open(S, screen, done, arg) {
-    var D = S.D, PL = plate(D, 14), PB = plate(D, 7), PH = plate(D, 9, true), ov, box, closed = false, busy = false, keyH = null;
-    var close = function () { if (closed) return; closed = true; if (keyH) doc.removeEventListener('keydown', keyH, true); if (ov.parentNode) ov.parentNode.removeChild(ov); if (done) done(); };
+    var D = S.D, PL = plate(D, 14), PB = plate(D, 7), PH = plate(D, 9, true), ov, box, closed = false, busy = false, keyH = null, pasteH = null;
+    var close = function () { if (closed) return; closed = true; if (keyH) doc.removeEventListener('keydown', keyH, true); if (pasteH) doc.removeEventListener('paste', pasteH, true); if (ov.parentNode) ov.parentNode.removeChild(ov); if (done) done(); };
     ov = el('div', 'position:fixed;inset:0;z-index:99990;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.6);' + F);
     STOP.forEach(function (t) { ov.addEventListener(t, function (e) { e.stopPropagation(); }); });
     var st = el('style'); st.textContent = '.mwau-sc::-webkit-scrollbar{width:6px}.mwau-sc::-webkit-scrollbar-track{background:rgba(0,0,0,.35);border-radius:3px}.mwau-sc::-webkit-scrollbar-thumb{background:#c9954a;border-radius:3px}'; ov.appendChild(st);
     box = el('div', 'box-sizing:border-box;width:min(340px,94vw);max-height:92vh;display:flex;flex-direction:column;gap:10px;padding:2px;color:#dfe6f5;font-size:13px;' + PL);
     ov.appendChild(box); doc.body.appendChild(ov);
 
-    var clear = function () { box.textContent = ''; if (keyH) { doc.removeEventListener('keydown', keyH, true); keyH = null; } busy = false; };
+    var clear = function () { box.textContent = ''; if (keyH) { doc.removeEventListener('keydown', keyH, true); keyH = null; } if (pasteH) { doc.removeEventListener('paste', pasteH, true); pasteH = null; } busy = false; };
     var btn = function (txt, fn, o) { o = o || {}; var b = el('div', (o.hot ? PH : PB) + 'box-sizing:border-box;text-align:center;color:' + (o.col || (o.hot ? '#ffe9b0' : '#ffd36e')) + ';font-size:' + (o.fs || 15) + 'px;cursor:pointer;user-select:none;-webkit-user-select:none;' + (o.css || ''), txt); if (fn) b.addEventListener('click', function () { if (!busy) fn(b); }); return b; };
     var note = function (t, col) { return el('div', 'text-align:center;font-size:12px;color:' + (col || '#a08f6c') + ';line-height:1.5;min-height:18px;', t); };
     var title = function (t, sub) { var h = el('div', 'text-align:center;flex:none;'); h.appendChild(el('div', 'font-size:19px;color:#ffd36e;', t)); if (sub) h.appendChild(el('div', 'font-size:12px;color:#8fb6e8;margin-top:3px;', sub)); box.appendChild(h); };
@@ -116,8 +116,12 @@
             scr.login(d && d.err === 'code' ? '코드가 맞지 않습니다 — 남은 기회 ' + d.left + '번' : '코드를 확인하지 못했어요', 1);
           }).catch(function () { scr.login('연결할 수 없어요. 게스트로 시작할 수 있어요', 1); }); }
       }, del = function () { if (busy) return; v = v.slice(0, -1); draw(); };
-      draw(); box.appendChild(row); box.appendChild(nt); box.appendChild(pad(press, del)); box.appendChild(back(S_back));
-      keyH = function (e) { if (busy) return; var k = e.key; if (k === 'Backspace') { del(); e.preventDefault(); e.stopPropagation(); } else if (/^[A-Za-z0-9]$/.test(k)) { press(k.toUpperCase()); e.preventDefault(); e.stopPropagation(); } };
+      /* 붙여넣기 (README 747): 영문·숫자만 골라 대문자로 6자 — 6칸이 차면 바로 로그인. PC 는 Ctrl/⌘+V, 터치 기기는 [붙여넣기] 단추(클립보드 읽기 허용 필요) */
+      var pasteIn = function (t) { t = String(t || ''); var m6 = /(?:^|[^A-Za-z0-9])([A-Za-z0-9]{6})(?![A-Za-z0-9])/.exec(t); t = (m6 ? m6[1] : t).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);   /* 「Code: AB12CD」처럼 다른 영문이 섞여도 떨어진 6자 덩어리를 먼저 */ if (busy) return; if (!t) { nt.style.color = '#e89090'; nt.textContent = '붙여 넣은 글에 코드가 없어요'; return; } v = ''; draw(); t.split('').forEach(press); if (v.length < 6) { nt.style.color = '#a08f6c'; nt.textContent = '나머지 ' + (6 - v.length) + '자를 눌러 주세요'; } };
+      var pb = el('div', 'display:flex;justify-content:center;flex:none;'); pb.appendChild(btn('붙여넣기', function () { try { root.navigator.clipboard.readText().then(pasteIn, function () { nt.style.color = '#e89090'; nt.textContent = '붙여넣기를 허용하지 않았어요 — 키패드로 눌러 주세요'; }); } catch (e) { nt.style.color = '#e89090'; nt.textContent = '이 브라우저는 붙여넣기 단추를 못 써요 — 키패드로 눌러 주세요'; } }, { fs: 13, css: 'padding:3px 18px;' }));
+      draw(); box.appendChild(row); box.appendChild(nt); box.appendChild(pb); box.appendChild(pad(press, del)); box.appendChild(back(S_back));
+      pasteH = function (e) { var t = (e.clipboardData || root.clipboardData); t = t ? t.getData('text') : ''; e.preventDefault(); e.stopPropagation(); pasteIn(t); }; doc.addEventListener('paste', pasteH, true);
+      keyH = function (e) { if (busy || e.ctrlKey || e.metaKey || e.altKey) return; var k = e.key; if (k === 'Backspace') { del(); e.preventDefault(); e.stopPropagation(); } else if (/^[A-Za-z0-9]$/.test(k)) { press(k.toUpperCase()); e.preventDefault(); e.stopPropagation(); } };
       doc.addEventListener('keydown', keyH, true);
     };
     scr.lock = function (wait) { clear(); title('로그인'); box.appendChild(el('div', PB + 'box-sizing:border-box;padding:16px 8px;text-align:center;color:#e89090;font-size:14px;line-height:1.7;', '틀린 횟수가 많아 잠시 쉽니다\n' + Math.max(1, Math.ceil(wait / 60)) + '분 뒤에 다시 시도할 수 있어요')); box.lastChild.style.whiteSpace = 'pre-line'; box.appendChild(note('이미 로그인된 기기는 그대로 쓸 수 있어요')); box.appendChild(back(S_back)); };
