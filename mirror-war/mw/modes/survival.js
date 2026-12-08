@@ -1736,7 +1736,7 @@
       ctx.font = 'bold 16px MWFont,sans-serif'; ctx.fillStyle = c.col; ctx.fillText(c.name, bx + bw / 2, y0 + 138); ctx.font = '11px MWFont,sans-serif'; ctx.fillStyle = '#c9cfdd'; var ly = y0 + 160; c.lines.forEach(function (ln) { D._wrap(ln, bw - 16).forEach(function (w2) { ctx.fillText(w2, bx + bw / 2, ly); ly += 15; }); }); }
     ctx.textAlign = 'left';
     /* 688번: 대화방 단추(오른쪽 위) — 처음 그릴 때 최신 개발자 소식을 받아 빨간 점을 정하고, 업데이트 뒤 처음이면 소식 카드를 한 번 띄운다 */
-    var CC = chatC(), AC = authC(); this.chatPickBtn = CC ? this._chatBtn(W - 14 - 140, 14, 140, 32, '개발소식·대화방') : null;
+    var CC = chatC(), AC = authC(); this.chatPickBtn = CC ? this._chatBtn(W - 14 - 140, 14, 140, 32, '개발소식') : null;
     if (AC) { var cl = AC.chip(), cw = Math.max(80, Math.min(150, ctx.measureText(cl).width + 28)); this.authPickBtn = { x: 14, y: 14, w: cw, h: 32 }; D._plate(14, 14, cw, 32, 5, false); ctx.font = 'bold 12px MWFont,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = AC.isAcct() ? '#8fe89a' : '#ffe9b0'; ctx.fillText(cl, 14 + cw / 2, 14 + 17); } else this.authPickBtn = null;   /* 731번: 계정 칩(닉네임 ✓ 또는 게스트) */
     if (CC && !this._chatPeek) { var self = this; this._chatPeek = true; CC.peek().then(function () { if (self.charPick && !self.done && !self.menu) CC.card(D, { tag: { c: '', lv: 0 } }); }); }
   };
