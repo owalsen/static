@@ -192,7 +192,7 @@
       if (acct && !info) load();
     };
     var S_back = function () { if (screen === 'my') scr.my(null); else scr.start(); };
-    if (screen === 'my') scr.my(null); else scr.start();
+    if (screen === 'my') scr.my(null); else if (screen === 'make') scr.make(); else scr.start();
   }
 
   /* 서바이벌이 캐릭터 고르는 화면을 열 때 부른다: 처음이면 로그인·게스트 판, 계정이면 조용히 토큰 갱신 */
@@ -205,5 +205,7 @@
     if (S._authOpen) return; S._authOpen = true;
     open(S, 'start', function () { S._authOpen = false; });
   };
+  /* 기록을 올리다가 가입 (README 735): 계정 만들기 화면부터 열고, 끝나면(닫으면) cb */
+  A.openMake = function (S, cb) { if (S._authOpen) return; S._authOpen = true; open(S, 'make', function () { S._authOpen = false; if (cb) cb(); }); };
   A.openMy = function (S) { if (S._authOpen) return; S._authOpen = true; open(S, 'my', function () { S._authOpen = false; }); };
 })(typeof window !== 'undefined' ? window : globalThis);

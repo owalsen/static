@@ -170,8 +170,10 @@
       inp.maxLength = 12; inp.placeholder = '닉네임 (12자까지)'; inp.value = root.MWE && root.MWE.SurvAuth && res.fac === 'surv' ? root.MWE.SurvAuth.nickFor() : lsGet(LS.nick); inp.autocomplete = 'off';
       var AU = root.MWE && root.MWE.SurvAuth, dice = null;
       if (AU && res.fac === 'surv') { inp.readOnly = true; inp.style.opacity = '.75'; inp.title = AU.isAcct() ? '계정 이름은 마이 메뉴에서 바꿉니다' : '게스트 이름은 뽑아 줍니다';   /* 서바이벌은 닉네임을 직접 쓰지 않는다 (README 734) */
-        if (!AU.isAcct()) { dice = el('button', BTN, '다시 뽑기'); dice.onclick = function () { inp.value = AU.reroll(); }; } }   /* 계정이면 이름은 서버가 계정 닉으로 정한다 (README 731) */
-      var send = el('button', BTN, '기록 올리기'); line.appendChild(inp); if (dice) line.appendChild(dice); line.appendChild(send); subBox.appendChild(line);
+        if (!AU.isAcct()) { dice = el('button', BTN + 'white-space:nowrap;flex:0 0 auto;', '다시 뽑기'); dice.onclick = function () { inp.value = AU.reroll(); }; } }   /* 계정이면 이름은 서버가 계정 닉으로 정한다 (README 731) */
+      var send = el('button', BTN + 'white-space:nowrap;flex:0 0 auto;', '기록 올리기'); line.appendChild(inp); if (dice) line.appendChild(dice); line.appendChild(send); subBox.appendChild(line);
+      /* 게스트가 서바이벌 기록을 올릴 때: [가입하고 올리기](계정 만들기 → 올리기) 또는 [그냥 올리기] (README 735) */
+      var joinB = null; if (AU && res.fac === 'surv' && !AU.isAcct()) { send.textContent = '그냥 올리기'; joinB = el('button', BTN, '가입하고 올리기'); joinB.style.width = '100%'; subBox.appendChild(joinB); }
       var msg = el('div', 'min-height:15px;font-size:12px;color:#c9b48a;', res.fac === 'surv' ? '닉네임·기록·스킬이 순위표에 공개됩니다' : '닉네임·기록·편성이 순위표에 공개됩니다'); subBox.appendChild(msg);
       var go = function () {
         var nick = inp.value.replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 12); if (!nick) { msg.style.color = '#ff9a8a'; msg.textContent = '닉네임을 입력하세요'; inp.focus(); return; }
@@ -184,6 +186,7 @@
           line.style.display = 'none'; view.fac = res.fac; view.stage = res.stage; tabs(); load();
         }).catch(function () { send.disabled = false; msg.style.color = '#ff9a8a'; msg.textContent = '올리지 못했습니다. 잠시 뒤 다시 눌러 주세요'; });
       };
+      if (joinB) joinB.onclick = function () { AU.openMake({ D: g }, function () { if (AU.isAcct()) { inp.value = AU.nick(); inp.title = '계정 이름은 마이 메뉴에서 바꿉니다'; if (dice) dice.style.display = 'none'; joinB.style.display = 'none'; send.textContent = '기록 올리기'; go(); } }); };
       send.onclick = go; inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') go(); });
     }
     if (sv && !res && sv.msg) { subBox.style.display = 'flex'; subBox.appendChild(el('div', 'color:#c9b48a;font-size:12px;', sv.msg)); }   /* 올릴 수 없는 판: 까닭 한 줄 */
