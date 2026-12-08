@@ -156,7 +156,7 @@
       clear(); var acct = A.isAcct(); title('마이', acct ? '계정 · ' + lsGet(NICK) + ' ✓' : '게스트');
       var body = scrollBody(), nt = note(''); box.appendChild(body);
       body.appendChild(field('닉네임', lsGet(NICK) || '(없음)'));
-      var edit = btn(acct && info && info.wait > 0 ? '이름 바꾸기 (' + Math.ceil(info.wait / 86400) + '일 뒤 가능)' : '이름 바꾸기', function () { if (acct && info && info.wait > 0) return; renick(); }, { fs: 14, col: acct && info && info.wait > 0 ? '#a08f6c' : '', css: 'padding:8px 0;' });
+      var edit = btn(!acct ? '이름 다시 뽑기' : info && info.wait > 0 ? '이름 바꾸기 (' + Math.ceil(info.wait / 86400) + '일 뒤 가능)' : '이름 바꾸기', function () { if (!acct) { A.reroll(); return scr.my(info); } if (info && info.wait > 0) return; renick(); }, { fs: 14, col: acct && info && info.wait > 0 ? '#a08f6c' : '', css: 'padding:8px 0;' });
       body.appendChild(edit);
       var renick = function () {
         body.removeChild(edit); var r = el('div', 'display:flex;gap:6px;'), inp = input(lsGet(NICK)); r.appendChild(inp); r.appendChild(btn('저장', function () {
@@ -166,18 +166,32 @@
         }, { fs: 14, css: 'padding:0 14px;display:flex;align-items:center;' })); body.insertBefore(r, body.children[1]); inp.focus();
       };
       var load = function () { if (acct) req('GET', '/me').then(function (d) { if (d && d.ok) scr.my(d); }).catch(function () {}); else scr.my(null); };
+      var addRecs = function () {
+        var recs = el('div', PB + 'box-sizing:border-box;padding:8px 10px;color:#cfd8ea;font-size:13px;line-height:1.7;'), NM = { 0: '대도', 1: '무사', 3: '마법궁수', 4: '마법창병' };
+        recs.appendChild(el('div', 'color:#e0b060;', '내 기록'));
+        /* 내 기록 (README 737): 칭호 · 전적 · 갈래별 최고 기록(결과·레벨·처치·순위) — 서버 /profile?did= (게스트도 자기 기기 ID 로 본다) */
+        var fill = el('div', 'display:flex;flex-direction:column;gap:3px;'); fill.appendChild(el('div', 'color:#8f7f60;', '불러오는 중…')); recs.appendChild(fill);
+        var res = function (t) { return t >= 2000 ? '보스 클리어' : t > 600 ? '보스전' : t >= 600 ? '10분 완주' : Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); };
+        req('GET', '/profile?did=' + encodeURIComponent(did())).then(function (d) {
+          fill.textContent = '';
+          if (!d || !d.ok) { fill.appendChild(el('div', 'color:#8f7f60;', '불러오지 못했어요')); return; }
+          var TIf = MWE.DefenseGame && MWE.DefenseGame.RANK && MWE.DefenseGame.RANK.ti, tb = TIf && d.ti ? TIf(d.ti, 11) : null;
+          if (tb) { var tr = el('div', ''); tr.appendChild(tb); fill.appendChild(tr); }
+          if (d.st) { var t = d.st, hh = Math.floor(t.secs / 3600), mm = Math.floor(t.secs % 3600 / 60);
+            fill.appendChild(el('div', 'color:#ffe9b0;font-size:12px;', '판 ' + t.games + ' · 처치 ' + Number(t.kills).toLocaleString() + ' · 버틴 ' + (hh ? hh + '시간 ' : '') + mm + '분 · 완주 ' + t.full + ' · 보스 ' + t.boss)); }
+          if (!d.recs.length) fill.appendChild(el('div', 'color:#8f7f60;', '아직 올린 기록이 없어요'));
+          d.recs.forEach(function (r) { var ln = el('div', 'display:flex;gap:8px;align-items:baseline;'); ln.appendChild(el('span', 'width:56px;color:#ffe9b0;', NM[r.stage] || '?')); ln.appendChild(el('span', 'flex:1;', res(r.time))); ln.appendChild(el('span', 'color:#9cc0ff;font-size:11px;', 'Lv ' + r.lost)); ln.appendChild(el('span', 'color:#ffd36e;font-size:11px;', r.rank + '위')); fill.appendChild(ln); });
+        }).catch(function () { fill.textContent = ''; fill.appendChild(el('div', 'color:#8f7f60;', '불러오지 못했어요')); });
+        body.appendChild(recs);
+      };
       if (acct) {
         var shown = false, cb = btn('내 코드 보기', function () { shown = !shown; cb.textContent = shown ? lsGet(K.code) || '(이 기기에 없음)' : '내 코드 보기'; cb.style.letterSpacing = shown ? '4px' : ''; }, { fs: 14, css: 'flex:1.6;padding:8px 0;' });
         var rc = btn('새로 받기', function (b) { if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = '정말요?'; root.setTimeout(function () { b.dataset.sure = ''; b.textContent = '새로 받기'; }, 3000); return; }
           busy = true; req('POST', '/me/recode').then(function (d) { busy = false; if (d && d.ok) { lsSet(K.code, d.code); lsSet(K.token, d.token); shown = true; cb.textContent = d.code; cb.style.letterSpacing = '4px'; nt.style.color = '#8fd09a'; nt.textContent = '새 코드예요. 옛 코드는 더 쓸 수 없어요'; b.textContent = '새로 받기'; b.dataset.sure = ''; } else nt.textContent = '받지 못했어요'; }).catch(function () { busy = false; nt.textContent = '연결할 수 없어요'; }); }, { fs: 14, css: 'flex:1;padding:8px 0;' });
         var cr = el('div', 'display:flex;gap:8px;'); cr.appendChild(cb); cr.appendChild(rc); body.appendChild(cr);
-        var recs = el('div', PB + 'box-sizing:border-box;padding:8px 10px;color:#cfd8ea;font-size:13px;line-height:1.7;'), NM = { 0: '대도', 1: '무사', 3: '마법궁수', 4: '마법창병' };
-        recs.appendChild(el('div', 'color:#e0b060;', '내 기록'));
-        var rr = (info && info.recs || []).filter(function (r) { return r.fac === 'surv'; });
-        if (!rr.length) recs.appendChild(el('div', 'color:#8f7f60;', info ? '아직 올린 기록이 없어요' : '불러오는 중…'));
-        rr.forEach(function (r) { var t = r.time; recs.appendChild(el('div', '', (NM[r.stage] || '?') + ' ' + (t >= 2000 ? '보스 클리어' : t > 600 ? '보스전' : t >= 600 ? '10분 완주' : Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2)) + ' · 처치 ' + r.kills)); });
-        body.appendChild(recs);
+        addRecs();
       } else {
+        addRecs();
         body.appendChild(btn('계정 만들기 — 지금 기록을 계정으로', scr.make, { hot: 1, fs: 14, css: 'padding:9px 0;' }));
         body.appendChild(btn('로그인 — 코드로 다른 기기 계정', scr.login, { fs: 14, css: 'padding:8px 0;' }));
       }
