@@ -1167,7 +1167,7 @@
      캐릭터 고르기 화면 오른쪽 위 · 일시정지 메뉴 [대화방] · 결과 화면 판 오른쪽 위. 새 개발자 소식이 있으면 빨간 점, 업데이트 뒤 첫 캐릭터 고르기에서 소식 카드 한 번 */
   var authC = function () { var C = root.MWE && root.MWE.SurvAuth; return C && root.MWE.DefenseGame.RANK ? C : null; };   /* 코드 로그인·마이 메뉴 (surv-auth.js, README 731) */
   var chatC = function () { var C = root.MWE && root.MWE.SurvChat; return C && root.MWE.DefenseGame.RANK ? C : null; };
-  P._chatOpen = function (focus, news) { var C = chatC(); if (!C) return; this.stick = null; this.keys = {}; C.open(this.D, { tag: { c: this.charPick ? '' : (this.cls || this.char || ''), lv: this.charPick ? 0 : (this.lv || 0) }, focus: !!focus, news: !!news }); };
+  P._chatOpen = function (focus, news) { var C = chatC(); if (!C) return; var AU = authC(); if (AU && AU.checkInbox) AU.checkInbox(this);   /* 쪽지도 확인 (README 746) */ this.stick = null; this.keys = {}; C.open(this.D, { tag: { c: this.charPick ? '' : (this.cls || this.char || ''), lv: this.charPick ? 0 : (this.lv || 0) }, focus: !!focus, news: !!news }); };
   P._chatBtn = function (x, y, w, h, label) {   /* 판 + 말풍선 그림(+ 글자) + 새 소식 빨간 점 */
     var D = this.D, ctx = D.ctx, C = chatC(), bx = Math.round(label ? x + 10 : x + (w - 18) / 2), by = Math.round(y + (h - 15) / 2), i;
     D._plate(x, y, w, h, 5, false); ctx.fillStyle = '#ffd36e'; ctx.fillRect(bx, by, 18, 11); ctx.beginPath(); ctx.moveTo(bx + 3, by + 10); ctx.lineTo(bx + 3, by + 15); ctx.lineTo(bx + 9, by + 10); ctx.closePath(); ctx.fill();

@@ -153,7 +153,14 @@
         var adm = function (b, op, done) { b.onclick = function () { b.disabled = true; call('POST', '/chat/admin', { key: DK, op: op, id: m.id }).then(function (d) { if (!d || !d.ok) throw new Error('x'); done(); }).catch(function () { b.disabled = false; say('처리하지 못했습니다', true); }); }; };
         if (DK) {   /* 개발자 모드: 숨기기(내 개발자 말도) · 차단(유저 말만 — 그 기기의 말을 다 숨기고 글쓰기를 막는다) */
           var hb = el('button', ABTN, '숨기기'); act.appendChild(hb); adm(hb, 'hide', function () { delete msgs[m.id]; render(); });
-          if (!dev) { var bb = el('button', ABTN, '차단'); act.appendChild(bb); adm(bb, 'ban', function () { say(m.nick + ' 기기를 막았습니다 (말은 다음 새로고침에서 사라집니다)'); delete msgs[m.id]; render(); }); }
+          if (!dev) { var bb = el('button', ABTN, '차단'); act.appendChild(bb); adm(bb, 'ban', function () { say(m.nick + ' 기기를 막았습니다 (말은 다음 새로고침에서 사라집니다)'); delete msgs[m.id]; render(); });
+            /* 쪽지 · 복구 (README 746): 이 글을 쓴 기기로 쪽지를 보낸다. 복구 = 입력한 닉네임 계정의 코드를 새로 만들어 이 기기에 쪽지로 (옛 코드·로그인 무효) — 코드는 대화방에 쓰지 않는다 */
+            var dmB = el('button', ABTN, '쪽지'); act.appendChild(dmB); dmB.onclick = function () { var t = root.prompt('이 글을 쓴 기기로 보낼 쪽지 (300자)'); if (!t || !t.trim()) return; call('POST', '/chat/admin', { key: DK, op: 'dm', id: m.id, msg: t.trim() }).then(function (d) { say(d && d.ok ? '쪽지를 보냈습니다 — 그 사람이 게임이나 대화방을 열면 보입니다' : '보내지 못했습니다', !(d && d.ok)); }).catch(function () { say('보내지 못했습니다', true); }); };
+            var rcB = el('button', ABTN, '복구'); act.appendChild(rcB); rcB.onclick = function () { var n = root.prompt('복구할 계정 닉네임 (코드가 새로 바뀌고 이 글을 쓴 기기로 쪽지가 갑니다)'); if (!n || !n.trim()) return;
+              var fail = function (d) { say(d && d.err === 'no acct' ? '그 닉네임의 계정이 없습니다' : '처리하지 못했습니다', true); };
+              call('POST', '/chat/admin', { key: DK, op: 'recover', id: m.id, nick: n.trim(), dry: 1 }).then(function (d) { if (!d || !d.ok) return fail(d);   /* 먼저 일치 여부만 보고, 운영자가 확인하면 실제로 */
+                if (!root.confirm(d.nick + ' 계정 — ' + (d.self ? '이 글은 계정 본인 기기에서 썼습니다' : d.match ? '이 글은 그 계정에서 로그아웃한 기기에서 썼습니다(일치)' : '로그아웃 기록과 일치하지 않습니다 — 본인 확인이 필요합니다') + '\n코드를 새로 만들어 이 기기로 보낼까요?')) return;
+                call('POST', '/chat/admin', { key: DK, op: 'recover', id: m.id, nick: n.trim() }).then(function (d2) { if (d2 && d2.ok) say(d2.nick + ' 계정의 새 코드를 쪽지로 보냈습니다 — 그 사람이 게임이나 대화방을 열면 보입니다'); else fail(d2); }).catch(function () { fail(null); }); }).catch(function () { fail(null); }); }; }
         } else {
           var rep = el('button', ABTN, '🚩 신고'); act.appendChild(rep);
           rep.onclick = function () { rep.disabled = true; call('POST', '/chat/report', { did: me, id: m.id }).then(function () { rep.textContent = '신고했습니다'; }).catch(function () { rep.disabled = false; say('신고하지 못했습니다', true); }); };

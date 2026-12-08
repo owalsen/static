@@ -40,7 +40,7 @@
   /* 로그인 성공 — 이 기기를 계정으로 */
   function setAcct(d, code) { lsSet(DID, d.did || did()); lsSet(NICK, d.nick); lsSet(K.token, d.token); if (code) lsSet(K.code, code); lsSet(K.mode, 'acct'); }
   /* 로그아웃 / 풀림 — 계정 did 는 기기를 떠나고 새 게스트 did 를 만든다 (이름은 남겨 둔다) */
-  function leave(mode) { lsSet(K.token, ''); lsSet(K.code, ''); lsSet(DID, newDid()); lsSet(NICK, A.rollNick());   /* 로그아웃한 기기에 계정 닉이 남지 않게 — 새 게스트 별명 (README 744) */ lsSet(K.mode, mode || 'guest'); }
+  function leave(mode, nd) { lsSet(K.token, ''); lsSet(K.code, ''); lsSet(DID, nd || newDid()); lsSet(NICK, A.rollNick());   /* 로그아웃한 기기에 계정 닉이 남지 않게 — 새 게스트 별명 (README 744) */ lsSet(K.mode, mode || 'guest'); }
 
   /* 토큰이 없거나 곧 만료면 저장해 둔 코드로 조용히 다시 로그인한다. 코드가 무효(다른 기기에서 새로 받음)면 처음 상태로 */
   A.ensure = function () {
@@ -63,7 +63,7 @@
   }
 
   /* S = 서바이벌 게임, done = 닫힌 뒤 부르는 함수 */
-  function open(S, screen, done) {
+  function open(S, screen, done, arg) {
     var D = S.D, PL = plate(D, 14), PB = plate(D, 7), PH = plate(D, 9, true), ov, box, closed = false, busy = false, keyH = null;
     var close = function () { if (closed) return; closed = true; if (keyH) doc.removeEventListener('keydown', keyH, true); if (ov.parentNode) ov.parentNode.removeChild(ov); if (done) done(); };
     ov = el('div', 'position:fixed;inset:0;z-index:99990;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.6);' + F);
@@ -202,24 +202,62 @@
       body.appendChild(nt);
       var ft = el('div', 'flex:none;display:flex;flex-direction:column;gap:8px;');
       if (acct) { var r2 = el('div', 'display:flex;gap:8px;');
-        r2.appendChild(btn('로그아웃', function () { leave('guest'); close(); }, { css: 'flex:1;padding:8px 0;' }));
+        r2.appendChild(btn('로그아웃', function () { scr.out(); }, { css: 'flex:1;padding:8px 0;' }));   /* 바로 나가지 않고 확인 창 (README 746) */
         r2.appendChild(btn('계정 삭제', function (b) { if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = '기록도 사라져요 — 한 번 더'; root.setTimeout(function () { b.dataset.sure = ''; b.textContent = '계정 삭제'; }, 3500); return; }
           busy = true; req('POST', '/me/delete').then(function (d) { busy = false; if (d && d.ok) { leave('guest'); close(); } else { nt.style.color = '#e89090'; nt.textContent = '지우지 못했어요'; } }).catch(function () { busy = false; nt.textContent = '연결할 수 없어요'; }); }, { col: '#e8a090', fs: 13, css: 'flex:1;padding:8px 0;' }));
         ft.appendChild(r2); }
       ft.appendChild(back(close)); box.appendChild(ft);
       if (acct && !info) load();
     };
+    /* 로그아웃 확인 (README 746): 이 기기에서 코드가 지워진다는 것을 알리고 코드를 보여 준다(복사·공유). 로그아웃하면 새 게스트 did 를 서버에 이어 둔다(복구 때 그 기기인지 확인용) */
+    scr.out = function () {
+      clear(); title('로그아웃'); var code = lsGet(K.code), nt2 = note('');
+      box.appendChild(note('이 기기에서 코드가 지워져요. 다시 들어오려면 이 코드가 필요해요', '#e0b060'));
+      if (code) { box.appendChild(slots(code)); var cr = el('div', 'display:flex;gap:8px;flex:none;');
+        cr.appendChild(btn('복사', function () { try { root.navigator.clipboard.writeText(code).then(function () { nt2.textContent = '복사했어요'; }, function () { nt2.textContent = '복사하지 못했어요 — 직접 적어 두세요'; }); } catch (e) { nt2.textContent = '복사하지 못했어요 — 직접 적어 두세요'; } }, { fs: 14, css: 'flex:1;padding:8px 0;' }));
+        cr.appendChild(btn('공유로 저장', function () { var t = '거울전쟁 서바이벌 로그인 코드: ' + code; if (root.navigator.share) root.navigator.share({ text: t }).catch(function () {}); else { try { root.navigator.clipboard.writeText(t); nt2.textContent = '공유를 못 해서 복사했어요'; } catch (e) {} } }, { fs: 14, css: 'flex:1;padding:8px 0;' }));
+        box.appendChild(cr); }
+      else box.appendChild(note('이 기기에는 코드가 없어요. 다른 기기에서 확인하거나, 취소하고 마이의 [새로 받기]로 새 코드를 받아 두세요', '#e89090'));
+      box.appendChild(nt2);
+      var r3 = el('div', 'display:flex;gap:8px;flex:none;');
+      r3.appendChild(btn('로그아웃', function () { busy = true; var nd = newDid(); req('POST', '/me/logout', { did: nd }).catch(function () {}).then(function () { busy = false; leave('guest', nd); close(); }); }, { hot: 1, css: 'flex:1;padding:8px 0;' }));
+      r3.appendChild(btn('취소', function () { scr.my(null); }, { css: 'flex:1;padding:8px 0;' }));
+      box.appendChild(r3);
+    };
+    /* 쪽지 (README 746): 운영자가 보낸 것 — code = 복구 코드(이 코드로 로그인하면 쓴 것으로 지워짐, 아니면 24시간 뒤), msg = 쪽지(확인하면 지움) */
+    scr.inbox = function (list) {
+      clear(); title('쪽지', '운영자가 보냈어요'); var body = scrollBody(), nt2 = note(''), me = did(); box.appendChild(body);
+      (list || []).forEach(function (m) {
+        var p = el('div', PB + 'box-sizing:border-box;padding:10px;display:flex;flex-direction:column;gap:8px;');
+        if (m.kind === 'code') {
+          p.appendChild(el('div', 'color:#e0b060;', '새 로그인 코드예요')); p.appendChild(slots(m.msg));
+          p.appendChild(el('div', 'font-size:12px;color:#a08f6c;line-height:1.5;', '옛 코드는 더 쓸 수 없어요. 아래 단추로 바로 로그인하고, 코드는 꼭 저장해 두세요'));
+          p.appendChild(btn('이 코드로 로그인', function () { busy = true;
+            Promise.all((list || []).filter(function (x) { return x.kind !== 'code'; }).map(function (x) { return req('POST', '/inbox/read', { did: me, id: x.id }).catch(function () {}); }))   /* 함께 본 쪽지는 읽은 것으로(로그인하면 계정으로 옮겨지기 전에) */
+            .then(function () { return req('POST', '/auth/login', { code: m.msg, did: me }); }).then(function (d) { busy = false; if (d && d.ok) { setAcct(d, m.msg); close(); } else { nt2.style.color = '#e89090'; nt2.textContent = '로그인하지 못했어요 — 코드가 바뀌었을 수 있어요'; } }).catch(function () { busy = false; nt2.textContent = '연결할 수 없어요'; });
+          }, { hot: 1, fs: 15, css: 'padding:8px 0;' }));
+        } else p.appendChild(el('div', 'color:#dfe6f5;line-height:1.6;white-space:pre-wrap;word-break:break-all;', m.msg));
+        body.appendChild(p);
+      });
+      box.appendChild(nt2);
+      box.appendChild(btn('확인', function () { (list || []).forEach(function (m) { if (m.kind !== 'code') req('POST', '/inbox/read', { did: me, id: m.id }).catch(function () {}); }); close(); }, { fs: 15, css: 'padding:8px 0;flex:none;' }));
+    };
     var S_back = function () { if (screen === 'my') scr.my(null); else if (screen === 'make' || screen === 'login') close(); else scr.start(); };
-    if (screen === 'my') scr.my(null); else if (screen === 'make') scr.make(); else if (screen === 'login') scr.login(); else scr.start();
+    if (screen === 'my') scr.my(null); else if (screen === 'make') scr.make(); else if (screen === 'login') scr.login(); else if (screen === 'inbox') scr.inbox(arg); else scr.start();
   }
 
   /* 서바이벌이 캐릭터 고르는 화면을 열 때 부른다: 처음이면 로그인·게스트 판, 계정이면 조용히 토큰 갱신 */
+  /* 쪽지 확인 (README 746): 게임 시작(캐릭터 고르기)·대화방을 열 때. 계정이면 토큰을 먼저 새로 받고 */
+  A.checkInbox = function (S) {
+    if (!api() || S._authOpen) return;
+    var go = function () { req('GET', '/inbox?did=' + encodeURIComponent(did())).then(function (d) { if (!d || !d.ok || !d.list || !d.list.length || S._authOpen) return; S._authOpen = true; open(S, 'inbox', function () { S._authOpen = false; }, d.list); }).catch(function () {}); };
+    if (lsGet(K.mode) === 'acct') A.ensure().then(function (ok) { if (ok) go(); }); else go();
+  };
   A.gate = function (S) {
     if (!MWE.DefenseGame || !api()) return;
     var m = lsGet(K.mode);
     A.nickFor();
-    if (m === 'acct') { A.ensure(); return; }
-    if (m === 'guest') return;
+    if (m === 'acct' || m === 'guest') { A.checkInbox(S); return; }
     if (S._authOpen) return; S._authOpen = true;
     open(S, 'start', function () { S._authOpen = false; });
   };
