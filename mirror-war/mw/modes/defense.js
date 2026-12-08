@@ -1322,7 +1322,7 @@
   /* ───────────────────────── 5. update ───────────────────────── */
   /* 게임 버전 — 화면 왼쪽 위 구석에 작고 흐리게 (처음엔 오른쪽 아래였는데 사용자 "버튼이랑 겹침, 좌측 상단에" — 2026-11-20) (2026-11-20 사용자: "게임 우측하단에 작게 버전을, 게임플레이 방해 안 되게. 현재는 0.2.0"). 모든 화면(로딩·모드 선택·디펜스·서바이벌)에 같은 자리.
      배포할 때 올린다. 순위용 VER(defense-rank.js, README 번호)과는 별개 */
-  var GAME_VER = '1.3.24'; DefenseGame.GAME_VER = GAME_VER;   /* 순위에 올릴 때 그 판의 버전으로 함께 보낸다 (defense-rank.js) */
+  var GAME_VER = '1.3.25'; DefenseGame.GAME_VER = GAME_VER;   /* 순위에 올릴 때 그 판의 버전으로 함께 보낸다 (defense-rank.js) */
   var BGM_VOL = (function () { var m = /[?&]bgmvol=([0-9.]+)/.exec(root.location.search); return m ? Math.min(1, +m[1]) : 0.22; })();   /* 배경음 크기: 효과음(전체 0.6 × 소리마다 0.3~0.9 = 0.18~0.54)보다 살짝 낮게. 전에는 0.5 */
   P._drawVer = function () { var ctx = this.ctx; ctx.save(); ctx.setTransform(this.rs, 0, 0, this.rs, 0, 0); ctx.globalAlpha = 0.4; ctx.font = '8px MWFont,sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillStyle = '#000'; ctx.fillText('v' + GAME_VER, 3.5, 2.5); ctx.fillStyle = '#fff'; ctx.fillText('v' + GAME_VER, 3, 2); ctx.restore(); };
   P._frame = function (ts) { this._musicBtnSync(); if (!this._defPreDone && !this.sub && !root.MW_SURV_ONLY && (this.screen === 'title' ? this.titleSeen && this.modeOk : this.screen !== 'loading')) this._defPreload();   /* 673번: 디펜스를 골랐거나(모드 고르기 지남) 디펜스 화면에 들어서면 그때 디펜스 그림을 받는다 */
@@ -3669,10 +3669,7 @@
     if (this.assets.ready()) { this._pendStart = false; this.reset(); this.screen = 'play'; }
     else { this._pendStart = true; this.screen = 'loading'; }   // 고른 종족의 그림을 받는 중: 다 오면 _frame 이 시작한다
     if (this.soundOn) { this.bgm.set(this.fac.bgm || 0); if (!this.bgm.on) this.bgm.toggle(); else this.bgm.resume(); }   // 시작 터치 안에서 그 진영 곡을 확실히 튼다 — 휴대폰은 터치 밖에서 곡을 바꿔 틀면 막힐 수 있다 (2026-11-17: 악령군 시작 때 배경음이 안 남)
-    // 휴대폰: 전체 화면을 시도한다 (지원하지 않는 브라우저에서는 조용히 넘어간다). 세로 전용
-    try { var el = document.documentElement, p = root.matchMedia && root.matchMedia('(pointer: coarse)').matches && el.requestFullscreen ? el.requestFullscreen() : null;
-      var lock = function () { try { var o = root.screen && root.screen.orientation; if (o && o.lock) { var q = o.lock('portrait'); if (q && q.catch) q.catch(function () {}); } } catch (e2) {} };   // 세로 고정 (안드로이드 Chrome 전체 화면에서만 됨, iOS Safari 는 무시)
-      if (p && p.then) p.then(lock, function () {}); else lock(); } catch (err) {}
+    /* 전체 화면은 자동으로 걸지 않는다 (2026-12-08 사용자: 아이패드에서 쓸어내려 풀리면 터치 때마다 다시 걸려 반복됨) */
   };
 
   /* 매끄러운 그리기 켜고 끄기 (L 키) — 비교용 */
@@ -3727,13 +3724,6 @@
   P._bind = function () {
     var self = this, cv = this.cv;
     /* 누르기: 버튼이면 바로 실행, 진행 막대면 그곳으로 이동, 전장이면 끌어서 카메라 옮기기 시작 */
-    /* 539번(2026-12-03 사용자 "전체 화면 됐을 때 조작하면서 자꾸 풀림 — 아이패드에서 쓸어내리기 … 안 풀리게 못 하나"): 아이패드 Safari 는 전체 화면에서 아래로 쓸면 시스템이 전체 화면을 끝낸다(웹에서 못 막는다) → 터치 기기에서 한 번이라도 전체 화면이었으면, 판을 하는 중에 풀렸을 때 **다음 손 떼기에서 다시 전체 화면을 건다**.
-       itch 는 바깥 페이지가 iframe 을 전체 화면으로 만들어 안쪽 문서의 fullscreenElement 가 비어 있으므로, 화면 크기 ≈ 기기 화면 크기로도 전체 화면이라고 본다. 메뉴를 열어 둔 동안에는 다시 걸지 않는다(나가고 싶을 때의 길) */
-    (function () { var d = root.document, coarse = !!(root.matchMedia && root.matchMedia('(pointer: coarse)').matches); if (!d || !coarse) return;
-      var fsNow = function () { if (d.fullscreenElement || d.webkitFullscreenElement) return true; var s = root.screen; if (!s || !s.width) return false; return Math.min(root.innerWidth, root.innerHeight) >= Math.min(s.width, s.height) - 4 && Math.max(root.innerWidth, root.innerHeight) >= Math.max(s.width, s.height) - 4; };
-      root.setInterval(function () { if (fsNow()) self._fsWant = true; }, 1000);
-      var fsBack = function () { if (!self._fsWant || fsNow()) return; if (self.sub ? self.sub.menu : (self.screen !== 'play' || self.modal)) return; try { var el = d.documentElement, rq = el.requestFullscreen || el.webkitRequestFullscreen; if (rq) { var p = rq.call(el); if (p && p.catch) p.catch(function () {}); } } catch (e) {} };
-      d.addEventListener('touchend', fsBack, true); d.addEventListener('pointerup', fsBack, true); })();
     cv.addEventListener('pointerdown', function (e) {
       if (self.sub) return;                                 // 서바이벌 중: 그 게임이 입력을 받는다 (survival.js _bind)
       e.preventDefault(); var p = self._pos(e), x = p[0], y = p[1], m = self.miniBox; if (self.aim) self.aimPt = { x: x, y: y };
