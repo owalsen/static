@@ -20,7 +20,8 @@
   function svTime(t, base) { t = Math.round(t); return t >= 2000 ? '보스전 클리어 ' + mmss(3000 - t) : t > 600 ? (base != null ? '보스전 ' + Number(base).toLocaleString() : '보스전') : mmss(t); }
   function el(tag, css, txt) { var e = doc.createElement(tag); if (css) e.style.cssText = css; if (txt != null) e.textContent = txt; return e; }
   function call(method, path, body) {
-    return root.fetch(DG.RANK.api + path, { method: method, headers: body ? { 'Content-Type': 'application/json' } : undefined, body: body ? JSON.stringify(body) : undefined }).then(function (r) { return r.json(); });
+    var AU = root.MWE && root.MWE.SurvAuth, hd = body ? { 'Content-Type': 'application/json' } : {}; if (AU) hd = AU.hdr(hd);   /* 계정이면 토큰을 싣는다 (README 731) */
+    return root.fetch(DG.RANK.api + path, { method: method, headers: hd, body: body ? JSON.stringify(body) : undefined }).then(function (r) { return r.json(); });
   }
 
   /* 이번 판의 기록 (이긴 화면에서만) */
@@ -153,12 +154,14 @@
       var line = el('div', 'display:flex;gap:6px;');
       var inp = el('input', 'flex:1 1 auto;min-width:0;box-sizing:border-box;padding:7px 8px;border:1px solid #4a3a26;background:#0e0a07;color:#fff;font:14px MWFont,sans-serif;');
       inp.maxLength = 12; inp.placeholder = '닉네임 (12자까지)'; inp.value = lsGet(LS.nick); inp.autocomplete = 'off';
+      if (root.MWE && root.MWE.SurvAuth && root.MWE.SurvAuth.isAcct()) { inp.readOnly = true; inp.style.opacity = '.75'; inp.title = '계정 이름은 마이 메뉴에서 바꿉니다'; }   /* 계정이면 이름은 서버가 계정 닉으로 정한다 (README 731) */
       var send = el('button', BTN, '기록 올리기'); line.appendChild(inp); line.appendChild(send); subBox.appendChild(line);
       var msg = el('div', 'min-height:15px;font-size:12px;color:#c9b48a;', res.fac === 'surv' ? '닉네임·기록·스킬이 순위표에 공개됩니다' : '닉네임·기록·편성이 순위표에 공개됩니다'); subBox.appendChild(msg);
       var go = function () {
         var nick = inp.value.replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 12); if (!nick) { msg.style.color = '#ff9a8a'; msg.textContent = '닉네임을 입력하세요'; inp.focus(); return; }
         lsSet(LS.nick, nick); send.disabled = true; msg.style.color = '#c9b48a'; msg.textContent = '올리는 중…';
         call('POST', '/score', { did: did(), nick: nick, fac: res.fac, stage: res.stage, time: res.time, base: res.base, lost: res.lost, kills: res.kills, units: res.units, cards: res.cards, ver: DG.GAME_VER || DG.RANK.ver })   /* 버전 = 그 판의 게임 버전(화면 왼쪽 위 숫자)이 저절로 들어간다 (2026-11-23 사용자) — 전에는 손으로 올리던 README 번호 */.then(function (d) {
+          if (d && d.err === 'auth') { send.disabled = false; msg.style.color = '#ff9a8a'; msg.textContent = '로그인이 풀렸습니다 — 마이 메뉴에서 다시 로그인해 주세요'; return; }
           if (!d || !d.ok) throw new Error('fail');
           g._rankSent = sentKey; msg.style.color = '#8fe89a';
           msg.textContent = d.best ? d.rank + '위 / ' + d.total + '명 — 내 최고 기록입니다' : '전에 올린 기록(' + (res.fac === 'surv' ? svTime(d.time) : mmss(d.time)) + ')이 더 ' + (res.fac === 'surv' ? '좋습니다' : '빠릅니다') + ' — ' + d.rank + '위 / ' + d.total + '명';

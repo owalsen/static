@@ -1163,6 +1163,7 @@
   };
   /* 대화방 (688번, 2026-12-06 사용자 "제목없이 채팅창 대화로 주고받는 피드처럼"): 창은 surv-chat.js(MWE.SurvChat, 서바이벌 전용판에만 실린다). 여기는 여는 단추만 —
      캐릭터 고르기 화면 오른쪽 위 · 일시정지 메뉴 [대화방] · 결과 화면 판 오른쪽 위. 새 개발자 소식이 있으면 빨간 점, 업데이트 뒤 첫 캐릭터 고르기에서 소식 카드 한 번 */
+  var authC = function () { var C = root.MWE && root.MWE.SurvAuth; return C && root.MWE.DefenseGame.RANK ? C : null; };   /* 코드 로그인·마이 메뉴 (surv-auth.js, README 731) */
   var chatC = function () { var C = root.MWE && root.MWE.SurvChat; return C && root.MWE.DefenseGame.RANK ? C : null; };
   P._chatOpen = function (focus, news) { var C = chatC(); if (!C) return; this.stick = null; this.keys = {}; C.open(this.D, { tag: { c: this.charPick ? '' : (this.cls || this.char || ''), lv: this.charPick ? 0 : (this.lv || 0) }, focus: !!focus, news: !!news }); };
   P._chatBtn = function (x, y, w, h, label) {   /* 판 + 말풍선 그림(+ 글자) + 새 소식 빨간 점 */
@@ -1173,7 +1174,7 @@
     if (C && C.isNew) { ctx.fillStyle = '#ff4a34'; ctx.beginPath(); ctx.arc(x + w - 4, y + 4, 4.5, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = '#1a0000'; ctx.lineWidth = 1; ctx.stroke(); }
     ctx.textAlign = 'left'; return { x: x, y: y, w: w, h: h };
   };
-  P._menuRows = function () { var D = this.D, rk = D._rankShow && D.constructor.RANK && D.constructor.RANK.surv; return [['resume', '계속하기']].concat(this.charPick ? [['sound', '소리: ' + (D.soundOn ? '켬' : '끔')]] /* 556번: 판 안에서는 HUD 의 작은 단추로 — 캐릭터를 고르는 화면에는 HUD 가 없어 여기 남긴다 */ : [['dex', '스킬 도감']]).concat(rk ? [['rank', '명예의 전당 보기']] : []).concat(chatC() ? [['chat', '개발소식·대화방']] : []).concat(this.charPick ? [] : [['share', '친구 초대 · 공유하기']]).concat([['retry', '다시 하기'], ['exit', SURV_ONLY ? '캐릭터 선택으로' : '모드 선택으로']]); };   /* 485번(2026-12-03 사용자 "죽지 않아도 메인 메뉴에서 공유하기") — 캐릭터를 고르기 전에는 없다(보낼 캐릭터가 없음) */   // 명예의 전당 보기 (377번, 2026-11-26 사용자 "서바이벌 메뉴에 명예의 전당 보기 기능") — 보기만(기록 올리기는 결과 화면에서), 지금 갈래의 판이 먼저 열린다
+  P._menuRows = function () { var D = this.D, rk = D._rankShow && D.constructor.RANK && D.constructor.RANK.surv; return [['resume', '계속하기']].concat(this.charPick ? [['sound', '소리: ' + (D.soundOn ? '켬' : '끔')]] /* 556번: 판 안에서는 HUD 의 작은 단추로 — 캐릭터를 고르는 화면에는 HUD 가 없어 여기 남긴다 */ : [['dex', '스킬 도감']]).concat(rk ? [['rank', '명예의 전당 보기']] : []).concat(authC() ? [['my', '마이 · ' + authC().chip()]] : []).concat(chatC() ? [['chat', '개발소식·대화방']] : []).concat(this.charPick ? [] : [['share', '친구 초대 · 공유하기']]).concat([['retry', '다시 하기'], ['exit', SURV_ONLY ? '캐릭터 선택으로' : '모드 선택으로']]); };   /* 485번(2026-12-03 사용자 "죽지 않아도 메인 메뉴에서 공유하기") — 캐릭터를 고르기 전에는 없다(보낼 캐릭터가 없음) */   // 명예의 전당 보기 (377번, 2026-11-26 사용자 "서바이벌 메뉴에 명예의 전당 보기 기능") — 보기만(기록 올리기는 결과 화면에서), 지금 갈래의 판이 먼저 열린다
   P._drawMenu = function () {
     var D = this.D, ctx = D.ctx, W = D.W, H = D.H, rows = this._menuRows(), pw = Math.min(250, W - 40), rh = 44, ph = 52 + rows.length * (rh + 8) + 6, px = Math.round((W - pw) / 2), py = Math.round(Math.max(60, (H - ph) / 2 - 40)), i;
     ctx.fillStyle = 'rgba(4,6,10,.72)'; ctx.fillRect(0, 0, W, H); D._plate(px, py, pw, ph, 8, false);
@@ -1246,6 +1247,7 @@
     if (!hit) { if (!inBox(this.menuBox, x, y)) this.menu = false; return; }
     if (hit === 'share') { this.sharePend = { id: pid, b: B[i] }; return; }   /* 손을 뗄 때 공유 시트를 연다(결과 화면과 같은 길) */
     if (hit === 'sound') { this.D.toggleSound(); return; }
+    if (hit === 'my') { authC().openMy(this); return; }   /* 731번: 마이 메뉴 — 코드 로그인·닉네임 */
     if (hit === 'chat') { this._chatOpen(false, true); return; }   /* 688번: 대화방 — 메뉴는 열어 둔다(닫으면 일시정지 메뉴로) */
     if (hit === 'dex') { this._dexOpen(); return; }   /* 메뉴는 열어 둔다 — 도감을 닫으면 일시정지 메뉴로 돌아온다 */
     if (hit === 'rank') { this.D._rankShow(false, { stage: this.char === 'archer' ? (this.cls === 'lancer' ? 4 : 3) : this.cls === 'shadow' ? 1 : 0, res: null }); return; }   // 메뉴는 열어 둔다 — 순위 창을 닫으면 일시정지 메뉴로 돌아온다
@@ -1266,7 +1268,7 @@
   P._bind = function () {
     var self = this, D = this.D, cv = D.cv, on = function () { return D.sub === self && !self.done; };
     cv.addEventListener('pointerdown', function (e) { if (!on()) return; e.preventDefault(); var p = D._pos(e), x = p[0], y = p[1]; D.sfx.unlock(); D.bgm.resume();   /* 674번: 캐릭터 고르기·초대·안내 화면을 누를 때도 멈춘 배경음을 다시 튼다 (전에는 그 화면들이 먼저 return 해서 서바이벌에 들어갈 때 막힌 곡이 안 켜졌다) */
-      if (self.charPick) { if (self.charPick.t > 0.3 && inBox(self.chatPickBtn, x, y)) { self._chatOpen(false, true); return; }   /* 692번: 메인 메뉴 개발자 소식(소식 펼침 + 대화방) */ if (self.charPick.t > 0.3) (self.charBtns || []).forEach(function (b) { if (inBox(b, x, y)) self._pickChar(b.k); }); return; }   /* 캐릭터 고르기 (?chars=1) */
+      if (self.charPick) { if (self.charPick.t > 0.3 && self.authPickBtn && inBox(self.authPickBtn, x, y)) { authC().openMy(self); return; }   /* 731번: 왼쪽 위 계정 칩 → 마이 */ if (self.charPick.t > 0.3 && inBox(self.chatPickBtn, x, y)) { self._chatOpen(false, true); return; }   /* 692번: 메인 메뉴 개발자 소식(소식 펼침 + 대화방) */ if (self.charPick.t > 0.3) (self.charBtns || []).forEach(function (b) { if (inBox(b, x, y)) self._pickChar(b.k); }); return; }   /* 캐릭터 고르기 (?chars=1) */
       if (self.invite) { if (self.invite.t > 0.4 && self.invite.t < INVITE.sec - INVITE.out) self.invite.t = INVITE.sec - INVITE.out; return; }   /* 초대 토스트: 누르면 바로 들어간다 */
       if (self.guide) { if (self.guideT > 0.4) { self.guide = false; if (D._raceSnd) D._raceSnd('click'); } return; }   // 시작 안내: 아무 데나 누르면 시작
       if (self.menu) { if (self.dex) self._dexTap(x, y); else self._menuTap(x, y, e.pointerId); return; }
@@ -1724,6 +1726,7 @@
   };
   P._drawChars = function () {   /* 캐릭터 고르는 화면 (주소에 ?chars=1 이 있을 때만) — 칸마다 서 있는 모습·이름·한두 줄 */
     var D = this.D, ctx = D.ctx, W = D.W, H = D.H, L = CHARS.list, bw = Math.min(160, Math.floor((W - 40) / L.length)), bh = 230, x0 = Math.round((W - bw * L.length - 12 * (L.length - 1)) / 2), y0 = Math.round(H * 0.3), i;
+    if (authC() && !this._authAsked) { this._authAsked = true; authC().gate(this); }   /* 731번: 처음이면 로그인·게스트 판 */
     arc0Type(D); this._need([ARC0_ID]); ctx.fillStyle = 'rgba(4,6,10,.8)'; ctx.fillRect(0, 0, W, H); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = 'bold 20px MWFont,sans-serif'; ctx.fillStyle = '#ffe9b0'; ctx.fillText('캐릭터 선택', W / 2, y0 - 34);
     this.charBtns = [];
     for (i = 0; i < L.length; i++) { var c = L[i], bx = x0 + i * (bw + 12), t = D.types[c.unit], im = D.assets.img['u' + c.unit], f = t && t.frames[t.anim.idle[3]]; this.charBtns.push({ x: bx, y: y0, w: bw, h: bh, k: c.k }); D._plate(bx, y0, bw, bh, 7, false);
@@ -1731,7 +1734,8 @@
       ctx.font = 'bold 16px MWFont,sans-serif'; ctx.fillStyle = c.col; ctx.fillText(c.name, bx + bw / 2, y0 + 138); ctx.font = '11px MWFont,sans-serif'; ctx.fillStyle = '#c9cfdd'; var ly = y0 + 160; c.lines.forEach(function (ln) { D._wrap(ln, bw - 16).forEach(function (w2) { ctx.fillText(w2, bx + bw / 2, ly); ly += 15; }); }); }
     ctx.textAlign = 'left';
     /* 688번: 대화방 단추(오른쪽 위) — 처음 그릴 때 최신 개발자 소식을 받아 빨간 점을 정하고, 업데이트 뒤 처음이면 소식 카드를 한 번 띄운다 */
-    var CC = chatC(); this.chatPickBtn = CC ? this._chatBtn(W - 14 - 140, 14, 140, 32, '개발소식·대화방') : null;
+    var CC = chatC(), AC = authC(); this.chatPickBtn = CC ? this._chatBtn(W - 14 - 140, 14, 140, 32, '개발소식·대화방') : null;
+    if (AC) { var cl = AC.chip(), cw = Math.max(80, Math.min(150, ctx.measureText(cl).width + 28)); this.authPickBtn = { x: 14, y: 14, w: cw, h: 32 }; D._plate(14, 14, cw, 32, 5, false); ctx.font = 'bold 12px MWFont,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = AC.isAcct() ? '#8fe89a' : '#ffe9b0'; ctx.fillText(cl, 14 + cw / 2, 14 + 17); } else this.authPickBtn = null;   /* 731번: 계정 칩(닉네임 ✓ 또는 게스트) */
     if (CC && !this._chatPeek) { var self = this; this._chatPeek = true; CC.peek().then(function () { if (self.charPick && !self.done && !self.menu) CC.card(D, { tag: { c: '', lv: 0 } }); }); }
   };
   P._drawGuide = function () {

@@ -19,7 +19,7 @@
   function lsSet(k, v) { try { root.localStorage.setItem(k, v); } catch (e) {} }
   function did() { var d = lsGet(LS.did); if (!/^[A-Za-z0-9_-]{8,40}$/.test(d)) { d = ''; var A = 'abcdefghijklmnopqrstuvwxyz0123456789'; for (var i = 0; i < 20; i++) d += A[Math.floor(Math.random() * A.length)]; lsSet(LS.did, d); } return d; }
   function api() { var m = /[?&]chatapi=([^&]+)/.exec(root.location.search); return m ? decodeURIComponent(m[1]) : (DG.RANK && DG.RANK.api) || ''; }
-  function call(method, path, body) { return root.fetch(api() + path, { method: method, headers: body ? { 'Content-Type': 'application/json' } : undefined, body: body ? JSON.stringify(body) : undefined }).then(function (r) { return r.json(); }); }
+  function call(method, path, body) { var AU = root.MWE && root.MWE.SurvAuth, hd = body ? { 'Content-Type': 'application/json' } : {}; if (AU) hd = AU.hdr(hd); return root.fetch(api() + path, { method: method, headers: hd, body: body ? JSON.stringify(body) : undefined }).then(function (r) { return r.json(); }); }
   function el(tag, css, txt) { var e = doc.createElement(tag); if (css) e.style.cssText = css; if (txt != null) e.textContent = txt; return e; }
   function mmss(s) { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
   /* 기록 값(scores.time 과 같은 규칙 — defense-rank.js svTime): 1~599 버틴 초 · 600 완주 · 601 보스전 · 2001~ 보스 처치(3000 − 걸린 초) */
@@ -31,6 +31,7 @@
 
   /* 패치노트 기록 (696번 — 서버에 못 올려도 비지 않게 게임에 넣어 둔다). 유저가 관심 가질 변화(캐릭터·스킬·난이도 등)만 간단히 — 그림·UI 손질은 올리지 않는다(727번 사용자 지시), 새 버전이 나가면 맨 위에 한 칸 더한다 (700번) */
   var NOTES = [
+    ['1.3.24', ['계정(코드 로그인) 추가 — 시작할 때 로그인·게스트 선택, 코드 6자로 다른 기기에서도 기록과 이름이 이어짐. 마이 메뉴에서 닉네임 변경']],
     ['1.3.23', ['쓰러졌을 때 받은 피해를 적·공격별로 볼 수 있음 — 결과 화면의 「받은 피해 ▸」를 누르면 마지막 열 대와 판 전체 기록']],
     ['1.3.22', ['적 치유 지원 유닛(성령사·사제)이 더 나오지 않음']],
     ['1.3.21', ['디코이 폭발의 석화 범위가 피해 범위의 2배로 넓어짐']],
@@ -101,7 +102,7 @@
     var foot = el('div', 'display:flex;gap:5px;align-items:stretch;');
     var IN = 'box-sizing:border-box;min-width:0;padding:7px 7px;border:1px solid #4a3a26;background:#0e0a07;color:#fff;font:14px MWFont,sans-serif;';
     if (!doc.getElementById('mwchat-css')) { var st = el('style'); st.id = 'mwchat-css'; st.textContent = '.mwchat-in::placeholder{color:#a08f6c;opacity:1}'; doc.head.appendChild(st); }   /* 689번: 안내 글자가 배경에 묻혀 빈 칸처럼 보였다 */
-    var nickI = el('input', IN + 'flex:0 0 76px;'); nickI.className = 'mwchat-in'; nickI.maxLength = 12; nickI.placeholder = '닉네임'; nickI.value = lsGet(LS.nick); nickI.autocomplete = 'off';
+    var nickI = el('input', IN + 'flex:0 0 76px;'); nickI.className = 'mwchat-in'; nickI.maxLength = 12; nickI.placeholder = '닉네임'; nickI.value = lsGet(LS.nick); nickI.autocomplete = 'off'; if (root.MWE && root.MWE.SurvAuth && root.MWE.SurvAuth.isAcct()) { nickI.readOnly = true; nickI.style.opacity = '.75'; }   /* 계정이면 서버가 계정 닉으로 확정 (README 731) */
     var nickMark = function () { nickI.style.borderColor = nickI.value.trim() ? '#4a3a26' : '#c9a44a'; }; nickI.addEventListener('input', nickMark); nickMark();   /* 닉네임이 비어 있으면 금빛 테 — 어디에 넣는지 보이게 */
     var inp = el('input', IN + 'flex:1 1 auto;'); inp.className = 'mwchat-in'; inp.maxLength = 100; inp.placeholder = '한마디 남기기 (100자)'; inp.autocomplete = 'off'; inp.enterKeyHint = 'send';
     var send = el('button', BTN, '보내기'), devTag = el('div', 'display:none;flex:0 0 auto;align-items:center;padding:5px 0;color:#ffd36e;font:bold 13px MWFont,sans-serif;', '👑 개발자'), newsB = el('button', 'display:none;flex:0 0 auto;font:11px MWFont,sans-serif;background:none;border:1px solid #4a3a26;color:#8f7f60;padding:0 5px;cursor:pointer;', '📜 소식'), newsOn = false;
@@ -141,7 +142,7 @@
       if (!mine) { var t = m.tag || {}, bits = [];
         if (!dev) { if (t.c && CLSN[t.c]) bits.push(CLSN[t.c] + (t.lv ? ' Lv' + t.lv : '')); if (t.best) bits.push('최고 ' + bestTxt(t.best)); }
         var nm = el('div', 'font-size:11px;margin:0 4px 2px;color:' + (dev ? '#ffd36e' : '#c9b48a') + ';');
-        nm.appendChild(el('b', '', (dev ? '👑 ' : '') + m.nick)); if (bits.length) nm.appendChild(el('span', 'color:#8f7f60;', ' · ' + bits.join(' · '))); nm.appendChild(el('span', 'color:#6f6248;', ' · ' + ago(m.at, now))); row.appendChild(nm); }
+        nm.appendChild(el('b', '', (dev ? '👑 ' : '') + m.nick + (m.acc ? ' ✓' : ''))); if (bits.length) nm.appendChild(el('span', 'color:#8f7f60;', ' · ' + bits.join(' · '))); nm.appendChild(el('span', 'color:#6f6248;', ' · ' + ago(m.at, now))); row.appendChild(nm); }
       var bub = el('div', 'max-width:82%;padding:6px 10px;line-height:1.45;word-break:break-word;white-space:pre-wrap;cursor:pointer;' + (m.dev === 2 ? 'background:#2a1f10;border:1px solid #c9a44a;color:#ffe9b0;' : dev ? 'background:#2a1f10;border:1px solid #c9a44a;color:#fff2d0;' : mine ? 'background:#3a2f18;border:1px solid #6b5326;color:#fff;' : 'background:#1d1812;border:1px solid #3a2a18;color:#dfe6f5;'), (m.dev === 2 ? '📜 ' : '') + m.msg);
       row.appendChild(bub);
       if (mine) row.appendChild(el('div', 'font-size:10px;color:#6f6248;margin:1px 4px 0;', m.nick + ' · ' + ago(m.at, now)));   /* 689번(사용자 "닉네임은 안보이던데"): 내 말에도 내 닉네임 */
@@ -188,7 +189,7 @@
     var older = function () {
       if (!firstId) return; call('GET', '/chat?did=' + me + '&before=' + firstId).then(function (d) { if (!d || !d.ok) return; more = (d.msgs || []).length >= 30; take(d); render('top'); }).catch(function () { say('이전 대화를 불러오지 못했습니다', true); });
     };
-    var ERR = { slow: '조금 뒤에 다시 보내 주세요', link: '링크는 보낼 수 없습니다', nick: '그 닉네임은 쓸 수 없습니다', ban: '이 기기는 글쓰기가 막혀 있습니다', day: '오늘은 더 보낼 수 없습니다' };
+    var ERR = { slow: '조금 뒤에 다시 보내 주세요', link: '링크는 보낼 수 없습니다', nick: '그 닉네임은 쓸 수 없습니다', ban: '이 기기는 글쓰기가 막혀 있습니다', auth: '로그인이 풀렸습니다 — 마이 메뉴에서 다시 로그인해 주세요', day: '오늘은 더 보낼 수 없습니다' };
     var go = function () {
       var raw = inp.value.trim(), dm = /^\/dev\s*(.*)$/i.exec(raw);
       if (dm) {   /* '/dev 비밀번호' 켜기 · '/dev off' 끄기 */
