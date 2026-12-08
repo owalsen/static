@@ -167,9 +167,11 @@
       subBox.appendChild(el('div', 'color:#8fe89a;font-weight:bold;', res.fac === 'surv' ? '서바이벌 ' + SURV.stages[res.stage].name + ' — ' + (res.time > 600 ? svTime(res.time, res.base) : mmss(res.time) + (res.time >= 600 ? ' 완주' : ' 생존')) : F[res.fac].name + ' ' + (res.stage + 1) + '단계 클리어 — ' + mmss(res.time)));
       var line = el('div', 'display:flex;gap:6px;');
       var inp = el('input', 'flex:1 1 auto;min-width:0;box-sizing:border-box;padding:7px 8px;border:1px solid #4a3a26;background:#0e0a07;color:#fff;font:14px MWFont,sans-serif;');
-      inp.maxLength = 12; inp.placeholder = '닉네임 (12자까지)'; inp.value = lsGet(LS.nick); inp.autocomplete = 'off';
-      if (root.MWE && root.MWE.SurvAuth && root.MWE.SurvAuth.isAcct()) { inp.readOnly = true; inp.style.opacity = '.75'; inp.title = '계정 이름은 마이 메뉴에서 바꿉니다'; }   /* 계정이면 이름은 서버가 계정 닉으로 정한다 (README 731) */
-      var send = el('button', BTN, '기록 올리기'); line.appendChild(inp); line.appendChild(send); subBox.appendChild(line);
+      inp.maxLength = 12; inp.placeholder = '닉네임 (12자까지)'; inp.value = root.MWE && root.MWE.SurvAuth && res.fac === 'surv' ? root.MWE.SurvAuth.nickFor() : lsGet(LS.nick); inp.autocomplete = 'off';
+      var AU = root.MWE && root.MWE.SurvAuth, dice = null;
+      if (AU && res.fac === 'surv') { inp.readOnly = true; inp.style.opacity = '.75'; inp.title = AU.isAcct() ? '계정 이름은 마이 메뉴에서 바꿉니다' : '게스트 이름은 뽑아 줍니다';   /* 서바이벌은 닉네임을 직접 쓰지 않는다 (README 734) */
+        if (!AU.isAcct()) { dice = el('button', BTN, '다시 뽑기'); dice.onclick = function () { inp.value = AU.reroll(); }; } }   /* 계정이면 이름은 서버가 계정 닉으로 정한다 (README 731) */
+      var send = el('button', BTN, '기록 올리기'); line.appendChild(inp); if (dice) line.appendChild(dice); line.appendChild(send); subBox.appendChild(line);
       var msg = el('div', 'min-height:15px;font-size:12px;color:#c9b48a;', res.fac === 'surv' ? '닉네임·기록·스킬이 순위표에 공개됩니다' : '닉네임·기록·편성이 순위표에 공개됩니다'); subBox.appendChild(msg);
       var go = function () {
         var nick = inp.value.replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 12); if (!nick) { msg.style.color = '#ff9a8a'; msg.textContent = '닉네임을 입력하세요'; inp.focus(); return; }

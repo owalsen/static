@@ -23,6 +23,13 @@
   A.hdr = function (h) { h = h || {}; var t = lsGet(K.token); if (t && lsGet(K.mode) === 'acct') h.Authorization = 'Bearer ' + t; return h; };
   A.chip = function () { var n = lsGet(NICK); return A.isAcct() ? (n || '계정') + ' ✓' : '게스트'; };
   A.did = did;
+  /* 게스트 닉네임 (README 734): 직접 쓰지 않고 한글 별명을 뽑아 준다 — 「형용사 + 동물·사물 + 두 자리 수」(최대 11자). 이미 쓰던 닉네임이 있으면 그대로 둔다 */
+  var ADJ = ['용감한', '졸린', '배고픈', '수줍은', '날쌘', '엉뚱한', '느긋한', '씩씩한', '따끈한', '새침한', '듬직한', '반짝이는', '심심한', '든든한', '수상한', '명랑한', '얼어붙은', '불타는', '떠돌이', '고독한', '말많은', '빠른', '조용한', '당당한', '허기진', '신난', '깜찍한', '무뚝뚝', '눈부신', '장난꾸러기'],
+    NOUN = ['호랑이', '두꺼비', '다람쥐', '부엉이', '고래', '도깨비', '너구리', '수달', '거북이', '독수리', '여우', '펭귄', '멧돼지', '고슴도치', '해파리', '까마귀', '곰돌이', '사마귀', '낙타', '청설모', '칼잡이', '방랑자', '파수꾼', '궁수', '대장장이', '약초꾼', '떡볶이', '호빵', '감자', '주먹밥'];
+  function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+  A.rollNick = function () { var n; for (var i = 0; i < 20; i++) { n = pick(ADJ) + ' ' + pick(NOUN) + (10 + Math.floor(Math.random() * 90)); if (n.length <= 12) break; } return n.slice(0, 12); };
+  A.nickFor = function () { var n = lsGet(NICK); if (!n) { n = A.rollNick(); lsSet(NICK, n); } return n; };
+  A.reroll = function () { var n = A.rollNick(); lsSet(NICK, n); return n; };
 
   function req(method, path, body) {
     var h = A.hdr(body ? { 'Content-Type': 'application/json' } : {});
@@ -192,6 +199,7 @@
   A.gate = function (S) {
     if (!MWE.DefenseGame || !api()) return;
     var m = lsGet(K.mode);
+    A.nickFor();
     if (m === 'acct') { A.ensure(); return; }
     if (m === 'guest') return;
     if (S._authOpen) return; S._authOpen = true;
