@@ -92,7 +92,7 @@
     var PL = plateCss(g, 16), BTN = BTN0 + plateCss(g, 8), me = did();
     var wrap = el('div', 'position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:rgba(6,8,12,.72);touch-action:manipulation;');
     var box = el('div', 'box-sizing:border-box;width:min(380px,96vw);height:min(640px,94vh);height:min(640px,94dvh);display:flex;flex-direction:column;gap:6px;padding:2px;color:#dfe6f5;font:13px MWFont,sans-serif;' + PL);
-    var head = el('div', 'display:flex;align-items:center;justify-content:space-between;'), ttl = el('b', 'font-size:17px;color:#ffd36e;', '개발소식·대화방'); head.appendChild(ttl);
+    var head = el('div', 'display:flex;align-items:center;justify-content:space-between;'), ttl = el('b', 'font-size:17px;color:#ffd36e;', '개발소식'); head.appendChild(ttl);
     var closeB = el('button', BTN, '닫기'); head.appendChild(closeB); box.appendChild(head);
     var tab = opt.news ? 'patch' : 'chat', tabs = el('div', 'display:flex;gap:6px;'), tabB = {};   /* 696번: 탭 둘 — 패치노트 / 대화방 */
     [['patch', '패치노트'], ['chat', '대화방']].forEach(function (t) { var b = el('button', BTN0 + plateCss(g, 8) + 'flex:1;', t[1]); b.onclick = function () { tab = t[0]; applyTab(); if (tab === 'chat' && list) list.scrollTop = list.scrollHeight; }; tabB[t[0]] = b; tabs.appendChild(b); }); box.appendChild(tabs);
@@ -114,7 +114,7 @@
     devOff.onclick = function () { try { root.localStorage.removeItem(LS.dev); } catch (e) {} devUi(); render(); say('개발자 모드를 껐습니다'); };
     foot.appendChild(newsB); foot.appendChild(inp); foot.appendChild(send); box.appendChild(foot);
     newsB.onclick = function () { newsOn = !newsOn; newsB.style.color = newsOn ? '#ffd36e' : '#8f7f60'; newsB.style.borderColor = newsOn ? '#c9a44a' : '#4a3a26'; inp.placeholder = newsOn ? '패치노트 (\\n = 줄바꿈, 600자)' : '개발자로 한마디'; inp.focus(); };
-    var devUi = function () { var on = !!devKey(); ttl.textContent = on ? '개발소식·대화방 · 개발자 모드' : '개발소식·대화방'; nickI.style.display = on ? 'none' : ''; devTag.style.display = on ? 'flex' : 'none'; devOff.style.display = on ? '' : 'none'; newsB.style.display = on ? '' : 'none'; inp.maxLength = on ? 600 : 100; if (!on) newsOn = false; inp.placeholder = on ? (newsOn ? '패치노트 (\\n = 줄바꿈, 600자)' : '개발자로 한마디') : '한마디 남기기 (100자)'; };
+    var devUi = function () { var on = !!devKey(); ttl.textContent = on ? '개발소식 · 개발자 모드' : '개발소식'; nickI.style.display = on ? 'none' : ''; devTag.style.display = on ? 'flex' : 'none'; devOff.style.display = on ? '' : 'none'; newsB.style.display = on ? '' : 'none'; inp.maxLength = on ? 600 : 100; if (!on) newsOn = false; inp.placeholder = on ? (newsOn ? '패치노트 (\\n = 줄바꿈, 600자)' : '개발자로 한마디') : '한마디 남기기 (100자)'; };
     devUi();
     wrap.appendChild(box); doc.body.appendChild(wrap);
     STOP.forEach(function (t) { box.addEventListener(t, function (e) { e.stopPropagation(); }); });
