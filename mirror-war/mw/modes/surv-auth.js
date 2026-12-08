@@ -254,7 +254,9 @@
   /* 쪽지 확인 (README 746): 게임 시작(캐릭터 고르기)·대화방을 열 때. 계정이면 토큰을 먼저 새로 받고 */
   A.checkInbox = function (S) {
     if (!api() || S._authOpen) return;
-    var go = function () { req('GET', '/inbox?did=' + encodeURIComponent(did())).then(function (d) { if (!d || !d.ok || !d.list || !d.list.length || S._authOpen) return; S._authOpen = true; open(S, 'inbox', function () { S._authOpen = false; }, d.list); }).catch(function () {}); };
+    var go = function () { req('GET', '/inbox?did=' + encodeURIComponent(did())).then(function (d) { if (!d || !d.ok || !d.list) return;
+      var mine = lsGet(K.code); d.list = d.list.filter(function (m) { if (m.kind === 'code' && m.msg === mine) { req('POST', '/inbox/read', { did: did(), id: m.id }).catch(function () {}); return false; } return true; });   /* 이미 이 기기의 코드면 다 쓴 복구 쪽지 — 지우고 안 띄운다 (README 748) */
+      if (!d.list.length || S._authOpen) return; S._authOpen = true; open(S, 'inbox', function () { S._authOpen = false; }, d.list); }).catch(function () {}); };
     if (lsGet(K.mode) === 'acct') A.ensure().then(function (ok) { if (ok) go(); }); else go();
   };
   A.gate = function (S) {
