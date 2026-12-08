@@ -754,6 +754,8 @@
   P._rankRes = function () {
     var self = this, stage = this.char === 'archer' ? (this.cls === 'lancer' ? 4 : 3) : this.cls === 'shadow' ? 1 : 0   /* 478번: 순위 칸 3 = 마법궁수 · 4 = 마법창병 */, win = this.over === 'win' || this.cleared   /* 보스전에서 쓰러져도 10분 완주는 완주다 (README 416) */, test = (root.location.search || '').replace(/^\?/, '').split('&').some(function (kv) { var k = kv.split('=')[0]; return k && ['mode', 'tut', 'mute', 'game', 'chk', 'bgmvol', 'cls', 'inv', 'by'].indexOf(k) < 0   /* cls = 갈래로 바로 시작하는 주소 — 올릴 수 있다 (2026-11-23 사용자 "해당 클래스로 시작해도 작성할 수 있게") */; });
     if (!this.over) return null; if (test) return { stage: stage, res: null, msg: '시험용 주소로 시작한 판은 기록을 올릴 수 없습니다' };
+    if (!this._playSent) { this._playSent = true; var AU = root.MWE && root.MWE.SurvAuth;   /* 전적 (README 736): 판이 끝나면 한 번 알린다 — 기록 순위와 별개, 실패해도 조용히 넘어간다. 부활한 판은 처음 쓰러졌을 때까지만 센다 */
+      if (AU && AU.req) { try { AU.req('POST', '/play', { did: AU.did(), time: Math.max(0, Math.min(3600, Math.floor(this.t))), kills: this.kills || 0, full: win ? 1 : 0, boss: this.bossKill ? 1 : 0 }).catch(function () {}); } catch (e) {} } }
     if (!win && !this._rage()) return { stage: stage, res: null, msg: '최후의 3분(' + mmss(CFG.RAGE.at) + ')까지 버티면 기록을 올릴 수 있습니다' };
     var units = this._skList().map(function (k) { return [String(SK[k].name).slice(0, 16), self.sk[k]]; }).slice(0, 40);
     var BR = this.bossF, bdmg = BR && BR.u ? Math.round(Math.max(0, Math.min(1e6, BR.u.life0 - Math.max(0, BR.u.life)))) : 0;   /* 보스전 순위 (README 417, 2026-11-27 사용자 "준 피해량으로 가자"): 서버는 time 큰 순 → base 큰 순으로 줄을 세운다. 10분 전 사망 = 버틴 초(1~599) · 보스전 없이 완주 = 600 · 보스전에서 쓰러짐 = 601 + base 에 보스에게 준 피해 · 보스 처치 = 3000 − 걸린 초(빨리 잡을수록 크다) */
@@ -1656,7 +1658,7 @@
   };
   P._devWave = function (t) {
     var T = this.D.time, h = this.hero; this.t = t; this.foes = [];   /* 647번(사용자 "보스전 클리어 모달에서 웨이브 다시 누르면 거기로 넘어가야 하는데 막힘 — 어떤 화면이든 무시하고 해당 웨이브로"): 끝 화면·보스전·보스전 물음·스킬 카드·설명·메뉴·안내를 모두 걷고, 죽었으면 살려서 옮긴다 */
-    this.over = null; this.overT = 0; this.overBtns = null; this.bossF = null; this.bossAsk = null; this.bossPre = false; this.padH = 0; this.padV = null; this.padPt = null; this.padI = -1; this.cleared = false; this.bossKill = false;
+    this._playSent = false; this.over = null; this.overT = 0; this.overBtns = null; this.bossF = null; this.bossAsk = null; this.bossPre = false; this.padH = 0; this.padV = null; this.padPt = null; this.padI = -1; this.cleared = false; this.bossKill = false;
     if (this.cards && !(this.cards[0] && this.cards[0].cls)) this.cards = null; this.info = null; this.press = null; this.menu = false; this.guide = false; this.invite = null; this.dex = null; this.stick = null; this.keys = {};
     if (h) { if (h.state === 'dead' || h.hp <= 0) { h.hp = h.maxHp; h.state = 'idle'; h.at = 0; h.deadT = 0; h.fade = 0; this.invUntil = T + 2; } }
     this.shots = this.shots.filter(function (x) { return !x.foe; }); this.marks = []; this.rushWarn = null; this.siegeWarn = null; this.bossWait = null; this.barr = null;

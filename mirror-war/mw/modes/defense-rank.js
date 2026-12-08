@@ -99,8 +99,13 @@
       var pf = el('div', 'display:none;flex-direction:column;gap:5px;padding-top:6px;border-top:1px solid rgba(168,130,58,.5);'); cb.appendChild(pf);
       call('GET', '/profile?stage=' + ST + '&nick=' + encodeURIComponent(r.nick) + '&time=' + r.time).then(function (d) {
         if (!ov.parentNode || !d || !d.ok) return;
-        var o = d.recs.filter(function (q) { return q.stage !== ST; }); if (!o.length) return;
-        pf.style.display = 'flex'; pf.appendChild(el('div', 'color:#c9b48a;', '다른 갈래 기록'));
+        var o = d.recs.filter(function (q) { return q.stage !== ST; }); if (!o.length && !d.st) return;
+        pf.style.display = 'flex';
+        if (d.st) { var t = d.st, h = Math.floor(t.secs / 3600), m2 = Math.floor(t.secs % 3600 / 60);   /* 전적: 판 수·처치·버틴 시간·완주·보스 처치 */
+          pf.appendChild(el('div', 'color:#c9b48a;', '전적'));
+          var sg = el('div', 'display:flex;flex-wrap:wrap;gap:4px 12px;color:#ffe9b0;font-size:12px;');
+          [['판', t.games], ['처치', Number(t.kills).toLocaleString()], ['버틴 시간', (h ? h + '시간 ' : '') + m2 + '분'], ['10분 완주', t.full], ['보스 처치', t.boss]].forEach(function (x) { var c = el('span', '', ''); c.appendChild(el('span', 'color:#a08f6c;', x[0] + ' ')); c.appendChild(doc.createTextNode(String(x[1]))); sg.appendChild(c); }); pf.appendChild(sg); }
+        if (o.length) pf.appendChild(el('div', 'color:#c9b48a;', '다른 갈래 기록'));
         o.forEach(function (q) { q.nick = d.nick; q.ti = d.ti;
           var ln = el('div', 'display:flex;align-items:baseline;gap:8px;padding:5px 6px;background:#0e0a07;border:1px solid #3a2a18;cursor:pointer;');
           ln.appendChild(el('span', 'width:56px;color:#ffe9b0;', SURV.stages[q.stage].name)); ln.appendChild(el('span', 'flex:1 1 auto;color:#dfe6f5;', svTime(q.time, q.base))); ln.appendChild(el('span', 'color:#9cc0ff;font-size:11px;', 'Lv ' + q.lost)); ln.appendChild(el('span', 'color:#ffd36e;font-size:11px;', q.rank + '위'));
