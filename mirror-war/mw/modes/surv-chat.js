@@ -142,7 +142,7 @@
       if (!mine) { var t = m.tag || {}, bits = [];
         if (!dev) { if (t.c && CLSN[t.c]) bits.push(CLSN[t.c] + (t.lv ? ' Lv' + t.lv : '')); if (t.best) bits.push('최고 ' + bestTxt(t.best)); }
         var nm = el('div', 'font-size:11px;margin:0 4px 2px;color:' + (dev ? '#ffd36e' : '#c9b48a') + ';');
-        nm.appendChild(el('b', '', (dev ? '👑 ' : '') + m.nick + (m.acc ? ' ✓' : ''))); if (bits.length) nm.appendChild(el('span', 'color:#8f7f60;', ' · ' + bits.join(' · '))); nm.appendChild(el('span', 'color:#6f6248;', ' · ' + ago(m.at, now))); row.appendChild(nm); }
+        var tb = !dev && DG.RANK && DG.RANK.ti ? DG.RANK.ti(m.ti, 9) : null; if (tb) nm.appendChild(tb); nm.appendChild(el('b', '', (dev ? '👑 ' : '') + m.nick + (m.acc ? ' ✓' : ''))); if (bits.length) nm.appendChild(el('span', 'color:#8f7f60;', ' · ' + bits.join(' · '))); nm.appendChild(el('span', 'color:#6f6248;', ' · ' + ago(m.at, now))); row.appendChild(nm); }
       var bub = el('div', 'max-width:82%;padding:6px 10px;line-height:1.45;word-break:break-word;white-space:pre-wrap;cursor:pointer;' + (m.dev === 2 ? 'background:#2a1f10;border:1px solid #c9a44a;color:#ffe9b0;' : dev ? 'background:#2a1f10;border:1px solid #c9a44a;color:#fff2d0;' : mine ? 'background:#3a2f18;border:1px solid #6b5326;color:#fff;' : 'background:#1d1812;border:1px solid #3a2a18;color:#dfe6f5;'), (m.dev === 2 ? '📜 ' : '') + m.msg);
       row.appendChild(bub);
       if (mine) row.appendChild(el('div', 'font-size:10px;color:#6f6248;margin:1px 4px 0;', m.nick + ' · ' + ago(m.at, now)));   /* 689번(사용자 "닉네임은 안보이던데"): 내 말에도 내 닉네임 */

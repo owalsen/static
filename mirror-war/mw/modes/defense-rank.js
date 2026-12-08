@@ -18,6 +18,9 @@
   function mmss(s) { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
   /* 서바이벌 기록의 표시 (README 417): time 1~600 = 버틴 시간 · 601 = 보스전에서 쓰러짐(base = 보스에게 준 피해) · 2001~ = 보스 처치(3000 − 걸린 초) */
   function svTime(t, base) { t = Math.round(t); return t >= 2000 ? '보스전 클리어 ' + mmss(3000 - t) : t > 600 ? (base != null ? '보스전 ' + Number(base).toLocaleString() : '보스전') : mmss(t); }
+  /* 칭호 (README 733): 서바이벌 기록으로 서버가 계산한 모양 — 능력치와 상관없다. 1 10분 완주 · 2 보스전 · 3 보스 처치 · 4 전천후(네 갈래 모두 10분 완주 이상). 대화방도 같은 걸 쓴다 */
+  var TI = [null, ['10분 완주', '#9fd0a0'], ['보스전', '#9cc0ff'], ['보스 처치', '#ffb35a'], ['전천후', '#ffd36e']];
+  DG.RANK.ti = function (n, sz) { var t = TI[n | 0]; if (!t) return null; var e = doc.createElement('span'); e.textContent = t[0]; e.style.cssText = 'color:' + t[1] + ';font-size:' + (sz || 10) + 'px;border:1px solid ' + t[1] + ';padding:0 3px;margin-right:4px;white-space:nowrap;opacity:.9;'; return e; };
   function el(tag, css, txt) { var e = doc.createElement(tag); if (css) e.style.cssText = css; if (txt != null) e.textContent = txt; return e; }
   function call(method, path, body) {
     var AU = root.MWE && root.MWE.SurvAuth, hd = body ? { 'Content-Type': 'application/json' } : {}; if (AU) hd = AU.hdr(hd);   /* 계정이면 토큰을 싣는다 (README 731) */
@@ -65,13 +68,13 @@
       var base = '../mw/modes/', tags = doc.getElementsByTagName('script'), ti; for (ti = 0; ti < tags.length; ti++) { var m = /^(.*\/)defense\.js(\?.*)?$/.exec(tags[ti].getAttribute('src') || ''); if (m && /modes\/$/.test(m[1])) base = m[1]; }
       var sc = doc.createElement('script'); sc.src = base + 'survival.js'; sc.onload = function () { cb(MWE.SurvivalGame ? MWE.SurvivalGame.SK : null); }; sc.onerror = function () { cb(null); }; doc.head.appendChild(sc);
     };
-    var card = function (r, rank) {
-      var CK = ['venom', 'shadow', '', 'marcher', 'lancer'][view.stage] || 'venom', NOSEL = '-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;';
+    var card = function (r, rank, stg) {
+      var ST = stg == null ? view.stage : stg, CK = ['venom', 'shadow', '', 'marcher', 'lancer'][ST] || 'venom', NOSEL = '-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;';
       var ov = el('div', 'position:fixed;inset:0;z-index:51;display:flex;align-items:center;justify-content:center;background:rgba(6,8,12,.78);touch-action:manipulation;' + NOSEL);
       var cb = el('div', 'box-sizing:border-box;width:min(340px,92vw);max-height:92vh;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:2px;color:#dfe6f5;font:13px MWFont,sans-serif;' + PL);
       var hd = el('div', 'display:flex;align-items:center;justify-content:space-between;gap:8px;'), nm = el('div', 'flex:1 1 auto;min-width:0;');
       nm.appendChild(el('div', 'font:bold 18px MWFont,sans-serif;color:#ffd36e;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;', r.nick));
-      nm.appendChild(el('div', 'font-size:11px;color:#c9b48a;margin-top:2px;', '서바이벌 · ' + SURV.stages[view.stage].name + ' · ' + (rank + 1) + '위'));
+      var sub = el('div', 'font-size:11px;color:#c9b48a;margin-top:2px;'), tb = DG.RANK.ti(r.ti); if (tb) sub.appendChild(tb); sub.appendChild(doc.createTextNode('서바이벌 · ' + SURV.stages[ST].name + ' · ' + (rank + 1) + '위')); nm.appendChild(sub);
       var cl = el('button', BTN, '닫기'); hd.appendChild(nm); hd.appendChild(cl); cb.appendChild(hd);
       var rows = [r.time > 600 ? ['보스전', r.time >= 2000 ? '클리어 ' + mmss(3000 - r.time) : '피해 ' + Number(r.base).toLocaleString()] : ['생존 시간', mmss(r.time) + (r.time >= 600 ? '  (완주)' : '')], ['처치', String(r.kills)], ['레벨', String(r.lost)]];
       (r.cards || []).slice(0, 3).forEach(function (c) { var m2 = /^(적 레벨)\s*(.+)$/.exec(c); if (m2) rows.push([m2[1], m2[2]]); });
@@ -92,6 +95,17 @@
         var d = ''; try { d = s && s.desc ? String(s.desc(Math.max(1, Math.min(5, lv)), ev)) : ''; } catch (e) {}
         tip.appendChild(el('div', 'color:#dfe6f5;font-size:12px;line-height:1.5;', d || '설명을 찾지 못했습니다 (지금 판에는 없는 스킬)'));
       };
+      /* 프로필 (README 733): 이 영웅의 다른 갈래 기록 — 누르면 그 기록의 카드 */
+      var pf = el('div', 'display:none;flex-direction:column;gap:5px;padding-top:6px;border-top:1px solid rgba(168,130,58,.5);'); cb.appendChild(pf);
+      call('GET', '/profile?stage=' + ST + '&nick=' + encodeURIComponent(r.nick) + '&time=' + r.time).then(function (d) {
+        if (!ov.parentNode || !d || !d.ok) return;
+        var o = d.recs.filter(function (q) { return q.stage !== ST; }); if (!o.length) return;
+        pf.style.display = 'flex'; pf.appendChild(el('div', 'color:#c9b48a;', '다른 갈래 기록'));
+        o.forEach(function (q) { q.nick = d.nick; q.ti = d.ti;
+          var ln = el('div', 'display:flex;align-items:baseline;gap:8px;padding:5px 6px;background:#0e0a07;border:1px solid #3a2a18;cursor:pointer;');
+          ln.appendChild(el('span', 'width:56px;color:#ffe9b0;', SURV.stages[q.stage].name)); ln.appendChild(el('span', 'flex:1 1 auto;color:#dfe6f5;', svTime(q.time, q.base))); ln.appendChild(el('span', 'color:#9cc0ff;font-size:11px;', 'Lv ' + q.lost)); ln.appendChild(el('span', 'color:#ffd36e;font-size:11px;', q.rank + '위'));
+          ln.onclick = function () { shut(); card(q, q.rank - 1, q.stage); }; pf.appendChild(ln); });
+      }).catch(function () {});
       grid.appendChild(el('span', 'color:#a08f6c;font-size:12px;', '불러오는 중…'));
       needSK(function (SK) {
         if (!ov.parentNode) return; grid.textContent = '';
@@ -125,7 +139,7 @@
           var row = el('div', 'padding:7px 9px;border-bottom:1px solid #221912;cursor:pointer;' + (r.me ? 'background:#22301f;' : ''));
           var top = el('div', 'display:flex;align-items:baseline;gap:8px;');
           top.appendChild(el('span', 'width:22px;text-align:right;color:' + (i < 3 ? '#ffd36e' : '#a08f6c') + ';font-weight:bold;', String(i + 1)));
-          top.appendChild(el('span', 'flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:' + (r.me ? '#8fe89a' : '#dfe6f5') + ';', r.nick + (r.me ? ' (나)' : '')));
+          var nmE = el('span', 'flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:' + (r.me ? '#8fe89a' : '#dfe6f5') + ';'), tb = DG.RANK.ti(r.ti, 9); if (tb) nmE.appendChild(tb); nmE.appendChild(doc.createTextNode(r.nick + (r.me ? ' (나)' : ''))); top.appendChild(nmE);
           top.appendChild(el('span', 'color:#ffe9b0;font-weight:bold;', view.fac === 'surv' ? svTime(r.time, r.base) : mmss(r.time)));
           row.appendChild(top);
           var more = el('div', 'display:none;margin:5px 0 0 30px;color:#c9b48a;font-size:11px;line-height:1.5;');
