@@ -197,7 +197,7 @@
       } else {
         addRecs();
         body.appendChild(btn('계정 만들기 — 지금 기록을 계정으로', scr.make, { hot: 1, fs: 14, css: 'padding:9px 0;' }));
-        body.appendChild(btn('로그인 — 코드로 다른 기기 계정', scr.login, { fs: 14, css: 'padding:8px 0;' }));
+        body.appendChild(btn('로그인', scr.login, { fs: 14, css: 'padding:8px 0;' }));
       }
       body.appendChild(nt);
       var ft = el('div', 'flex:none;display:flex;flex-direction:column;gap:8px;');
