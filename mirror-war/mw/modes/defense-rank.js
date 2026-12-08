@@ -178,12 +178,15 @@
         if (!AU.isAcct()) { dice = el('button', BTN + 'white-space:nowrap;flex:0 0 auto;', '다시 뽑기'); dice.onclick = function () { inp.value = AU.reroll(); }; } }   /* 계정이면 이름은 서버가 계정 닉으로 정한다 (README 731) */
       var send = el('button', BTN + 'white-space:nowrap;flex:0 0 auto;', '기록 올리기'); line.appendChild(inp); if (dice) line.appendChild(dice); line.appendChild(send); subBox.appendChild(line);
       /* 게스트가 서바이벌 기록을 올릴 때: [가입하고 올리기](계정 만들기 → 올리기) 또는 [그냥 올리기] (README 735) */
-      var joinB = null; if (AU && res.fac === 'surv' && !AU.isAcct()) { send.textContent = '그냥 올리기'; joinB = el('button', BTN, '가입하고 올리기'); joinB.style.width = '100%'; subBox.appendChild(joinB); }
-      var msg = el('div', 'min-height:15px;font-size:12px;color:#c9b48a;', res.fac === 'surv' ? '닉네임·기록·스킬이 순위표에 공개됩니다' : '닉네임·기록·편성이 순위표에 공개됩니다'); subBox.appendChild(msg);
+      var joinB = null, must = !!(AU && res.fac === 'surv' && !AU.isAcct() && res.time >= 600);   /* 10분 완주 이상은 가입해야 올린다 (README 742) */
+      if (AU && res.fac === 'surv' && !AU.isAcct()) { send.textContent = '그냥 올리기'; joinB = el('button', BTN, '가입하고 올리기'); joinB.style.width = '100%'; subBox.appendChild(joinB);
+        if (must) { send.style.display = 'none'; if (dice) dice.style.display = 'none'; } }
+      var msg = el('div', 'min-height:15px;font-size:12px;color:#c9b48a;', res.fac === 'surv' ? (must ? '10분 완주 이상의 기록은 가입해야 올릴 수 있어요. 가입하면 이 기록이 바로 올라갑니다' : '닉네임·기록·스킬이 순위표에 공개됩니다') : '닉네임·기록·편성이 순위표에 공개됩니다'); subBox.appendChild(msg);
       var go = function () {
         var nick = inp.value.replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 12); if (!nick) { msg.style.color = '#ff9a8a'; msg.textContent = '닉네임을 입력하세요'; inp.focus(); return; }
         lsSet(LS.nick, nick); send.disabled = true; msg.style.color = '#c9b48a'; msg.textContent = '올리는 중…';
         call('POST', '/score', { did: did(), nick: nick, fac: res.fac, stage: res.stage, time: res.time, base: res.base, lost: res.lost, kills: res.kills, units: res.units, cards: res.cards, ver: DG.GAME_VER || DG.RANK.ver })   /* 버전 = 그 판의 게임 버전(화면 왼쪽 위 숫자)이 저절로 들어간다 (2026-11-23 사용자) — 전에는 손으로 올리던 README 번호 */.then(function (d) {
+          if (d && d.err === 'login') { send.disabled = false; msg.style.color = '#ff9a8a'; msg.textContent = '10분 완주 이상의 기록은 가입해야 올릴 수 있어요'; return; }
           if (d && d.err === 'auth') { send.disabled = false; msg.style.color = '#ff9a8a'; msg.textContent = '로그인이 풀렸습니다 — 마이 메뉴에서 다시 로그인해 주세요'; return; }
           if (!d || !d.ok) throw new Error('fail');
           g._rankSent = sentKey; msg.style.color = '#8fe89a';
