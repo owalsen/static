@@ -136,7 +136,8 @@
     var seq = 0;
     var load = function () {
       var my = ++seq; list.textContent = ''; list.appendChild(el('div', 'padding:18px;text-align:center;color:#a08f6c;', '불러오는 중…')); foot.textContent = '';
-      call('GET', '/top?fac=' + view.fac + '&stage=' + view.stage + '&did=' + did()).then(function (d) {
+      var GV = DG.GAME_VER || DG.RANK.ver;   /* README 756: 서바이벌은 버전마다 한 줄 — 아래 '내 기록'은 지금 버전의 내 줄 */
+      call('GET', '/top?fac=' + view.fac + '&stage=' + view.stage + '&did=' + did() + (view.fac === 'surv' ? '&ver=' + encodeURIComponent(GV) : '')).then(function (d) {
         if (my !== seq) return; list.textContent = '';
         if (!d || !d.ok) { list.appendChild(el('div', 'padding:18px;text-align:center;color:#ff9a8a;', '순위를 불러오지 못했습니다')); return; }
         if (!d.top.length) list.appendChild(el('div', 'padding:18px;text-align:center;color:#a08f6c;', '아직 기록이 없습니다. 첫 기록의 주인공이 되어 보세요.'));
@@ -146,6 +147,7 @@
           top.appendChild(el('span', 'width:22px;text-align:right;color:' + (i < 3 ? '#ffd36e' : '#a08f6c') + ';font-weight:bold;', String(i + 1)));
           var nmE = el('span', 'flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:' + (r.me ? '#8fe89a' : '#dfe6f5') + ';'), tb = DG.RANK.ti(r.ti, 9); if (tb) nmE.appendChild(tb); nmE.appendChild(doc.createTextNode(r.nick + (r.me ? ' (나)' : ''))); top.appendChild(nmE);
           top.appendChild(el('span', 'color:#ffe9b0;font-weight:bold;', view.fac === 'surv' ? svTime(r.time, r.base) : mmss(r.time)));
+          if (view.fac === 'surv' && r.ver) top.appendChild(el('span', 'flex:0 0 auto;color:#8f7f60;font-size:10px;', (/\./.test(r.ver) ? 'v' : '') + r.ver));   /* 줄마다 버전 (README 756) */
           row.appendChild(top);
           var more = el('div', 'display:none;margin:5px 0 0 30px;color:#c9b48a;font-size:11px;line-height:1.5;');
           var sv2 = view.fac === 'surv';
@@ -157,7 +159,8 @@
           row.onclick = function () { more.style.display = more.style.display === 'none' ? 'block' : 'none'; };
           list.appendChild(row);
         });
-        foot.textContent = d.me ? '내 기록 ' + (view.fac === 'surv' ? svTime(d.me.time) : mmss(d.me.time)) + ' — ' + d.me.rank + '위 / ' + d.total + '명' : d.total ? '기록 ' + d.total + '명' : '';
+        var sv3 = view.fac === 'surv', unit = sv3 ? '줄' : '명';
+        foot.textContent = d.me ? '내 기록' + (sv3 ? '(v' + GV + ')' : '') + ' ' + (sv3 ? svTime(d.me.time) : mmss(d.me.time)) + ' — ' + d.me.rank + '위 / ' + d.total + unit : d.total ? '기록 ' + d.total + unit : '';
       }).catch(function () { if (my !== seq) return; list.textContent = ''; list.appendChild(el('div', 'padding:18px;text-align:center;color:#ff9a8a;', '순위 서버에 연결하지 못했습니다')); });
     };
     var tabs = function () {
@@ -190,7 +193,8 @@
           if (d && d.err === 'auth') { send.disabled = false; msg.style.color = '#ff9a8a'; msg.textContent = '로그인이 풀렸습니다 — 마이 메뉴에서 다시 로그인해 주세요'; return; }
           if (!d || !d.ok) throw new Error('fail');
           g._rankSent = sentKey; msg.style.color = '#8fe89a';
-          msg.textContent = d.best ? d.rank + '위 / ' + d.total + '명 — 내 최고 기록입니다' : '전에 올린 기록(' + (res.fac === 'surv' ? svTime(d.time) : mmss(d.time)) + ')이 더 ' + (res.fac === 'surv' ? '좋습니다' : '빠릅니다') + ' — ' + d.rank + '위 / ' + d.total + '명';
+          var sv4 = res.fac === 'surv', un = sv4 ? '줄' : '명';
+          msg.textContent = d.best ? d.rank + '위 / ' + d.total + un + ' — ' + (sv4 ? '이 버전의 내 최고 기록입니다' : '내 최고 기록입니다') : (sv4 ? '이 버전에 ' : '') + '전에 올린 기록(' + (sv4 ? svTime(d.time) : mmss(d.time)) + ')이 더 ' + (sv4 ? '좋습니다' : '빠릅니다') + ' — ' + d.rank + '위 / ' + d.total + un;
           line.style.display = 'none'; view.fac = res.fac; view.stage = res.stage; tabs(); load();
         }).catch(function () { send.disabled = false; msg.style.color = '#ff9a8a'; msg.textContent = '올리지 못했습니다. 잠시 뒤 다시 눌러 주세요'; });
       };
