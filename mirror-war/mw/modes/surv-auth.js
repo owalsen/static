@@ -133,6 +133,10 @@
       box.appendChild(note('이 코드가 로그인 열쇠입니다', '#e0b060'));
       box.appendChild(note('꼭 적어 두거나 화면을 캡처해 두세요. 다른 기기에서 이 코드만 누르면 내 기록이 이어집니다.'));
       box.appendChild(btn('확인했어요', scr.nick, { hot: 1, fs: 17, css: 'padding:10px 0;' }));
+      /* 가입 취소 (README 738): 방금 만든 계정만 서버에서 지우고(기록은 게스트 것으로 남음) 게스트로 돌아간다 */
+      box.appendChild(btn('가입 취소', function () { if (busy) return; busy = true;
+        req('POST', '/me/cancel').then(function (d) { busy = false; if (d && d.ok) { lsSet(K.token, ''); lsSet(K.code, ''); lsSet(K.mode, 'guest'); S_back(); } else scr.code(code); }).catch(function () { busy = false; });
+      }, { fs: 13, col: '#a08f6c', css: 'padding:6px 0;' }));
       /* 다시 뽑기 (README 733): 마음에 안 들면 새 코드를 받는다 — 옛 코드는 바로 무효. 마이 메뉴의 「새로 받기」와 같은 서버 길 */
       box.appendChild(btn('다시 뽑기', function () { if (busy) return; busy = true;
         req('POST', '/me/recode').then(function (d) { busy = false; if (d && d.ok) { lsSet(K.code, d.code); lsSet(K.token, d.token); scr.code(d.code); } }).catch(function () { busy = false; });
@@ -205,7 +209,7 @@
       ft.appendChild(back(close)); box.appendChild(ft);
       if (acct && !info) load();
     };
-    var S_back = function () { if (screen === 'my') scr.my(null); else scr.start(); };
+    var S_back = function () { if (screen === 'my') scr.my(null); else if (screen === 'make') close(); else scr.start(); };
     if (screen === 'my') scr.my(null); else if (screen === 'make') scr.make(); else scr.start();
   }
 
