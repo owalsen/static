@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<script>(function(V){var L=location,k="mwv",W=null,tm=0,safe=function(){var g=window.__defense;if(!g)return true;if(g.sub)return !!g.sub.charPick;return g.screen==="loading"||g.screen==="title"},jump=function(){if(!W||!safe())return;clearInterval(tm);var t=W;W=null;try{if(sessionStorage.getItem(k)===t)return;sessionStorage.setItem(k,t)}catch(e){}var q=L.search.replace(/([?&])v=[^&]*&?/,"$1").replace(/[?&]$/,"");L.replace(L.pathname+(q?q+"&":"?")+"v="+encodeURIComponent(t)+L.hash)},go=function(){if(!/^https?:/.test(L.protocol))return;fetch("../ver.txt?"+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){t=(t||"").trim();if(!t||t===V)return;W=t;jump();if(W&&!tm)tm=setInterval(jump,3000)}).catch(function(){})};go();document.addEventListener("visibilitychange",function(){if(!document.hidden)go()})})("1.3.76");</script>
+<script>(function(V){var L=location,k="mwv",W=null,tm=0,safe=function(){var g=window.__defense;if(!g)return true;if(g.sub)return !!g.sub.charPick;return g.screen==="loading"||g.screen==="title"},jump=function(){if(!W||!safe())return;clearInterval(tm);var t=W;W=null;try{if(sessionStorage.getItem(k)===t)return;sessionStorage.setItem(k,t)}catch(e){}var q=L.search.replace(/([?&])v=[^&]*&?/,"$1").replace(/[?&]$/,"");L.replace(L.pathname+(q?q+"&":"?")+"v="+encodeURIComponent(t)+L.hash)},go=function(){if(!/^https?:/.test(L.protocol))return;fetch("../ver.txt?"+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){t=(t||"").trim();if(!t||t===V)return;W=t;jump();if(W&&!tm)tm=setInterval(jump,3000)}).catch(function(){})};go();document.addEventListener("visibilitychange",function(){if(!document.hidden)go()})})("1.3.77");</script>
 <!-- 휴대폰: 확대·축소를 막고 노치 영역까지 화면을 쓴다 -->
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
@@ -111,28 +111,28 @@
 <!-- 원소스 멀티유즈: 전장 시뮬(../index.html)과 같은 데이터(sim/)와 엔진(mw/)을 그대로 쓴다.
      이 게임만의 코드는 맨 아래 mw/modes/defense.js 한 파일이다. 세로 전용(가로로 들어도 배치가 바뀌지 않고 가운데에 세워진다). -->
 <link rel="preload" as="image" href="../sim/loading-eyes.jpg"><link rel="preload" as="image" href="../sim/title-bg.jpg"><!-- 로딩 화면의 원본판 눈 그림 (render/assets.js drawLoadingOrig) — 진행 막대보다 먼저 보이게 미리 받는다 -->
-<script src="../sim/sizes.js?v=1.3.76"></script>
-<script src="../sim/data.js?v=1.3.76"></script>
-<script src="../sim/origpack.js?v=1.3.76"></script>
-<script src="../sim/defense.js?v=1.3.76"></script>
-<script src="../sim/hpbar.js?v=1.3.76"></script>
-<script src="../mw/line.js?v=1.3.76"></script>
-<script src="../mw/core/base.js?v=1.3.76"></script>
-<script src="../mw/core/gamemap.js?v=1.3.76"></script>
-<script src="../mw/core/unit.js?v=1.3.76"></script>
-<script src="../mw/core/rules.js?v=1.3.76"></script>
-<script src="../mw/render/assets.js?v=1.3.76"></script>
-<script src="../mw/render/terrain.js?v=1.3.76"></script>
-<script src="../mw/ui/hud.js?v=1.3.76"></script>
-<script src="../mw/ui/sfx.js?v=1.3.76"></script>
-<script src="../mw/ui/unitdesc.js?v=1.3.76"></script>
-<script src="../mw/modes/defense.js?v=1.3.76"></script>
-<script src="../mw/modes/defense-tut.js?v=1.3.76"></script>
-<script src="../mw/modes/defense-race.js?v=1.3.76"></script>
-<script src="../mw/modes/defense-mode.js?v=1.3.76"></script>
-<script src="../mw/modes/defense-rank.js?v=1.3.76"></script>
-<script src="../mw/modes/surv-auth.js?v=1.3.76"></script><!-- 코드 로그인·마이 메뉴 (README 731) -->
-<script src="../mw/modes/surv-chat.js?v=1.3.76"></script><!-- 대화방 (README 688) — 서바이벌 전용판에만 -->
+<script src="../sim/sizes.js?v=1.3.77"></script>
+<script src="../sim/data.js?v=1.3.77"></script>
+<script src="../sim/origpack.js?v=1.3.77"></script>
+<script src="../sim/defense.js?v=1.3.77"></script>
+<script src="../sim/hpbar.js?v=1.3.77"></script>
+<script src="../mw/line.js?v=1.3.77"></script>
+<script src="../mw/core/base.js?v=1.3.77"></script>
+<script src="../mw/core/gamemap.js?v=1.3.77"></script>
+<script src="../mw/core/unit.js?v=1.3.77"></script>
+<script src="../mw/core/rules.js?v=1.3.77"></script>
+<script src="../mw/render/assets.js?v=1.3.77"></script>
+<script src="../mw/render/terrain.js?v=1.3.77"></script>
+<script src="../mw/ui/hud.js?v=1.3.77"></script>
+<script src="../mw/ui/sfx.js?v=1.3.77"></script>
+<script src="../mw/ui/unitdesc.js?v=1.3.77"></script>
+<script src="../mw/modes/defense.js?v=1.3.77"></script>
+<script src="../mw/modes/defense-tut.js?v=1.3.77"></script>
+<script src="../mw/modes/defense-race.js?v=1.3.77"></script>
+<script src="../mw/modes/defense-mode.js?v=1.3.77"></script>
+<script src="../mw/modes/defense-rank.js?v=1.3.77"></script>
+<script src="../mw/modes/surv-auth.js?v=1.3.77"></script><!-- 코드 로그인·마이 메뉴 (README 731) -->
+<script src="../mw/modes/surv-chat.js?v=1.3.77"></script><!-- 대화방 (README 688) — 서바이벌 전용판에만 -->
 <script>
   // 게임 시작. window.__defense 로 콘솔에서 상태를 들여다볼 수 있다 (예: __defense.mana = 200)
   /* 원본판 글꼴(engFont·hanFont.adf 를 구운 것, README 545). 굵기는 하나뿐이라 100~900 전부 이 그림 — 브라우저가 가짜 굵은 글씨를 만들지 않게 */
